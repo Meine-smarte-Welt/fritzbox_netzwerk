@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7417e962d4955c8d8913b2f6b7db03a50578b53721c5fdf276aea5429f5ab7f3
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 68188613b7cf65c798f4da521d8fb0077e3dcab6e17597fceab0a87fa13c173d
 """Einrichtungsdialog fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from homeassistant.helpers import selector
 
 from .connection import create_connection
 from .nc_catalog import NC_TYPE_ORDER
+from .updates import is_newer
 from .const import (
     CONF_ADDRESS_SOURCE_INTERVAL,
     CONF_ENABLE_CONTROLS,
@@ -37,6 +38,10 @@ from .const import (
     CONF_CHECK_UPDATES,
     CONF_ENABLE_DNS_SETTINGS,
     CONF_ENABLE_CASCADE,
+    CONF_ENABLE_WLAN_QUALITY,
+    DEFAULT_ENABLE_WLAN_QUALITY,
+    FEEDBACK_URL,
+    VERSION,
     CONF_ENABLE_CLEANUP,
     CONF_ENABLE_STATIC_IP,
     CONF_LOST_AFTER_DAYS,
@@ -507,6 +512,11 @@ class FritzboxNetzwerkOptionsFlow(OptionsFlowWithReload):
                     CONF_ENABLE_CASCADE,
                     default=options.get(CONF_ENABLE_CASCADE, DEFAULT_ENABLE_CASCADE),
                 ): bool,
+                # 2.3.0: WLAN-Qualitaet und Funkkanaele (experimentell), Standard an.
+                vol.Optional(
+                    CONF_ENABLE_WLAN_QUALITY,
+                    default=options.get(CONF_ENABLE_WLAN_QUALITY, DEFAULT_ENABLE_WLAN_QUALITY),
+                ): bool,
                 # Seit 2.0.2: "verloren" nach N Tagen offline (0 = aus).
                 vol.Optional(
                     CONF_LOST_AFTER_DAYS,
@@ -538,4 +548,17 @@ class FritzboxNetzwerkOptionsFlow(OptionsFlowWithReload):
                 ),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        # 2.3.0: Version, Update-Hinweis und Rueckmeldeseite oben im Dialog.
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        release = getattr(coordinator, "_latest_release", None) or {}
+        latest = release.get("version")
+        update_info = f" · ⬆ v{latest}" if latest and is_newer(latest, VERSION) else ""
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,
+            description_placeholders={
+                "version": VERSION,
+                "update_info": update_info,
+                "feedback_url": FEEDBACK_URL,
+            },
+        )

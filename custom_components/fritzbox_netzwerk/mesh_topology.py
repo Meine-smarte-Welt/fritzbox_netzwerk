@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1dce9e1993f14d0ff5dfc720114967330bef324f22de3f719e7717395b71e3fa
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 221fdd007f8b5533b63768f7463bbe69bdd1166f0b231e842b9699b72429f056
 """Mesh-Topologie ueber ``fritzconnection.lib.fritztopology`` (Idee 5 aus feature-ideen.md).
 
 Eigenes, von Home Assistant unabhaengiges Modul - wie ``connection.py`` -
@@ -18,7 +18,7 @@ from typing import Any
 
 from fritzconnection.lib.fritztopology import Connection, FritzMeshTopology
 
-from .hosts import BAND_2_4, BAND_5, BAND_6, band_from_channel, mac_key, mesh_link_mbit
+from .hosts import BAND_2_4, BAND_5, BAND_6, band_from_channel, band_from_frequency, mac_key, mesh_link_mbit
 
 
 def fetch_mesh(
@@ -255,6 +255,38 @@ def _mesh_paths(
     return master, distance, parent
 
 
+def _band_seen_from(connection: Any, access_point: Any, client: Any) -> str:
+    """Band einer WLAN-Verbindung; die Schnittstelle des Access Points geht vor."""
+    if str(getattr(connection, "type", "") or "").upper() != "WLAN":
+        return ""
+    link = connection.interface_link
+    uids = {getattr(link, "node_interface_1_uid", None), getattr(link, "node_interface_2_uid", None)}
+    for device in (access_point, client):
+        for interface in getattr(device, "interfaces", []):
+            if getattr(interface, "uid", None) in uids:
+                band = band_from_interface(interface)
+                if band:
+                    return band
+    return ""
+
+
+def _band_rates(device: Any, neighbor: Any) -> dict[str, float]:
+    """Datenrate je Funkband zwischen ``device`` und seinem Uplink (Issue #43).
+
+    Eine Verbindung kann bei beiden Seiten oder nur beim Nachbarn gefuehrt sein.
+    """
+    rates: dict[str, float] = {}
+    for owner, other in ((device, neighbor), (neighbor, device)):
+        for connection in _connected(owner):
+            if connection.target.uid != other.uid:
+                continue
+            band = _band_seen_from(connection, neighbor, device)
+            rate = link_rate_mbit(connection)
+            if band and rate:
+                rates[band] = max(rate, rates.get(band, 0))
+    return rates
+
+
 def links_from_topology(
     topology: FritzMeshTopology, cascade: bool = False
 ) -> dict[str, dict[str, Any]]:
@@ -280,6 +312,7 @@ def links_from_topology(
         if not keys or (master is not None and device.uid == master.uid):
             continue
         record: dict[str, Any] | None = None
+        rates: dict[str, float] = {}
         if device.uid in parent:
             neighbor, connection = parent[device.uid]
             if connection.target.uid != neighbor.uid:
@@ -287,6 +320,9 @@ def links_from_topology(
                 # dann das eigene Geraet - fuer die Anzeige zaehlt der Nachbar.
                 connection = Connection(device, neighbor, connection.interface_link)
             record = _link_record(connection)
+            rates = _band_rates(device, neighbor)
+            if rates:
+                record["band_rates"] = rates
         else:
             connected = _connected(device)
             if len(connected) == 1:
@@ -429,6 +465,12 @@ def band_from_interface(interface: Any) -> str:
     """
     if interface is None:
         return ""
+    # 2.3.0 (Issue #48): die Mittenfrequenz ist eindeutig und geht vor.
+    info = getattr(interface, "current_channel_info", None)
+    if isinstance(info, dict):
+        band = band_from_frequency(info.get("primary_freq"))
+        if band:
+            return band
     name = str(getattr(interface, "name", "") or "").upper()
     for pattern, band in _BAND_TOKENS:
         if re.search(pattern, name):

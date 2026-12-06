@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0adf7eb53f64c3baf037b09770d4fcf7b817492fa5dcc02d2e10875c49b1708e
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6706304368b3383d7d9e65b0d42aff371c667ddba0bdd4ea948d5c2de86e5ee0
 """Gemeinsame Bausteine fuer Repeater als eigene Home-Assistant-Geraete.
 
 AVM-Repeater im Mesh tauchen in der Hostliste der FRITZ!Box als ganz normale
@@ -162,3 +162,32 @@ def host_device_info(
         info["configuration_url"] = url
     info.update(via_device_info(hass, entry))  # type: ignore[typeddict-item]
     return info
+
+
+def device_removable(
+    entry_id: str, identifiers: Any, data: dict[str, Any] | None
+) -> bool:
+    """Ob ein HA-Geraet dieses Eintrags gefahrlos geloescht werden darf (Issue #45).
+
+    Nur Repeater- und Netzwerkgeraete, die die Box nicht mehr fuehrt (oder nicht als
+    aktiv/Repeater meldet). Die FRITZ!Box selbst nie, und nie ohne Geraetedaten.
+    """
+    hosts = (data or {}).get("hosts")
+    if not hosts:
+        return False
+    for identifier in identifiers or ():
+        if len(identifier) != 2 or identifier[0] != DOMAIN:
+            continue
+        ident = str(identifier[1])
+        for kind in ("repeater", "host"):
+            prefix = f"{entry_id}_{kind}_"
+            if not ident.startswith(prefix):
+                continue
+            key = ident[len(prefix):]
+            host = next((h for h in hosts if mac_key(h.get("mac")) == key), None)
+            if host is None:
+                return True
+            if kind == "repeater":
+                return not host.get("repeater") and not host.get("active")
+            return not host.get("active")
+    return False

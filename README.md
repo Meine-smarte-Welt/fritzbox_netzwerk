@@ -13,7 +13,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.2.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -34,6 +34,8 @@ passenden Home-Assistant-Gerätenamen
 - [Repeater als eigene Geräte](#repeater-als-eigene-geräte)
 - [Mesh-Zuordnung per Drag & Drop](#mesh-zuordnung-per-drag--drop-seit-220)
 - [Geräte-Fotos](#geräte-fotos-seit-220)
+- [Neu in 2.3.0: WLAN-Qualität, eigene Switches, Funkkanäle](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle)
+- [Rückmeldung und Datenschutz](#rückmeldung-und-datenschutz)
 - [MAC-Filter und Pairing](#mac-filter-und-pairing)
 - [Kindersicherung: Zugangsprofile (experimentell)](#kindersicherung-zugangsprofile-experimentell)
 - [CPU und RAM der Box (experimentell)](#cpu-und-ram-der-box-experimentell)
@@ -243,6 +245,7 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | „Verloren“ nach (Tagen) (seit 2.0.2) | 7 | Ein Gerät, das offline ist und seit mehr als so vielen Tagen nicht mehr gesehen wurde, gilt als „verloren“ (Filter, Kennzeichen, Sensor). 0 = aus. Je Gerät im Popup mit „Offline-Status ignorieren“ abschaltbar, siehe [Verlorene Geräte](#verlorene-geräte-seit-202) |
 | Ungenutzte Verbindungen entfernen erlauben (experimentell, seit 2.0.2) | aus | Schaltet den Dienst `remove_unused_connections` und den Knopf „Ungenutzte IPs freigeben“ in der Karte frei, siehe [Ungenutzte IPs freigeben](#ungenutzte-ips-freigeben-experimentell-seit-202) |
 | Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell, seit 2.1.2) | aus | Eine FRITZ!Box, die per Kabel hinter einer anderen hängt, zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation (Router-Symbol). Ungeprüft; ohne die Option gilt die Switch-Erkennung wie in 2.1.0 |
+| WLAN-Qualität und Funkkanäle (experimentell, seit 2.3.0) | an | Reiter „WLAN“ der Karte und je Band ein Kanal-Sensor, siehe [Neu in 2.3.0](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle) |
 | Netzwerkgeräte als Device Tracker (Muster, seit 2.2.0) | leer = alle | Wie bei „Netzwerkgeräte als eigene Geräte“: nur Geräte, die zum Muster passen (IP, MAC, Name, Host-Name, Etikett; `*` als Platzhalter, `!` schließt aus), bekommen einen Device Tracker. Bereits angelegte Tracker bleiben bestehen (Issue #42). |
 
 **Warum zwei Intervalle?** Die komplette Geräteliste kommt mit einem einzigen Aufruf von
@@ -452,6 +455,30 @@ abgeschaltet, meldet der Button, dass der Repeater die Anmeldung abgelehnt hat.
 
 Alle Repeater zusammen mit der FRITZ!Box als Gruppe – samt Sammel-Neustart – beschreibt der
 nächste Abschnitt.
+
+---
+
+## Neu in 2.3.0: WLAN-Qualität, eigene Switches, Funkkanäle
+
+Alles in diesem Abschnitt ist **experimentell** (siehe [EXPERIMENTELL.md](EXPERIMENTELL.md)).
+
+**WLAN-Qualität (Reiter „WLAN“).** Jedes aktive WLAN-Gerät bekommt einen Wert von 0 bis 100 (sehr gut ab 80, gut ab 60, mäßig ab 40, darunter schwach) aus Signalstärke (65 %) und Datenrate (35 %). Meldet die Box keine Signalstärke, etwa bei Geräten an Repeatern, zählt nur die Datenrate. Dazu: Werte je Funkband, Hinweise (schwache Geräte, volle Station, langsamer Repeater-Uplink, Geräte auf 2,4 GHz) und je Station ein Schema (keine Raumkarte). Abschalten: Integrationsoption „WLAN-Qualität und Funkkanäle“ oder Kartenoption `show_wlan: false`.
+
+**Funkkanäle (Issue #49).** Je Band ein Diagnose-Sensor mit dem aktuellen Kanal, höchstens alle 5 Minuten gelesen. Eine Anzeige von Störquellen und ein Knopf „Kanalbelegung aktualisieren“ sind nicht enthalten, weil dafür kein belegter Weg bekannt ist.
+
+**Eigene Switches und Ports (Issue #46).** Switches ohne IP-Adresse legst du in der Karte unter *Einstellungen → Eigene Switches* an. Geräte hängst du im Reiter *Mesh* per „Zuordnung bearbeiten“ darunter. Im Popup eines Geräts (oder beim Switch) lässt sich der Port notieren. Alles wird nur in Home Assistant gespeichert, nur Administratoren dürfen es ändern. Virtuelle Maschinen: den Rechner (z. B. Proxmox) im Popup „Als Zwischenstation behandeln“ und die VMs darunter ziehen.
+
+**Verwaiste Geräte löschen (Issue #45).** Abgebaute Repeater und nicht mehr aktive Netzwerkgeräte lassen sich jetzt auf der Geräteseite in Home Assistant löschen. Aktive Geräte und die FRITZ!Box selbst nicht; automatisch wird nichts gelöscht. Taucht ein Gerät wieder auf, wird es neu angelegt.
+
+**Datenrate je Band (Issue #43).** Der Sensor „Verbindungsrate“ eines Repeaters zeigt die Rate der genutzten Verbindung. Meldet die Box mehrere Bänder zum selben Uplink, stehen sie zusätzlich im Attribut `raten_je_band`.
+
+---
+
+## Rückmeldung und Datenschutz
+
+Rückmeldungen und Wünsche: **https://feedback.meinesmartewelt.de/** (auch in der Karte unter *Einstellungen* und im Optionen-Dialog).
+
+Die Karte sendet **nichts von selbst**. Erst wenn du ✓, ✕, „Rückmeldung geben“ oder „Wunsch vorschlagen“ öffnest und dort auf „Senden“ klickst, gehen Art, Projektname, Version, Funktion, die Home-Assistant-Version und dein Text an diese Adresse. Das Fenster zeigt die Angaben vorher an. Gerätenamen, IP- oder MAC-Adressen werden nicht mitgeschickt; trage sie bitte auch nicht in den Text ein. Daneben fragt die Integration einmal am Tag bei GitHub nach der neuesten Version (abschaltbar).
 
 ---
 
@@ -1007,7 +1034,7 @@ sonst auf die ältere Methode zurück; scheitert auch die, erscheint ein Hinweis
 
 ### Steuerungsleiste und Kategorien als Tabs
 
-Der Editor-Schalter *Steuerungsleiste anzeigen* blendet in der Karte eine zusätzliche Leiste
+Der Editor-Schalter *Steuerungsleiste anzeigen* (seit 2.3.0 standardmäßig an) blendet in der Karte eine zusätzliche Leiste
 ein: die **Live-Werte für Download und Upload** und – sofern die FRITZ!Box-Steuerung in den
 Integrationseinstellungen aktiviert ist – die **Schalter für die WLAN-Bänder** (2,4 GHz,
 5 GHz, Gast) mit dem Button **QR-Code** beim Gast-WLAN (siehe
@@ -1023,7 +1050,7 @@ zweiten Klick – kehrt der Button zur normalen Beschriftung zurück. Das verhin
 versehentlicher Klick (Finger, Tier, Touchscreen) das WLAN kurz öffnet, die Internetverbindung
 trennt oder die Box/Repeater neu startet.
 
-Der Schalter *Kategorien als Tabs anzeigen* (standardmäßig aus) setzt darüber eine
+Der Schalter *Kategorien als Tabs anzeigen* (seit 2.3.0 standardmäßig an) setzt darüber eine
 Reiterleiste im Stil von *FRITZ!Box Anrufe*:
 
 | Reiter | Was darin erscheint |
@@ -1031,11 +1058,12 @@ Reiterleiste im Stil von *FRITZ!Box Anrufe*:
 | **Netzwerk** (`mdi:lan`) | Filterleiste, Suchfeld, Zusammenfassung, Geräteliste |
 | **Online-Monitor** (`mdi:chart-areaspline`) | Aktuelle Down-/Upload-Rate mit Verlauf, Auslastung nach Priorität, größte Verbraucher, Verbindungsdetails, Online-Zähler (heute/gestern/Woche/Monat/gesamt). Die **größten Verbraucher** sind antippbar und öffnen das Popup des Geräts. Nur mit eingeschalteter Datenverbrauchs-Erfassung (Editor: *Reiter Online-Monitor anzeigen*) |
 | **Mesh** (`mdi:router-network`) | Karte wie *Heimnetz → Mesh* der Box: FRITZ!Box, Repeater (auch kaskadiert) und – als Wolken je Station, getrennt nach WLAN und LAN – die verbundenen Geräte mit Verbindungsrate; die FRITZ!Box zeigt zusätzlich die Gesamtanzahl. Antippen der FRITZ!Box oder eines Repeaters öffnet dessen Popup; „N Geräte“ klappt die Geräteliste des Knotens auf, jedes Gerät darin öffnet sein Popup. Nur mit mindestens einem Repeater (Editor: *Reiter Mesh (Karte) anzeigen*) |
+| **WLAN** (`mdi:wifi-star`, experimentell, seit 2.3.0) | Bewertung je WLAN-Gerät, Werte und Kanal je Band, Hinweise, Schema je Station (Editor: *Reiter WLAN-Qualität anzeigen*) |
 | **Einstellungen** (`mdi:cog`, früher „Steuerung“) | Download/Upload, WLAN-Schalter, MAC-Filter, Pairing, Neuverbinden, Neustart, Mesh-Gruppe und aufklappbare Bereiche: **App-Version** (offen, orange bei neuer Version), **FRITZ!Box** (Modell, FRITZ!OS, IP-Adresse, Laufzeit sowie Temperatur, CPU und RAM mit der Option „CPU und RAM der Box lesen“), **Internetverbindung** und **Heimnetz** |
 
 Die Trennung ist strikt: Jeder Reiter zeigt nur seine eigenen Elemente, nichts erscheint doppelt. Reiter ohne Daten werden nicht angelegt; gibt es nur eine Kategorie, verschwindet die Reiterleiste ganz. Der Reiter *Einstellungen* ist immer der letzte.
 
-Sind die Tabs ausgeschaltet (Standard), verhält sich die Karte wie bisher: Filter, Suche,
+Sind die Tabs ausgeschaltet (`show_tabs: false`), verhält sich die Karte wie vor 2.3.0: Filter, Suche,
 Liste und – falls aktiviert – die Steuerungsleiste erscheinen gemeinsam untereinander in
 einer einzigen Ansicht.
 
@@ -1441,6 +1469,9 @@ data:
   child: "3C:A6:F6:00:11:22"   # Gerät oder Station (MAC bzw. Mesh-ID)
   parent: "box"                # "box" oder MAC/Mesh-ID einer Station; leer = wieder automatisch
 ```
+
+Seit 2.3.0 gibt es dazu `add_mesh_switch` (`name`), `remove_mesh_switch` (`switch_id`) und
+`set_mesh_port` (`child`, `port`; leer entfernt die Angabe).
 
 `set_mesh_hub` (`mac`, `enabled`) macht ein Gerät zur Zwischenstation oder nimmt es zurück,
 `reset_mesh_topology` löscht alle manuellen Zuordnungen. Ein Gerät kann nicht unter sich selbst
@@ -1897,11 +1928,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `18248940d3f4015be8791e1718585a3d0ea6a554ddd42e865ae2961344af0756` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `e6bc5d86071de18460fa48a01ed4cdeb8682cc1d8da2071652b1fee02813fa37` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `a8c2ee1f28a4300f510c7499c6175b98014d072498cd65b3707ae32f04c2aa2f` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `ac12b89b1bba6f05d7187415abaada7f45d018c488ec25767c9a4e7d8322da78` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `d452b48814e2595245fe53b2f0bca5dbdf35bc189f07562a9cdf985a78d3e006` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `08d5090edef6c85e79238f61b542708b21ff824afa23e4407391ff86c46182e7` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `0c2d23156308256bc30cb66d1b469853a79122731b543e9448b89aadee13a4c0` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `73d4c07090b46019fe9b3ee5743060fe69c2005aa17bd057e7223ee6c57868c6` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `dbc2934481254e3f83ddd62c96f2e4095d5c6da173c0e086b116867dc7a6c770` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `062ea0bb0c0fd0808af6391b148dae5d8be45281b2a0aa1dcf5fbe8392c2edf8` |
 
 ## Entwicklung und Tests
 
@@ -1939,6 +1970,14 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.0 – WLAN-Qualität, eigene Switches, Funkkanäle, Issues #40–#49
+
+- **Neu (experimentell):** Reiter „WLAN“ mit Bewertung je Gerät; Sensoren „Funkkanal“ je Band (#49); eigene Switches und Port-Angaben (#46); Datenrate je Band als Attribut (#43).
+- **Neu:** Rückmeldeknöpfe ✓/✕ an experimentellen Funktionen, „Rückmeldung geben“ und „Wunsch vorschlagen“ in der Karte; Version in der Kopfzeile und im Karteneditor.
+- **Behoben:** 6-GHz-Geräte wurden als 2,4 GHz angezeigt (#48); abgebaute Repeater ließen sich nicht löschen (#45); die Mesh-Karte wurde in einem verborgenen Reiter nicht eingepasst.
+- **Geändert:** Reiter (`show_tabs`) und Einstellungen (`show_controls`) sind in der Karte jetzt standardmäßig an. Eigene Werte in der Kartenkonfiguration gelten weiter.
+- **Behoben:** Der Diagnose-Export schwärzt jetzt auch MAC-abgeleitete Mesh-Kennungen und Stationsnamen.
 
 ### 2.2.0 – Mesh-Zuordnung per Drag & Drop, Geräte-Fotos, CSV-Export und Issues #42–#44
 

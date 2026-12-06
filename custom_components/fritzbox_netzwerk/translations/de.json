@@ -85,7 +85,8 @@
           "lost_after_days": "„Verloren“ nach (Tagen)",
           "enable_cleanup": "Ungenutzte Verbindungen entfernen erlauben (experimentell)",
           "enable_cascade_detection": "Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell)",
-          "device_tracker_filter": "Auswahl der Tracker (IP, MAC oder Name)"
+          "device_tracker_filter": "Auswahl der Tracker (IP, MAC oder Name)",
+          "enable_wlan_quality": "WLAN-Qualität und Funkkanäle (experimentell)"
         },
         "data_description": {
           "track_address_source": "Diese Angabe steht nicht in der Geräteliste und kostet einen zusätzlichen Aufruf pro Gerät. Sie ändert sich selten, deshalb läuft sie in einem eigenen, langsameren Takt.",
@@ -111,8 +112,10 @@
           "lost_after_days": "Ein Gerät, das offline ist und seit mehr als so vielen Tagen nicht mehr gesehen wurde, gilt als „verloren“ (Filter und Kennzeichnung in der Karte, Sensor „Verlorene Geräte“). 0 = Funktion aus. Grundlage ist der Zeitpunkt „zuletzt online“, den die Integration selbst mitschreibt; Geräte ohne diesen Zeitpunkt gelten nie als verloren. Je Gerät lässt sich das im Popup mit „Offline-Status ignorieren“ abschalten. Standard: 7.",
           "enable_cleanup": "Erlaubt dem Dienst „Ungenutzte Verbindungen entfernen“ und dem Knopf in der Karte, in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ auszulösen (Heimnetz → Netzwerk → Netzwerkverbindungen). Die Box behält dabei Geräte mit individuellen Einstellungen; entfernte Einträge lassen sich nicht wiederherstellen. Nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8), nicht TR-064 – die Anfrage wurde an einer FRITZ!Box 5690 Pro beobachtet, die Ausführung ist ungeprüft. Standardmäßig aus.",
           "enable_cascade_detection": "Eine FRITZ!Box, die per Kabel hinter einer anderen hängt (Router-Betrieb), zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation und bekommt das Router-Symbol. Ungeprüft: nur gegen nachgebaute Daten getestet. In 2.1.1 galt diese Regel immer und stufte dabei jede per Kabel angeschlossene FRITZ!Box als Switch ein, auch reine Endgeräte; seit 2.1.2 ist sie nur noch mit dieser Option aktiv. Standardmäßig aus.",
-          "device_tracker_filter": "Leer = ein Tracker für jedes Gerät. Sonst nur für passende Geräte: Muster mit * und ?, getrennt durch Komma, Semikolon oder Leerzeichen; ein vorangestelltes ! schließt aus. Beispiele: 192.168.178.2*  ·  AA:BB:CC:*  ·  handy*,!handy-gast. Bereits angelegte Tracker bleiben bestehen und lassen sich in Home Assistant löschen."
-        }
+          "device_tracker_filter": "Leer = ein Tracker für jedes Gerät. Sonst nur für passende Geräte: Muster mit * und ?, getrennt durch Komma, Semikolon oder Leerzeichen; ein vorangestelltes ! schließt aus. Beispiele: 192.168.178.2*  ·  AA:BB:CC:*  ·  handy*,!handy-gast. Bereits angelegte Tracker bleiben bestehen und lassen sich in Home Assistant löschen.",
+          "enable_wlan_quality": "Bewertet jedes WLAN-Gerät aus Signalstärke und Datenrate (Reiter „WLAN“ der Karte) und legt je Funkband einen Sensor mit dem aktuellen Kanal an. Liest dafür die WLAN-Gerätelisten der Box, höchstens alle 5 Minuten. Ungeprüft: nur gegen nachgebaute Daten getestet."
+        },
+        "description": "Version **{version}**{update_info}\n\nRückmeldung geben oder Wunsch vorschlagen: {feedback_url}"
       }
     }
   },
@@ -234,6 +237,15 @@
       },
       "repeater_link_rate": {
         "name": "Verbindungsrate"
+      },
+      "wlan_channel_24": {
+        "name": "Funkkanal 2,4 GHz"
+      },
+      "wlan_channel_5": {
+        "name": "Funkkanal 5 GHz"
+      },
+      "wlan_channel_6": {
+        "name": "Funkkanal 6 GHz"
       }
     },
     "binary_sensor": {
@@ -661,6 +673,52 @@
       "name": "Manuelle Mesh-Zuordnung zurücksetzen",
       "description": "Verwirft alle von Hand festgelegten Zuordnungen und Zwischenstationen; es gilt wieder die automatische Erkennung. Nur für Administratoren.",
       "fields": {
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind."
+        }
+      }
+    },
+    "add_mesh_switch": {
+      "name": "Eigenen Switch anlegen",
+      "description": "Legt für die Mesh-Karte einen Switch ohne eigene IP-Adresse an, unter den sich Geräte hängen lassen. Nur in Home Assistant gespeichert. Nur für Administratoren. Experimentell.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Anzeigename des Switches."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind."
+        }
+      }
+    },
+    "remove_mesh_switch": {
+      "name": "Eigenen Switch entfernen",
+      "description": "Entfernt einen selbst angelegten Switch samt seinen Zuordnungen. Nur für Administratoren.",
+      "fields": {
+        "switch_id": {
+          "name": "Kennung",
+          "description": "Kennung des Switches (steht in der Antwort beim Anlegen)."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind."
+        }
+      }
+    },
+    "set_mesh_port": {
+      "name": "Port notieren",
+      "description": "Merkt sich, an welchem Port ein Gerät oder eine Station steckt, und zeigt das in der Mesh-Karte. Nur in Home Assistant gespeichert. Nur für Administratoren. Experimentell.",
+      "fields": {
+        "child": {
+          "name": "Gerät oder Station",
+          "description": "MAC-Adresse oder Kennung."
+        },
+        "port": {
+          "name": "Port",
+          "description": "Z. B. 3 oder LAN2; leer entfernt die Angabe."
+        },
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
           "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind."

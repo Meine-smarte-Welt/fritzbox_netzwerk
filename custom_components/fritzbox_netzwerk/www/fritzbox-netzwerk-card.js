@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7f7f8166160c018dd96780c236338b2350a0bea02b93e43a5d171d5712ed83f1
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 60e790e8d1f5ca6dac36ae400d235bbbf5f96737461e75573a60b699f152fc90
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.2.0";
+const FBN_VERSION = "2.3.0";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -83,10 +83,13 @@ const CONFIG_DEFAULTS = {
   show_summary: true,
   show_search: true,
   show_filter: true,
-  show_controls: false,
+  // 2.3.0: Einstellungen und Reiter sind standardmäßig an (Design-Vorgabe).
+  show_controls: true,
   // Reiter Online-Monitor (Raten, Verbindungsdetails, Zähler) und Mesh-Karte; je nur mit Daten sichtbar.
   show_online: true,
   show_meshmap: true,
+  // 2.3.0 (experimentell): Reiter WLAN-Qualität.
+  show_wlan: true,
   // Versionsanzeige (Accordion) samt Update-Hinweis in den Einstellungen (nur sichtbar, wenn
   // die Steuerungsleiste an ist).
   show_version: true,
@@ -94,7 +97,7 @@ const CONFIG_DEFAULTS = {
   // den Integrationsoptionen eingeschaltet ist.
   show_parental: true,
   show_static_ip: true,
-  show_tabs: false,
+  show_tabs: true,
   // 2.1.0: Hinweiszeile "Weitere Bereiche verfügbar", solange Tabs/Einstellungen aus sind.
   show_more_hint: true,
   // Einzelne Filter-Buttons an/aus (nur wirksam, wenn show_filter an ist).
@@ -239,6 +242,41 @@ const FILTERS = [
  */
 const I18N = {
   de: {
+    "tab.wlan": "WLAN",
+    "field.quality": "WLAN-Qualität",
+    "field.port": "Port",
+    "wl.intro": "Bewertung je WLAN-Gerät aus Signalstärke und Datenrate (0–100).",
+    "wl.q4": "sehr gut",
+    "wl.q3": "gut",
+    "wl.q2": "mäßig",
+    "wl.q1": "schwach",
+    "wl.signal": "Signal {v} %",
+    "wl.avg": "Ø {v}",
+    "wl.channel": "Kanal {v}",
+    "wl.bands": "Funkbänder",
+    "wl.hints": "Hinweise",
+    "wl.h_weak": "Schwach verbunden ({n}): {names}",
+    "wl.h_crowded": "{station}: {n} WLAN-Geräte an einer Station",
+    "wl.h_uplink": "{name}: WLAN-Uplink nur {v} Mbit/s",
+    "wl.h_24": "{n} Geräte funken auf 2,4 GHz. Viele Smart-Home-Geräte können nichts anderes; Handys und Rechner sind auf 5 GHz meist schneller.",
+    "wl.h_none": "Keine Auffälligkeiten.",
+    "wl.map_hint": "Schema je Station, keine Raumkarte: je weiter außen, desto schwächer. Die Zahl nennt das Band (2, 5, 6), ein Tipp öffnet das Gerät.",
+    "wl.nosignal": "Für {n} Geräte meldet die Box keine Signalstärke – dort zählt nur die Datenrate.",
+    "assign.port": "Port notieren",
+    "assign.port_set": "Port {v} ändern",
+    "assign.port_prompt": "Port (z. B. 3 oder LAN2); leer entfernt die Angabe:",
+    "sw.title": "Eigene Switches",
+    "sw.virtual": "eigener Switch",
+    "sw.hint": "Switches ohne IP-Adresse anlegen und Geräte darunter einhängen (Reiter Mesh → „Zuordnung bearbeiten“). Nur in Home Assistant gespeichert, die FRITZ!Box bleibt unverändert.",
+    "sw.none": "Noch kein eigener Switch.",
+    "sw.add": "Switch anlegen",
+    "sw.add_prompt": "Name des Switches:",
+    "sw.port": "Port",
+    "sw.remove": "Entfernen",
+    "sw.remove_confirm": "„{name}“ samt Zuordnungen entfernen?",
+    "exp.title": "Experimentelle Funktionen",
+    "exp.hint": "Aktiv, aber noch nicht an genug echter Hardware bestätigt. ✓ meldet „funktioniert“, ✕ einen Fehler. Gesendet wird erst nach „Senden“.",
+    "fb.title": "Rückmeldung & Wunsch",
     "col.name": "Gerät", "col.ip": "IP-Adresse", "col.mac": "MAC-Adresse",
     "col.connection": "Verbindung", "col.ha_name": "Home Assistant",
     "col.ip_type": "IP-Typ", "col.wan": "Internet", "col.update": "Update",
@@ -361,6 +399,41 @@ const I18N = {
     "home.guests": "Gastnetz", "home.blocked": "Gesperrt", "home.mesh": "Mesh", "home.mesh_value": "{online} von {total} online",
   },
   en: {
+    "tab.wlan": "Wi-Fi",
+    "field.quality": "Wi-Fi quality",
+    "field.port": "Port",
+    "wl.intro": "Rating per Wi-Fi device from signal strength and data rate (0–100).",
+    "wl.q4": "very good",
+    "wl.q3": "good",
+    "wl.q2": "fair",
+    "wl.q1": "weak",
+    "wl.signal": "Signal {v} %",
+    "wl.avg": "avg {v}",
+    "wl.channel": "channel {v}",
+    "wl.bands": "Bands",
+    "wl.hints": "Hints",
+    "wl.h_weak": "Weak connection ({n}): {names}",
+    "wl.h_crowded": "{station}: {n} Wi-Fi devices on one station",
+    "wl.h_uplink": "{name}: Wi-Fi uplink only {v} Mbit/s",
+    "wl.h_24": "{n} devices use 2.4 GHz. Many smart home devices support nothing else; phones and computers are usually faster on 5 GHz.",
+    "wl.h_none": "Nothing unusual.",
+    "wl.map_hint": "Schematic per station, not a floor plan: the further out, the weaker. The number is the band (2, 5, 6); tap to open the device.",
+    "wl.nosignal": "The box reports no signal strength for {n} devices – only the data rate counts there.",
+    "assign.port": "Note port",
+    "assign.port_set": "Change port {v}",
+    "assign.port_prompt": "Port (e.g. 3 or LAN2); empty removes the note:",
+    "sw.title": "Own switches",
+    "sw.virtual": "own switch",
+    "sw.hint": "Add switches without an IP address and place devices below them (Mesh tab → “Edit assignment”). Stored in Home Assistant only; the FRITZ!Box stays unchanged.",
+    "sw.none": "No own switch yet.",
+    "sw.add": "Add switch",
+    "sw.add_prompt": "Name of the switch:",
+    "sw.port": "Port",
+    "sw.remove": "Remove",
+    "sw.remove_confirm": "Remove “{name}” and its assignments?",
+    "exp.title": "Experimental features",
+    "exp.hint": "Active, but not yet confirmed on enough real hardware. ✓ reports “works”, ✕ a problem. Nothing is sent before you press “Send”.",
+    "fb.title": "Feedback & wishes",
     "col.name": "Device", "col.ip": "IP address", "col.mac": "MAC address",
     "col.connection": "Connection", "col.ha_name": "Home Assistant",
     "col.ip_type": "IP type", "col.wan": "Internet", "col.update": "Update",
@@ -483,6 +556,41 @@ const I18N = {
     "home.guests": "Guest network", "home.blocked": "Blocked", "home.mesh": "Mesh", "home.mesh_value": "{online} of {total} online",
   },
   nl: {
+    "tab.wlan": "Wifi",
+    "field.quality": "Wifi-kwaliteit",
+    "field.port": "Poort",
+    "wl.intro": "Beoordeling per wifi-apparaat op signaalsterkte en datasnelheid (0–100).",
+    "wl.q4": "zeer goed",
+    "wl.q3": "goed",
+    "wl.q2": "matig",
+    "wl.q1": "zwak",
+    "wl.signal": "Signaal {v} %",
+    "wl.avg": "gem. {v}",
+    "wl.channel": "kanaal {v}",
+    "wl.bands": "Banden",
+    "wl.hints": "Tips",
+    "wl.h_weak": "Zwak verbonden ({n}): {names}",
+    "wl.h_crowded": "{station}: {n} wifi-apparaten op één station",
+    "wl.h_uplink": "{name}: wifi-uplink maar {v} Mbit/s",
+    "wl.h_24": "{n} apparaten gebruiken 2,4 GHz. Veel smarthome-apparaten kunnen niets anders; telefoons en computers zijn op 5 GHz meestal sneller.",
+    "wl.h_none": "Niets bijzonders.",
+    "wl.map_hint": "Schema per station, geen plattegrond: hoe verder naar buiten, hoe zwakker. Het cijfer is de band (2, 5, 6); tik om het apparaat te openen.",
+    "wl.nosignal": "Voor {n} apparaten meldt de box geen signaalsterkte – daar telt alleen de datasnelheid.",
+    "assign.port": "Poort noteren",
+    "assign.port_set": "Poort {v} wijzigen",
+    "assign.port_prompt": "Poort (bijv. 3 of LAN2); leeg verwijdert de notitie:",
+    "sw.title": "Eigen switches",
+    "sw.virtual": "eigen switch",
+    "sw.hint": "Voeg switches zonder IP-adres toe en hang er apparaten onder (tab Mesh → „Toewijzing bewerken“). Alleen in Home Assistant opgeslagen; de FRITZ!Box blijft ongewijzigd.",
+    "sw.none": "Nog geen eigen switch.",
+    "sw.add": "Switch toevoegen",
+    "sw.add_prompt": "Naam van de switch:",
+    "sw.port": "Poort",
+    "sw.remove": "Verwijderen",
+    "sw.remove_confirm": "„{name}“ met toewijzingen verwijderen?",
+    "exp.title": "Experimentele functies",
+    "exp.hint": "Actief, maar nog niet op genoeg echte hardware bevestigd. ✓ meldt „werkt“, ✕ een probleem. Er wordt pas na „Versturen“ iets verzonden.",
+    "fb.title": "Feedback & wensen",
     "col.name": "Apparaat", "col.ip": "IP-adres", "col.mac": "MAC-adres",
     "col.connection": "Verbinding", "col.ha_name": "Home Assistant",
     "col.ip_type": "IP-type", "col.wan": "Internet", "col.update": "Update",
@@ -1221,6 +1329,130 @@ function buildCsv(header, rows, delimiter) {
 /* Karte                                                               */
 /* ------------------------------------------------------------------ */
 
+/* Rückmeldeknöpfe für die Karten von „Meine smarte Welt“ (4.3.0).
+   mswMarke({art: 'experimentell'|'neu', projekt, version, funktion, hass}) liefert Badge, grünen Haken und rotes Kreuz.
+   mswEinstellungen({projekt, version, hass}) liefert „Rückmeldung“ und „Wunsch“ für den Einstellungsbereich.
+   Gesendet wird nur nach einem Klick auf „Senden“, und nur, was im Fenster angezeigt wird.
+   Aus 14_Vorlage-Rueckmeldung-Karte.md übernommen; ergänzt sind nur die niederländischen Texte. */
+const MSW_ZIEL = 'https://feedback.meinesmartewelt.de/';
+const MSW_TEXTE = {
+  de: {neu: 'Neu', experimentell: 'Experimentell', ok: 'Funktioniert bei mir', fehler: 'Fehler melden',
+    okTitel: 'Funktion als getestet melden?', fehlerTitel: 'Was ist passiert?', wunschTitel: 'Dein Wunsch', meldungTitel: 'Deine Rückmeldung',
+    hinweis: 'Bitte keine Namen, Passwörter, Token oder Adressen eintragen.', gesendet: 'Das wird an meinesmartewelt.de gesendet:',
+    senden: 'Senden', abbrechen: 'Abbrechen', danke: 'Danke, angekommen.', leer: 'Bitte kurz beschreiben.',
+    weg: 'Senden nicht möglich.', formular: 'Im Browser öffnen', rueck: 'Rückmeldung geben', wunsch: 'Wunsch vorschlagen'},
+  en: {neu: 'New', experimentell: 'Experimental', ok: 'Works for me', fehler: 'Report a problem',
+    okTitel: 'Report this feature as tested?', fehlerTitel: 'What happened?', wunschTitel: 'Your wish', meldungTitel: 'Your feedback',
+    hinweis: 'Please do not enter names, passwords, tokens or addresses.', gesendet: 'This will be sent to meinesmartewelt.de:',
+    senden: 'Send', abbrechen: 'Cancel', danke: 'Thank you, received.', leer: 'Please describe it briefly.',
+    weg: 'Could not send.', formular: 'Open in browser', rueck: 'Give feedback', wunsch: 'Request a feature'},
+  nl: {neu: 'Nieuw', experimentell: 'Experimenteel', ok: 'Werkt bij mij', fehler: 'Probleem melden',
+    okTitel: 'Functie als getest melden?', fehlerTitel: 'Wat is er gebeurd?', wunschTitel: 'Jouw wens', meldungTitel: 'Jouw feedback',
+    hinweis: 'Voer geen namen, wachtwoorden, tokens of adressen in.', gesendet: 'Dit wordt naar meinesmartewelt.de gestuurd:',
+    senden: 'Versturen', abbrechen: 'Annuleren', danke: 'Bedankt, ontvangen.', leer: 'Beschrijf het kort.',
+    weg: 'Versturen niet mogelijk.', formular: 'In browser openen', rueck: 'Feedback geven', wunsch: 'Wens voorstellen'}};
+const mswText = hass => MSW_TEXTE[['de', 'nl'].find(l => String(hass?.language || '').startsWith(l)) || 'en'];
+
+const MSW_STIL = `
+.msw-marke{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.msw-badge{font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;background:#ed8c2a;color:#1a231c}
+.msw-badge.neu{background:#3b6642;color:#fff}
+.msw-knopf{width:24px;height:24px;border-radius:50%;border:1px solid currentColor;background:transparent;cursor:pointer;font-weight:700;line-height:1;padding:0}
+.msw-knopf.ja{color:var(--success-color,#2e7d32)}.msw-knopf.nein{color:var(--error-color,#c62828)}
+.msw-dialog{border:0;border-radius:12px;padding:20px;width:min(420px,92vw);background:var(--card-background-color,#fff);color:var(--primary-text-color,#212121);white-space:normal;font-weight:400}
+.msw-dialog::backdrop{background:rgba(0,0,0,.5)}
+.msw-dialog textarea{width:100%;box-sizing:border-box;font:inherit}
+.msw-dialog pre{white-space:pre-wrap;font-size:12px;opacity:.8}
+.msw-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msw-reihe button,.msw-reihe a{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:transparent;color:inherit;cursor:pointer;text-decoration:none}
+.msw-reihe button.haupt{background:#3b6642;border-color:#3b6642;color:#fff}`;
+
+function mswEl(tag, attrs, ...kinder) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) k.startsWith('on') ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
+  el.append(...kinder.filter(x => x !== null && x !== undefined && x !== false));
+  return el;
+}
+
+function mswDialog(huelle, info, art) {
+  const t = mswText(info.hass);
+  const daten = {art, projekt: info.projekt, version: info.version || '', funktion: info.funktion || '',
+    umgebung: info.hass?.config?.version ? 'Home Assistant ' + info.hass.config.version : '', quelle: 'karte'};
+  const feld = art === 'ok' ? null : mswEl('textarea', {rows: '5', maxlength: '3000', 'aria-label': t[art + 'Titel']});
+  const meldung = mswEl('p', {role: 'status'});
+  const dialog = mswEl('dialog', {class: 'msw-dialog'});
+  const zu = () => { dialog.close(); dialog.remove(); };
+  const senden = mswEl('button', {type: 'button', class: 'haupt', onclick: async () => {
+    const text = feld ? feld.value.trim() : '';
+    if (feld && !text) { meldung.textContent = t.leer; return; }
+    senden.disabled = true;
+    try {
+      const r = await fetch(MSW_ZIEL, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...daten, text}), credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!r.ok) throw new Error(String(r.status));
+      meldung.textContent = t.danke; senden.remove(); setTimeout(zu, 1500);
+    } catch (e) {
+      senden.disabled = false;
+      const link = MSW_ZIEL + '?' + new URLSearchParams({art, projekt: daten.projekt, version: daten.version, funktion: daten.funktion, text});
+      meldung.replaceChildren(t.weg + ' ', mswEl('a', {href: link, target: '_blank', rel: 'noopener noreferrer'}, t.formular));
+    }
+  }}, t.senden);
+  const angaben = [daten.projekt, daten.version, daten.funktion, daten.umgebung].filter(Boolean).join('\n');
+  dialog.append(mswEl('h3', {}, t[art + 'Titel']), feld || '', feld ? mswEl('p', {}, t.hinweis) : '',
+    mswEl('p', {}, t.gesendet), mswEl('pre', {}, angaben), meldung,
+    mswEl('div', {class: 'msw-reihe'}, senden, mswEl('button', {type: 'button', onclick: zu}, t.abbrechen)));
+  dialog.addEventListener('cancel', () => setTimeout(() => dialog.remove()));
+  // Klicks und Tasten bleiben im Fenster, damit Akkordeons darunter nicht umschalten.
+  for (const name of ['click', 'keydown']) dialog.addEventListener(name, e => e.stopPropagation());
+  huelle.append(dialog);
+  dialog.showModal();
+}
+
+function mswKnopf(huelle, info, art, klasse, zeichen, titel) {
+  return mswEl('button', {type: 'button', class: klasse, title: titel, 'aria-label': titel,
+    onclick: e => { e.stopPropagation(); e.preventDefault(); mswDialog(huelle, info, art); }}, zeichen);
+}
+
+function mswMarke(info) {
+  const t = mswText(info.hass), art = info.art === 'neu' ? 'neu' : 'experimentell';
+  const huelle = mswEl('span', {class: 'msw-marke'}, mswEl('style', {}, MSW_STIL), mswEl('span', {class: 'msw-badge ' + art}, t[art]));
+  huelle.append(mswKnopf(huelle, info, 'ok', 'msw-knopf ja', '✓', t.ok), mswKnopf(huelle, info, 'fehler', 'msw-knopf nein', '✕', t.fehler));
+  return huelle;
+}
+
+function mswEinstellungen(info) {
+  const t = mswText(info.hass);
+  const huelle = mswEl('div', {class: 'msw-reihe'}, mswEl('style', {}, MSW_STIL));
+  huelle.append(mswKnopf(huelle, info, 'meldung', '', t.rueck, t.rueck), mswKnopf(huelle, info, 'wunsch', '', t.wunsch, t.wunsch));
+  return huelle;
+}
+
+/** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
+const EXPERIMENTAL = [
+  { key: "wlan_quality", since: "2.3.0", icon: "mdi:wifi-star", label: { de: "WLAN-Qualität", en: "Wi-Fi quality", nl: "Wifi-kwaliteit" } },
+  { key: "wlan_channel", since: "2.3.0", icon: "mdi:access-point", label: { de: "Funkkanal je Band", en: "Radio channel per band", nl: "Radiokanaal per band" } },
+  { key: "mesh_switches_ports", since: "2.3.0", icon: "mdi:switch", label: { de: "Eigene Switches und Port-Angaben", en: "Own switches and port notes", nl: "Eigen switches en poortnotities" } },
+  { key: "mesh_assign", since: "2.2.0", icon: "mdi:cursor-move", label: { de: "Mesh-Zuordnung von Hand", en: "Manual mesh assignment", nl: "Handmatige mesh-toewijzing" } },
+  { key: "device_photos", since: "2.2.0", icon: "mdi:camera", label: { de: "Geräte-Fotos", en: "Device photos", nl: "Apparaatfoto's" } },
+  { key: "tracker_filter", since: "2.2.0", icon: "mdi:crosshairs-gps", label: { de: "Anwesenheit nur für ausgewählte Geräte", en: "Presence for selected devices only", nl: "Aanwezigheid alleen voor gekozen apparaten" } },
+  { key: "repeater_rate", since: "2.2.0", icon: "mdi:speedometer", label: { de: "Datenrate der Repeater (je Band)", en: "Repeater data rate (per band)", nl: "Datasnelheid van repeaters (per band)" } },
+  { key: "cascade", since: "2.1.1", icon: "mdi:router-network", label: { de: "Kaskadierte FRITZ!Boxen", en: "Cascaded FRITZ!Boxes", nl: "Gecascadeerde FRITZ!Boxen" } },
+  { key: "switch_detection", since: "2.1.0", icon: "mdi:lan", label: { de: "Switch-Erkennung", en: "Switch detection", nl: "Switchherkenning" } },
+  { key: "web_session", since: "2.1.0", icon: "mdi:key-chain", label: { de: "Wiederverwendete Web-Sitzung", en: "Reused web session", nl: "Hergebruikte websessie" } },
+  { key: "external_ipv6", since: "2.1.0", icon: "mdi:ip-network", label: { de: "Externe IPv6-Adresse", en: "External IPv6 address", nl: "Extern IPv6-adres" } },
+  { key: "change_ip", since: "2.1.0", icon: "mdi:ip", label: { de: "Feste IP ändern", en: "Change fixed IP", nl: "Vast IP-adres wijzigen" } },
+  { key: "remove_unused", since: "2.0.2", icon: "mdi:broom", label: { de: "Ungenutzte Verbindungen entfernen", en: "Remove unused connections", nl: "Ongebruikte verbindingen verwijderen" } },
+  { key: "static_ip", since: "1.8.0", icon: "mdi:pin", label: { de: "Feste IP festlegen", en: "Set fixed IP", nl: "Vast IP-adres instellen" } },
+  { key: "vpn_peers", since: "2.0.0", icon: "mdi:shield-lock", label: { de: "VPN-Gegenstellen", en: "VPN peers", nl: "VPN-peers" } },
+  { key: "mac_filter", since: "1.0.0", icon: "mdi:shield-key", label: { de: "MAC-Filter und Pairing", en: "MAC filter and pairing", nl: "MAC-filter en koppelen" } },
+  { key: "parental", since: "1.7.0", icon: "mdi:account-child", label: { de: "Zugangsprofile (Kindersicherung)", en: "Access profiles (parental control)", nl: "Toegangsprofielen (ouderlijk toezicht)" } },
+  { key: "system_stats", since: "1.7.0", icon: "mdi:cpu-64-bit", label: { de: "CPU, RAM und Temperatur der Box", en: "Box CPU, RAM and temperature", nl: "CPU, RAM en temperatuur van de box" } },
+  { key: "data_usage", since: "2.0.0", icon: "mdi:chart-bar", label: { de: "Datenverbrauch je Gerät", en: "Data usage per device", nl: "Dataverbruik per apparaat" } },
+  { key: "dns_settings", since: "1.8.0", icon: "mdi:dns", label: { de: "DNS-Einstellungen", en: "DNS settings", nl: "DNS-instellingen" } },
+  { key: "internet_access", since: "1.2.0", icon: "mdi:web-off", label: { de: "Internetzugang sperren", en: "Block internet access", nl: "Internettoegang blokkeren" } },
+  { key: "reboot_mesh", since: "1.5.2", icon: "mdi:restart", label: { de: "Alle FRITZ!-Geräte neu starten", en: "Restart all FRITZ! devices", nl: "Alle FRITZ!-apparaten herstarten" } },
+];
+
 class FritzboxNetzwerkCard extends HTMLElement {
   constructor() {
     super();
@@ -1561,6 +1793,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
           host.connection_label,
           host.band,
           host.connected_via,
+          host.port,
+          host.wifi ? this._qualityLevel(host.wifi.score) : 0,
           Math.round(Number(host.link_mbit) / 50) * 50,
           host.ha_name,
           host.static_ip,
@@ -1715,6 +1949,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
 
   _update() {
     if (!this._hass) return;
+    if (this._built && this._mswOpen()) return;
     if (!this._built) {
       this._build();
       this._built = true;
@@ -1744,6 +1979,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     this._renderControls();
     this._renderOnline();
     this._renderMeshMap();
+    this._renderWlan();
     this._renderTabs();
 
     const hosts = this._hosts();
@@ -1789,7 +2025,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
   /** Vom Timer aufgerufen: zeichnet nur, wenn sich inzwischen etwas geaendert hat. */
   _redrawIfChanged() {
     if (!this._hass || !this._built) return;
-    const wait = this._redrawWait();
+    const wait = this._mswOpen() ? 2000 : this._redrawWait();
     if (wait > 0) {
       this._redrawTimer = setTimeout(() => {
         this._redrawTimer = null;
@@ -1842,6 +2078,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         <div class="fbn-summary" data-tab="network"></div>
         <div class="fbn-online" data-tab="online" hidden></div>
         <div class="fbn-meshmap" data-tab="mesh" hidden></div>
+        <div class="fbn-wlan" data-tab="wlan" hidden></div>
         <div class="fbn-controls" data-tab="controls" hidden></div>
         <div class="fbn-scrollwrap" data-tab="network">
           <button class="fbn-arrow fbn-arrow-left" type="button" hidden
@@ -1876,6 +2113,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     this._renderControls();
     this._renderOnline();
     this._renderMeshMap();
+    this._renderWlan();
     this._renderTabs();
     this._observeWidth();
     this._bindScrollArrows(card.querySelector(".fbn-scrollwrap"));
@@ -2448,7 +2686,9 @@ class FritzboxNetzwerkCard extends HTMLElement {
     }
     const down = showRates ? formatRate(connection.down_rate) : "";
     const up = showRates ? formatRate(connection.up_rate) : "";
-    const sig = [want.icon, want.title ? this._config.title : "", showRates, down, up].join("|");
+    const info = attributes.version && attributes.version.installed ? attributes.version : null;
+    const latest = info && info.update_available && info.latest ? String(info.latest) : "";
+    const sig = [want.icon, want.title ? this._config.title : "", showRates, down, up, latest].join("|");
     if (sig === this._titleBarSig) return;
     this._titleBarSig = sig;
     bar.hidden = false;
@@ -2462,7 +2702,12 @@ class FritzboxNetzwerkCard extends HTMLElement {
            <span class="fbn-tb-rate fbn-tb-up"><ha-icon icon="mdi:arrow-up"></ha-icon>${escapeHtml(up)}</span>
          </span>`
       : "";
-    bar.innerHTML = `${icon}${title}${rates}`;
+    const version = want.title
+      ? `<span class="fbn-tb-version">v${escapeHtml(FBN_VERSION)}</span>${
+          latest ? `<span class="fbn-tb-update">${escapeHtml(this._t("ver.update", { version: latest }))}</span>` : ""
+        }`
+      : "";
+    bar.innerHTML = `${icon}${title}${version}${rates}`;
     const img = bar.querySelector(".fbn-tb-icon");
     if (img) img.addEventListener("error", () => { img.hidden = true; });
   }
@@ -2574,7 +2819,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const boxInfo = attributes.box && typeof attributes.box === "object" ? attributes.box : null;
 
     // Ohne Schalter (Einstellung aus) und ohne Verbindungsdaten: leeren.
-    if (!this._config.show_controls || (!connection && !controls && !mesh && !version && !boxInfo)) {
+    if (!this._config.show_controls || !state) {
       box.innerHTML = "";
       this._hasControls = false;
       this._applyTabs();
@@ -2627,7 +2872,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
                 title="${escapeHtml(tip)}">
           <ha-icon icon="${filterOn ? "mdi:shield-lock" : pairingEnds ? "mdi:shield-key" : "mdi:shield-off"}"></ha-icon>
           <span>${escapeHtml(label)}</span>
-        </button>`);
+        </button><span data-msw="mac_filter"></span>`);
     }
     // Pairing nur anbieten, solange der Filter an ist und kein Pairing laeuft.
     if (controls && controls.pairing && controls.mac_filter_on === true && !controls.pairing_ends) {
@@ -2657,7 +2902,16 @@ class FritzboxNetzwerkCard extends HTMLElement {
     if (boxInfo) parts.push(this._boxAccordion(boxInfo));
     if (connection) parts.push(this._internetAccordion(connection));
     parts.push(this._homeAccordion(attributes, mesh));
-    box.innerHTML = parts.join("");
+    parts.push(this._switchAccordion(mesh));
+    parts.push(this._experimentalAccordion());
+    parts.push(this._feedbackAccordion());
+    // Unverändertes nicht neu aufbauen (Fokus, offene Knöpfe).
+    const html = parts.join("");
+    if (box._fbnHtml !== html || !box.firstChild) {
+      box._fbnHtml = html;
+      box.innerHTML = html;
+      this._mountMsw(box);
+    }
 
     if (!box.dataset.bound) {
       box.dataset.bound = "1";
@@ -3026,8 +3280,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
     // Das Popup einer Mesh-Station: Repeater über die MAC, die Box über ihre IP-Adresse.
     const hubTarget = (m) => (m.role === "box" ? this._hostByIp(m.ip) : this._hostByMac(m.mac));
     const sig = JSON.stringify([
-      hubs.map((h) => [h.name, h.role, h.online, h.model, h.mac, h.ip, h.mesh_id, h.via_id, h.connected_via, h.link_mbit, h.cascade ? 1 : 0, hubTarget(h) ? 1 : 0, h.ref, h.manual ? 1 : 0, h.manual_parent ? 1 : 0]),
-      hubs.map((h) => (clients.get(h) || []).map((x) => [x.mac, x.link_mbit, x.label || x.name, x.band, x.link_type, x.connection, x.manual_parent ? 1 : 0])),
+      hubs.map((h) => [h.name, h.role, h.online, h.model, h.mac, h.ip, h.mesh_id, h.via_id, h.connected_via, h.link_mbit, h.cascade ? 1 : 0, hubTarget(h) ? 1 : 0, h.ref, h.manual ? 1 : 0, h.manual_parent ? 1 : 0, h.port]),
+      hubs.map((h) => (clients.get(h) || []).map((x) => [x.mac, x.link_mbit, x.label || x.name, x.band, x.link_type, x.connection, x.manual_parent ? 1 : 0, x.port])),
       total,
       loose,
       this._lang(),
@@ -3174,10 +3428,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
       // 2.1.1 (#41): eine kaskadierte FRITZ!Box bekommt das Router-Symbol statt des Switch-Symbols.
       // 2.1.2: nur, wenn das Backend sie als Kaskade meldet (experimentelle Option, Standard aus).
       const isCascade = isSwitch && hub.cascade === true;
-      const kindName = isBox ? "FRITZ!Box" : isSwitch ? "Switch" : "Repeater";
+      const kindName = isBox ? "FRITZ!Box" : isSwitch ? (hub.virtual ? this._t("sw.virtual") : "Switch") : "Repeater";
       const sub = hub.model && hub.model !== hub.name ? hub.model : kindName;
       const countBase = isBox ? this._t("mm.total", { n: total }) : this._t("mm.devices", { n: (clients.get(hub) || []).length });
-      const count = hub.manual_parent ? `${countBase} · ${this._t("mm.pinned")}` : countBase;
+      const pinned = hub.manual_parent ? `${countBase} · ${this._t("mm.pinned")}` : countBase;
+      const count = hub.port ? `${pinned} · Port ${hub.port}` : pinned;
       nodes += node(
         x,
         top,
@@ -3198,6 +3453,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       if (h.band) parts.push(`${h.band} GHz`);
       parts.push(h.link_mbit != null && Number(h.link_mbit) > 0 ? rateText(h.link_mbit) : "—");
       if (h.manual_parent) parts.push(this._t("mm.pinned"));
+      if (h.port) parts.push(`Port ${h.port}`);
       return parts.join(" · ");
     };
     const row = (mac, name, value, icon = "", ref = "") => `<div class="fbn-kv fbn-link" role="button" tabindex="0" data-open-mac="${escapeHtml(mac)}"${
@@ -3211,8 +3467,14 @@ class FritzboxNetzwerkCard extends HTMLElement {
         const kids = children.get(hub);
         if (!list.length && !kids.length) return "";
         const kidRows = kids
-          .filter((k) => k.mac)
-          .map((k) => row(k.mac, k.name || k.mac, typeof k.link_mbit === "number" && k.link_mbit > 0 ? rateText(k.link_mbit) : "—", "↳", refOf(k)))
+          .filter((k) => k.mac || k.virtual)
+          .map((k) => {
+            const value = typeof k.link_mbit === "number" && k.link_mbit > 0 ? rateText(k.link_mbit) : "—";
+            const shown = k.port ? `${value} · Port ${k.port}` : value;
+            if (k.mac) return row(k.mac, k.name || k.mac, shown, "↳", refOf(k));
+            // Eigener Switch ohne Adresse: kein Popup, aber im Bearbeiten-Modus ziehbar.
+            return `<div class="fbn-kv"${edit ? ` data-dragref="${escapeHtml(refOf(k))}" data-dragname="${escapeHtml(k.name)}"` : ""}><span>↳ ${escapeHtml(k.name)}</span><b>${escapeHtml(shown)}</b></div>`;
+          })
           .join("");
         const body = `<div class="fbn-mm-list">${kidRows}${list.map((h) => row(h.mac, h.label || h.name || h.mac, valueOf(h), "", macKeyOf(h.mac))).join("")}</div>`;
         const meta = hub === root ? this._t("mm.direct_total", { d: list.length, t: total }) : this._t("mm.devices", { n: list.length });
@@ -3240,6 +3502,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       ${switchCount ? `<p class="fbn-om-hint">${escapeHtml(this._t("mm.switch_hint"))}</p>` : ""}
       ${loose ? `<p class="fbn-om-hint">${escapeHtml(this._t("mm.loose", { n: loose }))}</p>` : ""}
       ${detail}`;
+    this._mountMsw(box);
     const newWrap = box.querySelector(".fbn-mm-wrap");
     if (newWrap && oldWrap) {
       newWrap.scrollLeft = keepLeft;
@@ -3531,6 +3794,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const tabs = [{ key: "network", icon: "mdi:lan" }];
     if (this._hasOnline) tabs.push({ key: "online", icon: "mdi:chart-areaspline" });
     if (this._hasMesh) tabs.push({ key: "mesh", icon: "mdi:router-network" });
+    if (this._hasWlan) tabs.push({ key: "wlan", icon: "mdi:wifi-star" });
     // Einstellungen (frueher "Steuerung") ist immer der letzte Reiter.
     if (this._hasControls) tabs.push({ key: "controls", icon: "mdi:cog" });
     return tabs;
@@ -3558,6 +3822,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const areas = [];
     if (this._hasOnline) areas.push(this._t("tab.online"));
     if (this._hasMesh) areas.push(this._t("tab.mesh"));
+    if (this._hasWlan) areas.push(this._t("tab.wlan"));
     if (hasSettings) areas.push(this._t("tab.controls"));
     if (!areas.length) return hide();
     try {
@@ -3616,6 +3881,19 @@ class FritzboxNetzwerkCard extends HTMLElement {
         if (!button) return;
         this._tab = button.dataset.tab;
         this._renderTabs();
+        // Die Mesh-Karte ließ sich im verborgenen Reiter nicht einpassen - jetzt nachholen.
+        if (this._tab === "mesh") {
+          let saved = null;
+          try {
+            saved = window.localStorage.getItem(MESH_ZOOM_KEY);
+          } catch (_e) {
+            /* Speicher nicht verfügbar */
+          }
+          if (!saved) {
+            this._meshZoom = undefined;
+            this._meshZoomFit(false);
+          }
+        }
       });
     }
     this._applyTabs();
@@ -3666,6 +3944,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
       const mesh0 = root.querySelector(".fbn-meshmap");
       if (online0) online0.hidden = !this._hasOnline;
       if (mesh0) mesh0.hidden = !this._hasMesh;
+      const wlan0 = root.querySelector(".fbn-wlan");
+      if (wlan0) wlan0.hidden = !this._hasWlan;
       return;
     }
     // Mit Tabs: ausschliesslich die Sektionen des aktiven Tabs zeigen.
@@ -3684,11 +3964,18 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const meshmap = root.querySelector(".fbn-meshmap");
     if (online && !this._hasOnline) online.hidden = true;
     if (meshmap && !this._hasMesh) meshmap.hidden = true;
+    const wlan = root.querySelector(".fbn-wlan");
+    if (wlan && !this._hasWlan) wlan.hidden = true;
   }
 
   /** Reagiert auf Klicks in der Steuerungsleiste. */
   _onControlClick(event) {
     if (!this._hass) return;
+    const own = event.target.closest("[data-sw]");
+    if (own) {
+      this._onSwitchClick(own);
+      return;
+    }
     const wlan = event.target.closest(".fbn-ctl-wlan");
     if (wlan) {
       this._hass.callService("switch", "toggle", { entity_id: wlan.dataset.entity });
@@ -4262,7 +4549,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
 
   /** Baut den Inhalt des Popups aus den jeweils aktuellen Daten neu auf. */
   _refreshPopup() {
-    if (!this._popup) return;
+    if (!this._popup || this._mswOpen()) return;
     const host = this._popupHost();
     if (!host) {
       // Geraet ist aus der Liste verschwunden - Popup mit Hinweis lassen,
@@ -4303,6 +4590,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       this._popupButtons(host);
     this._bindAssign(host);
     this._bindPhoto(host);
+    this._mountMsw(this._popup);
     this._hydrateImages(this._popup);
 
     // Kopier-Knoepfe verkabeln.
@@ -4750,7 +5038,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     // Knopf "Ändern", sonst "Festlegen"; der Dienst selbst behandelt beides gleich.
     const alreadyFixed = host.ip_class === "fixed" && !host.reserved;
     const row = (inner) =>
-      `<div class="fbn-drow fbn-prof-row"><div class="fbn-dt">${t("sip.title")}</div><div class="fbn-dd fbn-prof-box">${inner}</div></div>`;
+      `<div class="fbn-drow fbn-prof-row"><div class="fbn-dt">${t("sip.title")}<br><span data-msw="${alreadyFixed ? "change_ip" : "static_ip"}"></span></div><div class="fbn-dd fbn-prof-box">${inner}</div></div>`;
     const warn = `<div class="fbn-prof-hint">${t("sip.warn")}</div>`;
     if (!st) {
       const current = alreadyFixed && host.ip
@@ -4973,6 +5261,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
       const rate = host.link_mbit ? ` (${formatSpeed(host.link_mbit)})` : "";
       add(this._t("field.connected_via"), escapeHtml(this._viaName(host) + rate));
     }
+    if (host.wifi) add(this._t("field.quality"), escapeHtml(this._qualityText(host.wifi)));
+    if (host.port) add(this._t("field.port"), escapeHtml(host.port));
     const assignRows = this._assignRowsHtml(host);
     if (assignRows) rows.push(assignRows);
     add(
@@ -5311,6 +5601,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     return `<div class="fbn-mm-edit">
       <button class="fbn-ctl-btn${edit ? " fbn-mm-edit-on" : ""}" type="button" data-mme="toggle" aria-pressed="${edit ? "true" : "false"}"><ha-icon icon="${edit ? "mdi:check" : "mdi:cursor-move"}"></ha-icon>${t(edit ? "mm.edit_done" : "mm.edit")}</button>
       ${edit ? `<button class="fbn-ctl-btn" type="button" data-mme="reset"><ha-icon icon="mdi:restore"></ha-icon>${t("mm.reset_all")}</button>` : ""}
+      <span data-msw="mesh_assign"></span>
     </div>${edit ? `<p class="fbn-om-hint">${t("mm.edit_hint")}</p>` : ""}`;
   }
 
@@ -5514,6 +5805,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
         </select>
         ${host.manual_parent ? `<div class="fbn-hint">${t("mm.pinned")}</div>` : ""}
         ${hubBox}
+        <span data-msw="mesh_assign"></span>
+        <button class="fbn-btn fbn-assign-port" type="button"><ha-icon icon="mdi:ethernet"></ha-icon>${escapeHtml(
+          host.port ? this._t("assign.port_set", { v: host.port }) : this._t("assign.port")
+        )}</button>
+        <span data-msw="mesh_switches_ports"></span>
       </div></div>`;
   }
 
@@ -5529,6 +5825,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
         });
       });
     }
+    const port = this._popup.querySelector(".fbn-assign-port");
+    if (port) port.addEventListener("click", () => this._askPort(info.childRef, host.port));
     const hub = this._popup.querySelector(".fbn-assign-hub");
     if (hub) {
       hub.addEventListener("change", () => {
@@ -5545,6 +5843,252 @@ class FritzboxNetzwerkCard extends HTMLElement {
             this._meshSig = "";
           });
       });
+    }
+  }
+
+  /* -- Experimentell und Rückmeldung (2.3.0) ------------------------- */
+
+  /** Ob gerade ein Rückmeldefenster offen ist - dann nichts neu zeichnen, sonst ginge der Text verloren. */
+  _mswOpen() {
+    const sel = "dialog.msw-dialog[open]";
+    return !!(this.querySelector(sel) || (this._popup && this._popup.querySelector(sel)));
+  }
+
+  /** Setzt in ``root`` die Platzhalter ``data-msw`` (Badge mit ✓/✕) und ``data-msw-settings`` ein. */
+  _mountMsw(root) {
+    if (!root) return;
+    const base = { projekt: "fritzbox_netzwerk", version: FBN_VERSION, hass: this._hass };
+    root.querySelectorAll("[data-msw]").forEach((el) => {
+      if (!el.firstChild) el.append(mswMarke({ ...base, art: "experimentell", funktion: el.dataset.msw }));
+    });
+    root.querySelectorAll("[data-msw-settings]").forEach((el) => {
+      if (!el.firstChild) el.append(mswEinstellungen(base));
+    });
+  }
+
+  _experimentalAccordion() {
+    const lang = this._lang();
+    const rows = EXPERIMENTAL.map(
+      (f) => `<div class="fbn-exp-row"><ha-icon icon="${f.icon}"></ha-icon>
+        <span class="fbn-exp-name">${escapeHtml(f.label[lang] || f.label.de)} <small>${escapeHtml(f.since)}</small></span>
+        <span data-msw="${f.key}"></span></div>`
+    ).join("");
+    return this._accordion(
+      "experimental",
+      "mdi:flask-outline",
+      this._t("exp.title"),
+      String(EXPERIMENTAL.length),
+      `<p class="fbn-om-hint">${escapeHtml(this._t("exp.hint"))}</p>${rows}`
+    );
+  }
+
+  _feedbackAccordion() {
+    return this._accordion("feedback", "mdi:message-text-outline", this._t("fb.title"), "", `<div data-msw-settings></div>`, "", true);
+  }
+
+  /* -- Eigene Switches und Ports (2.3.0, Issue #46) ------------------ */
+
+  _switchAccordion(mesh) {
+    if (!this._isAdmin()) return "";
+    const t = (key) => escapeHtml(this._t(key));
+    const own = ((mesh && mesh.members) || []).filter((m) => m.virtual);
+    const rows = own
+      .map(
+        (m) => `<div class="fbn-sw-row"><span>${escapeHtml(m.name)}${m.port ? ` <small>Port ${escapeHtml(m.port)}</small>` : ""}</span>
+          <button class="fbn-ctl-btn" type="button" data-sw="port" data-ref="${escapeHtml(m.ref)}" data-port="${escapeHtml(m.port || "")}">${t("sw.port")}</button>
+          <button class="fbn-ctl-btn" type="button" data-sw="remove" data-ref="${escapeHtml(m.ref)}" data-name="${escapeHtml(m.name)}">${t("sw.remove")}</button></div>`
+      )
+      .join("");
+    return this._accordion(
+      "switches",
+      "mdi:switch",
+      this._t("sw.title"),
+      String(own.length),
+      `<p class="fbn-om-hint">${t("sw.hint")}</p><span data-msw="mesh_switches_ports"></span>
+       ${rows || `<p class="fbn-om-hint">${t("sw.none")}</p>`}
+       <button class="fbn-ctl-btn" type="button" data-sw="add"><ha-icon icon="mdi:plus"></ha-icon>${t("sw.add")}</button>`
+    );
+  }
+
+  _callMesh(service, data) {
+    return this._hass
+      .callService("fritzbox_netzwerk", service, this._serviceData(data))
+      .then(() => {
+        this._notify(this._t("assign.saved"));
+        this._meshSig = "";
+      })
+      .catch((err) => this._notify(this._errText(err)));
+  }
+
+  _askPort(ref, current) {
+    const answer = prompt(this._t("assign.port_prompt"), current || "");
+    if (answer === null) return;
+    this._callMesh("set_mesh_port", { child: ref, port: answer.trim() });
+  }
+
+  _onSwitchClick(button) {
+    const action = button.dataset.sw;
+    if (action === "add") {
+      const name = prompt(this._t("sw.add_prompt"), "Switch");
+      if (name && name.trim()) this._callMesh("add_mesh_switch", { name: name.trim() });
+    } else if (action === "remove") {
+      if (confirm(this._t("sw.remove_confirm", { name: button.dataset.name }))) {
+        this._callMesh("remove_mesh_switch", { switch_id: button.dataset.ref });
+      }
+    } else if (action === "port") {
+      this._askPort(button.dataset.ref, button.dataset.port);
+    }
+  }
+
+  /* -- WLAN-Qualität (2.3.0, experimentell) -------------------------- */
+
+  /** Stufe 4 (sehr gut) bis 1 (schwach). */
+  _qualityLevel(score) {
+    return score >= 80 ? 4 : score >= 60 ? 3 : score >= 40 ? 2 : 1;
+  }
+
+  _qualityText(wifi) {
+    const parts = [`${this._t(`wl.q${this._qualityLevel(wifi.score)}`)} (${wifi.score})`];
+    if (wifi.signal != null) parts.push(this._t("wl.signal", { v: wifi.signal }));
+    if (wifi.mbit) parts.push(`${String(wifi.mbit).replace(".", ",")} Mbit/s`);
+    return parts.join(" · ");
+  }
+
+  _renderWlan() {
+    const box = this.querySelector(".fbn-wlan");
+    if (!box) return;
+    const state = this._stateObj();
+    const attributes = (state && state.attributes) || {};
+    const quality = attributes.wlan_quality;
+    const hosts = this._allHosts();
+    const devices = hosts.filter((h) => h.active && h.wifi && !h.repeater);
+    const channels = (quality && quality.channels) || {};
+    this._hasWlan = this._config.show_wlan !== false && !!quality && (devices.length > 0 || Object.keys(channels).length > 0);
+    if (!this._hasWlan) {
+      box.innerHTML = "";
+      this._wlanSig = "";
+      return;
+    }
+    const model = this._meshModel;
+    const hubName = new Map(((model && model.hubs) || []).map((h) => [h.ref, h.name]));
+    const stationOf = (h) =>
+      (model && hubName.get(model.clientHub.get(macKeyOf(h.mac)))) || (h.connected_via ? this._viaName(h) : "FRITZ!Box");
+    const stations = new Map();
+    for (const h of devices) {
+      const name = stationOf(h);
+      if (!stations.has(name)) stations.set(name, []);
+      stations.get(name).push(h);
+    }
+    const repeaterLinks = hosts
+      .filter((h) => h.active && h.repeater && String(h.link_type || "").toUpperCase() === "WLAN" && h.link_mbit > 0 && h.link_mbit < 200)
+      .map((h) => [h.name, h.link_mbit]);
+    const sig = JSON.stringify([
+      [...stations].map(([name, list]) => [name, list.map((h) => [h.mac, h.label || h.name, h.wifi.score, h.wifi.band, h.wifi.signal])]),
+      channels,
+      repeaterLinks,
+      this._lang(),
+    ]);
+    if (sig === this._wlanSig) return;
+    this._wlanSig = sig;
+    this._bindLinks(box);
+    const t = (key, params) => escapeHtml(this._t(key, params));
+    const nameOf = (h) => String(h.label || h.name || h.mac || "");
+    const ghz = (band) => `${String(band).replace(".", this._lang() === "en" ? "." : ",")} GHz`;
+
+    const bands = ["2.4", "5", "6"]
+      .map((band) => {
+        const list = devices.filter((h) => h.wifi.band === band);
+        if (!list.length && channels[band] == null) return "";
+        const avg = list.length ? Math.round(list.reduce((s, h) => s + h.wifi.score, 0) / list.length) : null;
+        const parts = [t("mm.devices", { n: list.length })];
+        if (avg != null) parts.push(t("wl.avg", { v: avg }));
+        if (channels[band] != null) parts.push(t("wl.channel", { v: channels[band] }));
+        return `<div class="fbn-kv"><span>${escapeHtml(ghz(band))}</span><b>${parts.join(" · ")}</b></div>`;
+      })
+      .join("");
+
+    const counts = [4, 3, 2, 1]
+      .map(
+        (level) =>
+          `<span class="fbn-wl-chip fbn-wl-q${level}"><b>${devices.filter((h) => this._qualityLevel(h.wifi.score) === level).length}</b> ${t(`wl.q${level}`)}</span>`
+      )
+      .join("");
+
+    const hints = [];
+    const weak = devices.filter((h) => this._qualityLevel(h.wifi.score) === 1);
+    if (weak.length) {
+      const names = weak.slice(0, 5).map(nameOf).join(", ") + (weak.length > 5 ? " …" : "");
+      hints.push(t("wl.h_weak", { n: weak.length, names }));
+    }
+    for (const [station, list] of stations) if (list.length >= 20) hints.push(t("wl.h_crowded", { station, n: list.length }));
+    for (const [name, mbit] of repeaterLinks) hints.push(t("wl.h_uplink", { name, v: mbit }));
+    const slow24 = devices.filter((h) => h.wifi.band === "2.4").length;
+    if (slow24 && (channels["5"] != null || devices.some((h) => h.wifi.band === "5"))) hints.push(t("wl.h_24", { n: slow24 }));
+
+    const maps = [...stations]
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([station, list], index) => {
+        const sorted = list.slice().sort((a, b) => b.wifi.score - a.wifi.score);
+        const shown = sorted.slice(0, 40);
+        const radius = { 4: 42, 3: 70, 2: 98, 1: 126 };
+        const rings = Object.values(radius).map((r) => `<circle class="fbn-wl-ring" cx="140" cy="140" r="${r}"/>`).join("");
+        const dots = shown
+          .map((h, i) => {
+            const angle = (i / shown.length) * 2 * Math.PI - Math.PI / 2;
+            const level = this._qualityLevel(h.wifi.score);
+            const x = Math.round(140 + radius[level] * Math.cos(angle));
+            const y = Math.round(140 + radius[level] * Math.sin(angle));
+            const label = `${nameOf(h)}: ${this._qualityText(h.wifi)}`;
+            return `<g class="fbn-wl-dot fbn-wl-q${level}" role="button" tabindex="0" data-open-mac="${escapeHtml(h.mac)}" aria-label="${escapeHtml(label)}">
+              <circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 4}">${escapeHtml(h.wifi.band ? h.wifi.band.charAt(0) : "?")}</text><title>${escapeHtml(label)}</title></g>`;
+          })
+          .join("");
+        const rows = sorted
+          .map(
+            (h) => `<div class="fbn-kv fbn-link" role="button" tabindex="0" data-open-mac="${escapeHtml(h.mac)}" title="${t("popup.open_tip")}">
+              <span>${escapeHtml(nameOf(h))}</span><b class="fbn-wl-q${this._qualityLevel(h.wifi.score)}">${escapeHtml(
+              `${h.wifi.band ? `${ghz(h.wifi.band)} · ` : ""}${this._qualityText(h.wifi)}`
+            )}</b><ha-icon icon="mdi:chevron-right"></ha-icon></div>`
+          )
+          .join("");
+        const body = `<svg class="fbn-wl-svg" viewBox="0 0 280 280" role="group" aria-label="${escapeHtml(station)}">${rings}
+            <circle class="fbn-wl-center" cx="140" cy="140" r="18"/><foreignObject x="128" y="128" width="24" height="24"><ha-icon icon="mdi:access-point" xmlns="http://www.w3.org/1999/xhtml"></ha-icon></foreignObject>${dots}</svg>
+          <div class="fbn-mm-list">${rows}</div>`;
+        return this._accordion(`wlan:${station}`, "mdi:access-point-network", station, this._t("mm.devices", { n: list.length }), body, "", index === 0);
+      })
+      .join("");
+
+    const noSignal = devices.filter((h) => h.wifi.signal == null).length;
+    box.innerHTML = `
+      <div class="fbn-wl-head"><p class="fbn-om-hint">${t("wl.intro")}</p><span data-msw="wlan_quality"></span></div>
+      <div class="fbn-wl-chips">${counts}</div>
+      ${this._accordion("wlan_bands", "mdi:wifi", this._t("wl.bands"), "", `${bands}<span data-msw="wlan_channel"></span>`, "", true)}
+      ${this._accordion(
+        "wlan_hints",
+        "mdi:lightbulb-outline",
+        this._t("wl.hints"),
+        String(hints.length),
+        hints.length ? hints.map((h) => `<p class="fbn-wl-hint">${h}</p>`).join("") : `<p class="fbn-om-hint">${t("wl.h_none")}</p>`,
+        "",
+        hints.length > 0
+      )}
+      <p class="fbn-om-hint">${t("wl.map_hint")}</p>
+      ${maps}
+      ${noSignal ? `<p class="fbn-om-hint">${t("wl.nosignal", { n: noSignal })}</p>` : ""}`;
+    this._mountMsw(box);
+    if (!box.dataset.bound) {
+      box.dataset.bound = "1";
+      box.addEventListener(
+        "toggle",
+        (event) => {
+          const el = event.target;
+          if (el && el.classList && el.classList.contains("settings-accordion")) {
+            this._acc = this._acc || {};
+            this._acc[el.dataset.k] = el.open;
+          }
+        },
+        true
+      );
     }
   }
 
@@ -5628,7 +6172,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
             : ""
         }`
       : "";
-    return `<div class="fbn-drow fbn-photo"><div class="fbn-dt">${t("photo.title")}</div>
+    return `<div class="fbn-drow fbn-photo"><div class="fbn-dt">${t("photo.title")}<br><span data-msw="device_photos"></span></div>
       <div class="fbn-dd fbn-photo-box">${thumb}<div class="fbn-photo-actions">${buttons}</div>${
         admin ? `<div class="fbn-hint fbn-photo-status" aria-live="polite">${t("photo.hint")}</div>` : ""
       }</div></div>`;
@@ -6142,6 +6686,26 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-mm-dash { stroke: var(--divider-color, #999); stroke-dasharray: 4 3; stroke-width: 1.5; }
       .fbn-mm-off.fbn-mm-edge { stroke: var(--fbn-blocked, #db4437); opacity: .5; }
       .fbn-meshmap .settings-accordion { margin: 8px 16px 0; }
+      .fbn-tb-version { font-size: 12px; opacity: .7; }
+      .fbn-tb-update { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; background: #ed8c2a; color: #1a231c; }
+      .fbn-exp-row, .fbn-sw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; width: 100%; }
+      .fbn-exp-name, .fbn-sw-row > span:first-child { flex: 1 1 140px; min-width: 0; }
+      .fbn-exp-name small { opacity: .6; }
+      .fbn-wlan { padding-bottom: 8px; }
+      .fbn-wl-head, .fbn-wl-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 16px; }
+      .fbn-wl-head p { margin: 0; flex: 1 1 200px; }
+      .fbn-wl-chip { border: 1px solid currentColor; border-radius: 99px; padding: 2px 10px; font-size: 12px; }
+      .fbn-wl-q4 { color: var(--success-color, #2e7d32); }
+      .fbn-wl-q3 { color: #6a8f2f; }
+      .fbn-wl-q2 { color: var(--warning-color, #b26a00); }
+      .fbn-wl-q1 { color: var(--error-color, #c62828); }
+      .fbn-wl-hint { margin: 4px 0; width: 100%; }
+      .fbn-wl-svg { display: block; width: 100%; max-width: 320px; margin: 0 auto; }
+      .fbn-wl-ring { fill: none; stroke: var(--divider-color, #ccc); stroke-width: 1; }
+      .fbn-wl-center { fill: var(--card-background-color, #fff); stroke: var(--primary-text-color, #212121); }
+      .fbn-wl-dot { cursor: pointer; }
+      .fbn-wl-dot circle { fill: var(--card-background-color, #fff); stroke: currentColor; stroke-width: 3; }
+      .fbn-wl-dot text { fill: var(--primary-text-color, #212121); font-size: 11px; font-weight: 700; text-anchor: middle; }
       .fbn-mm-edit { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 16px 2px; }
       .fbn-mm-edit-on { background: var(--fbn-accent); color: var(--text-primary-color, #fff); }
       .fbn-mm-editing [data-dragref] { cursor: move; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -6538,6 +7102,7 @@ const EDITOR_SCHEMA = [
       { name: "show_tabs", selector: { boolean: {} } },
       { name: "show_online", selector: { boolean: {} } },
       { name: "show_meshmap", selector: { boolean: {} } },
+      { name: "show_wlan", selector: { boolean: {} } },
       {
         name: "group_by",
         selector: {
@@ -6663,7 +7228,7 @@ const EDITOR_LABELS = {
   show_last_seen: "Zuletzt online",
   show_traffic: "Datenverbrauch (7 Tage)",
   show_vendor: "Hersteller (aus der MAC-Adresse)",
-  show_band: "Funkband (2,4 / 5 GHz)",
+  show_band: "Funkband (2,4 / 5 / 6 GHz)",
   show_connected_via: "Verbunden über (Mesh)",
   show_label: "Etikett",
   show_note: "Notiz",
@@ -6682,6 +7247,7 @@ const EDITOR_LABELS = {
   show_tabs: "Kategorien als Tabs anzeigen",
   show_online: "Reiter Online-Monitor anzeigen",
   show_meshmap: "Reiter Mesh (Karte) anzeigen",
+  show_wlan: "Reiter WLAN-Qualität anzeigen (experimentell)",
   filter_alle: "Button „Alle“",
   filter_aktiv: "Button „Aktiv“",
   filter_inaktiv: "Button „Inaktiv“",
@@ -6710,6 +7276,7 @@ const EDITOR_LABELS = {
 };
 
 const EDITOR_HELPERS = {
+  show_wlan: "Bewertet jedes WLAN-Gerät aus Signalstärke und Datenrate. Braucht die Integrationsoption „WLAN-Qualität und Funkkanäle“.",
   show_tabs: "Zeigt oben Reiter für die Kategorien Netzwerk, Online-Monitor, Mesh und Einstellungen. Jeder Reiter zeigt ausschließlich seine eigenen Elemente: Netzwerk die Filter, die Suche und die Geräteliste, Online-Monitor die Raten, Verbindungsdetails und Online-Zähler, Mesh die Karte, Einstellungen die Down/Up-Anzeige, die WLAN-Schalter, Neuverbinden/Neustart und die App-Version. Online-Monitor und Mesh erscheinen nur, wenn Daten da sind (Online-Monitor: Datenverbrauchs-Erfassung in den Integrationsoptionen an; Mesh: mindestens ein Repeater), Einstellungen nur, wenn die Steuerungsleiste aktiviert ist. Ohne Reiter erscheinen beide Bereiche wie bisher untereinander.",
   show_controls: "Zeigt in der Karte eine Leiste mit Live-Down/Up sowie – wenn die FRITZ!Box-Steuerung in den Integrationseinstellungen aktiviert ist – WLAN-Schaltern, MAC-Filter/Pairing und den Buttons Neuverbinden/Neustart. Gibt es Repeater, erscheint zusätzlich die Mesh-Gruppe (FRITZ!Box + Repeater) mit „Alle neu starten“.",
   show_version: "Zeigt in den Einstellungen die Version der Integration als ausklappbaren Bereich. Gibt es eine neuere Version, wird sie farblich hervorgehoben.",
@@ -6770,7 +7337,7 @@ const EDITOR_TX = {
     show_update: "Firmware update", show_speed: "Speed", show_model: "Model",
     show_type: "Device type", show_last_seen: "Last seen", show_traffic: "Data usage (7 days)",
     show_vendor: "Manufacturer (from the MAC address)",
-    show_band: "Wi-Fi band (2.4 / 5 GHz)",
+    show_band: "Wi-Fi band (2.4 / 5 / 6 GHz)",
     show_connected_via: "Connected via (mesh)",
     show_label: "Label",
     show_note: "Note",
@@ -6797,6 +7364,8 @@ const EDITOR_TX = {
     show_online: "Show Online monitor tab",
     help_show_online: "Shows the Online monitor tab (rates, connection details, online counter). Needs data-usage capture to be enabled in the integration options.",
     show_meshmap: "Show Mesh (map) tab",
+    show_wlan: "Show Wi-Fi quality tab (experimental)",
+    help_show_wlan: "Rates every Wi-Fi device from signal strength and data rate. Needs the integration option \"Wi-Fi quality and radio channels\".",
     help_show_meshmap: "Shows the mesh network as a map, like Home network → Mesh in the FRITZ!Box. Only appears if at least one repeater exists.",
     help_show_tabs: "Shows tabs for the Network, Online monitor, Mesh and Settings categories at the top. Each tab shows only its own elements: Network the filters, search and device list, Online monitor rates, connection details and counters, Mesh the map, Settings the download/upload display, Wi-Fi switches, reconnect/reboot and the app version. Online monitor and Mesh only appear when data exists; Settings only when the controls bar is enabled. Without tabs, both areas appear below each other as before.",
     help_show_controls: "Shows a bar with live download/upload and \u2013 if FRITZ!Box controls are enabled in the integration settings \u2013 Wi-Fi switches, MAC filter/pairing and reconnect/reboot buttons. If there are repeaters, a mesh group (FRITZ!Box + repeaters) with \u201cRestart all\u201d is shown as well.",
@@ -6865,7 +7434,7 @@ const EDITOR_TX = {
     show_update: "Firmware-update", show_speed: "Snelheid", show_model: "Model",
     show_type: "Apparaattype", show_last_seen: "Laatst online", show_traffic: "Dataverbruik (7 dagen)",
     show_vendor: "Fabrikant (uit het MAC-adres)",
-    show_band: "Wifi-band (2,4 / 5 GHz)",
+    show_band: "Wifi-band (2,4 / 5 / 6 GHz)",
     show_connected_via: "Verbonden via (mesh)",
     show_label: "Label",
     show_note: "Notitie",
@@ -6892,6 +7461,8 @@ const EDITOR_TX = {
     show_online: "Tab Online-monitor tonen",
     help_show_online: "Toont de tab Online-monitor (snelheden, verbindingsdetails, online-teller). Vereist ingeschakelde gegevensverbruik-registratie in de integratie-opties.",
     show_meshmap: "Tab Mesh (kaart) tonen",
+    show_wlan: "Tab Wifi-kwaliteit tonen (experimenteel)",
+    help_show_wlan: "Beoordeelt elk wifi-apparaat op signaalsterkte en datasnelheid. Vereist de integratie-optie \"Wifi-kwaliteit en radiokanalen\".",
     help_show_meshmap: "Toont het mesh-netwerk als kaart, zoals Thuisnetwerk → Mesh in de FRITZ!Box. Verschijnt alleen als er minstens één repeater is.",
     help_show_tabs: "Toont bovenaan tabs voor de categorieën Netwerk, Online-monitor, Mesh en Instellingen. Elke tab toont uitsluitend de eigen elementen: Netwerk de filters, het zoekveld en de apparatenlijst, Online-monitor snelheden, verbindingsdetails en tellers, Mesh de kaart, Instellingen de download/upload-weergave, de wifi-schakelaars, opnieuw verbinden/herstarten en de app-versie. Online-monitor en Mesh verschijnen alleen met gegevens; Instellingen alleen als de bedieningsbalk is ingeschakeld. Zonder tabs verschijnen beide gebieden onder elkaar zoals voorheen.",
     help_show_controls: "Toont een balk met live download/upload en \u2013 als de FRITZ!Box-bediening in de integratie-instellingen is ingeschakeld \u2013 wifi-schakelaars, MAC-filter/koppelen en knoppen voor opnieuw verbinden/herstarten. Als er repeaters zijn, verschijnt ook de meshgroep (FRITZ!Box + repeaters) met \u201cAlles herstarten\u201d.",
@@ -7187,6 +7758,7 @@ class FritzboxNetzwerkCardEditor extends HTMLElement {
       this.innerHTML = `
         <style>${this._styles()}</style>
         <div class="fbn-editor">
+          <div class="fbn-ed-version">FRITZ!Box Netzwerk v${FBN_VERSION}</div>
           <div class="fbn-form"></div>
           <details class="fbn-color-editor">
             <summary>

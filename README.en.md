@@ -7,7 +7,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.2.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -215,6 +215,24 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 
 > **Test status:** logic tested against simulated data and in jsdom. Dragging, photos and the camera are **untested** on a real FRITZ!Box, in a real browser or on a phone.
 
+## New in 2.3.0: Wi-Fi quality, own switches, radio channels
+
+Everything in this section is **experimental** (see [EXPERIMENTELL.md](EXPERIMENTELL.md), German).
+
+- **Wi-Fi quality (tab “Wi-Fi”):** a score from 0 to 100 per active Wi-Fi device from signal strength and data rate (data rate only where the box reports no signal), values per band, hints and a schematic per station. Integration option *Wi-Fi quality and radio channels* (on by default), card option `show_wlan`.
+- **Radio channels (#49):** one diagnostic sensor per band with the current channel. No interference sources and no “refresh” button.
+- **Own switches and ports (#46):** add switches without an IP address in the card (*Settings → Own switches*), drag devices below them in the *Mesh* tab, note ports in the device popup. New services `add_mesh_switch`, `remove_mesh_switch`, `set_mesh_port` (administrators, stored in Home Assistant only).
+- **Orphaned devices (#45):** removed repeaters and inactive network devices can now be deleted on their device page. Nothing is deleted automatically.
+- **Rate per band (#43):** the repeater sensor has an attribute `raten_je_band` if the box reports several bands.
+
+---
+
+## Feedback and privacy
+
+Feedback and wishes: **https://feedback.meinesmartewelt.de/**. The card sends **nothing on its own**: only after you open ✓, ✕, *Give feedback* or *Request a feature* and press *Send*, it transmits the kind, project name, version, feature, Home Assistant version and your text (shown to you beforehand). No device names, IP or MAC addresses are included; please do not type them in. Apart from that the integration asks GitHub once a day for the latest version (can be turned off).
+
+---
+
 ## MAC filter and pairing
 
 With *FRITZ!Box control* enabled you get `switch.<name>_mac_filter` (permanently on/off) and `button.<name>_pairing_starten` (switch the filter off for the set time, then **automatically back on**). Service `set_mac_filter` and `start_pairing` do the same from automations. Experimental.
@@ -331,7 +349,7 @@ download only lists the switch state and how many messages per type were sent si
 
 The card is shipped with the integration (`custom:fritzbox-netzwerk-card`). It has a graphical editor; every column, filter, the control bar and the popup rows can be switched on or off individually, colors are free to choose, three languages. The full reference (columns, sorting, IP filter, tabs, grouping, CSV export, guest Wi-Fi QR code, swiping on phones, colors) is in the German README.
 
-**Tabs (optional):** with *Show categories as tabs* the card gets a tab bar. **Network** holds the device table. **Online monitor** shows the current rate, load by priority, connection details and online counters; tap a top consumer to open that device's popup. **Mesh** draws the FRITZ!Box, repeaters and their devices: tap the box or a repeater to open its popup, tap “N devices” to expand the node's device list, and tap a device in it for its popup. **Settings** (always the last tab) holds the switches and the expandable sections *App version*, *FRITZ!Box* (model, FRITZ!OS, IP address, uptime, plus temperature, CPU and RAM with the option “Read CPU and RAM of the box”), *Internet connection* and *Home network*. Video and guide (German): [meinesmartewelt.de](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/).
+**Tabs (on by default since 2.3.0):** with *Show categories as tabs* the card gets a tab bar. **Network** holds the device table. **Online monitor** shows the current rate, load by priority, connection details and online counters; tap a top consumer to open that device's popup. **Mesh** draws the FRITZ!Box, repeaters and their devices: tap the box or a repeater to open its popup, tap “N devices” to expand the node's device list, and tap a device in it for its popup. **Settings** (always the last tab) holds the switches and the expandable sections *App version*, *FRITZ!Box* (model, FRITZ!OS, IP address, uptime, plus temperature, CPU and RAM with the option “Read CPU and RAM of the box”), *Internet connection* and *Home network*. Video and guide (German): [meinesmartewelt.de](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/).
 
 **New in 2.0.2 – title bar:** the card header now has an icon (`show_icon`), the title (`show_title`, default **“FRITZ!Box Netzwerk”** instead of “Netzwerkgeräte”; the old default is mapped automatically, custom titles stay) and, on the right, the box's current download ↓ and upload ↑ (`show_rates`). All three can be switched in the editor. The icon is 256 × 256 px (512 × 512 for @2x) and shown at 28 px – nothing needs resizing. Whoever only had `show_title: false` keeps the hidden header.
 
@@ -452,6 +470,14 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.3.0 – Wi-Fi quality, own switches, radio channels, issues #40–#49
+
+- **New (experimental):** Wi-Fi quality tab, channel sensors (#49), own switches and port notes (#46), rate per band (#43).
+- **New:** feedback buttons in the card, version in the header and editor.
+- **Fixed:** 6 GHz devices shown as 2.4 GHz (#48); removed repeaters could not be deleted (#45); mesh map not fitted in a hidden tab.
+- **Changed:** card options `show_tabs` and `show_controls` are now on by default; your own settings stay.
+- **Fixed:** the diagnostics export now also redacts MAC-derived mesh IDs and station names.
 
 ### 2.2.0 – Mesh assignment by drag & drop, device photos, CSV export, issues #42–#44
 

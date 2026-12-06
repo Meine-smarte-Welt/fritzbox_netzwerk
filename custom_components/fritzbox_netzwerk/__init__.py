@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ea5f38da07d88dd7bf879300d75e7bd463c533ff0142d783fc0ed8f1e88f0724
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e7ef0b3b7886fd6f850cad45a1592998105ad5ea472cd271fb790b3a47b2d743
 """Die Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -47,6 +47,11 @@ from .const import (
     ATTR_ENABLED,
     ATTR_LABEL,
     ATTR_PARENT,
+    ATTR_PORT,
+    ATTR_SWITCH_ID,
+    SERVICE_ADD_MESH_SWITCH,
+    SERVICE_REMOVE_MESH_SWITCH,
+    SERVICE_SET_MESH_PORT,
     ATTR_MAC,
     ATTR_MINUTES,
     ATTR_NAME,
@@ -92,6 +97,7 @@ from .coordinator import FritzboxNetzwerkCoordinator
 from .dns_settings import CHANGE_FIELDS, FIELD_MAP
 from .hosts import normalize_mac
 from .image_view import DeviceImageView
+from .repeater import device_removable
 
 # Beacontype -> "offenes Netz, kein Passwort noetig". Gespiegelt aus
 # fritzconnection.lib.fritzwlan._BEACONTYPE_TO_QR_SECURITY (Version 1.15.1,
@@ -188,6 +194,19 @@ SET_MESH_HUB_SCHEMA = vol.Schema(
     }
 )
 RESET_MESH_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
+ADD_MESH_SWITCH_SCHEMA = vol.Schema(
+    {vol.Required(ATTR_NAME): cv.string, vol.Optional(ATTR_CONFIG_ENTRY): cv.string}
+)
+REMOVE_MESH_SWITCH_SCHEMA = vol.Schema(
+    {vol.Required(ATTR_SWITCH_ID): cv.string, vol.Optional(ATTR_CONFIG_ENTRY): cv.string}
+)
+SET_MESH_PORT_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CHILD): cv.string,
+        vol.Optional(ATTR_PORT, default=""): cv.string,
+        vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+    }
+)
 
 INSTALL_BLUEPRINTS_SCHEMA = vol.Schema(
     {vol.Optional(ATTR_OVERWRITE, default=False): cv.boolean, vol.Optional(ATTR_CONFIG_ENTRY): cv.string}
@@ -399,11 +418,23 @@ async def async_unload_entry(
             SERVICE_SET_MESH_PARENT,
             SERVICE_SET_MESH_HUB,
             SERVICE_RESET_MESH_TOPOLOGY,
+            SERVICE_ADD_MESH_SWITCH,
+            SERVICE_REMOVE_MESH_SWITCH,
+            SERVICE_SET_MESH_PORT,
             SERVICE_SET_STATIC_IP,
             SERVICE_INSTALL_BLUEPRINTS,
         ):
             hass.services.async_remove(DOMAIN, service)
     return unloaded
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: FritzboxNetzwerkConfigEntry, device: dr.DeviceEntry
+) -> bool:
+    """Erlaubt das Loeschen verwaister Geraete in Home Assistant (Issue #45)."""
+    coordinator = getattr(entry, "runtime_data", None)
+    data = getattr(coordinator, "data", None)
+    return device_removable(entry.entry_id, device.identifiers, data)
 
 
 async def async_remove_entry(
@@ -760,6 +791,18 @@ def _async_register_services(hass: HomeAssistant) -> None:
         """Verwirft alle manuellen Mesh-Zuordnungen."""
         await _resolve_coordinator(call.data).async_reset_mesh_topology()
 
+    async def _handle_add_mesh_switch(call: ServiceCall) -> dict[str, Any]:
+        """Legt einen Switch ohne eigene Adresse an (Issue #46)."""
+        return await _resolve_coordinator(call.data).async_add_mesh_switch(call.data[ATTR_NAME])
+
+    async def _handle_remove_mesh_switch(call: ServiceCall) -> None:
+        await _resolve_coordinator(call.data).async_remove_mesh_switch(call.data[ATTR_SWITCH_ID])
+
+    async def _handle_set_mesh_port(call: ServiceCall) -> dict[str, Any]:
+        return await _resolve_coordinator(call.data).async_set_mesh_port(
+            call.data[ATTR_CHILD], call.data.get(ATTR_PORT, "")
+        )
+
     async def _handle_mark_reserved(call: ServiceCall) -> dict[str, Any]:
         """Markiert viele Geraete (IP-Muster) auf einmal als "reserviert" (Issue #22/#23).
 
@@ -852,6 +895,9 @@ def _async_register_services(hass: HomeAssistant) -> None:
         (SERVICE_SET_MESH_PARENT, _handle_set_mesh_parent, SET_MESH_PARENT_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_SET_MESH_HUB, _handle_set_mesh_hub, SET_MESH_HUB_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_RESET_MESH_TOPOLOGY, _handle_reset_mesh, RESET_MESH_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_ADD_MESH_SWITCH, _handle_add_mesh_switch, ADD_MESH_SWITCH_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_REMOVE_MESH_SWITCH, _handle_remove_mesh_switch, REMOVE_MESH_SWITCH_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_SET_MESH_PORT, _handle_set_mesh_port, SET_MESH_PORT_SCHEMA, SupportsResponse.OPTIONAL),
     ):
         if not hass.services.has_service(DOMAIN, name):
             async_register_admin_service(

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): c2cd86279da64a458c8078e0158fd85ea3ab130b995b10bb1e718c0ddade1298
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1109cf0c7fdfd3a98fef445f17e80bed7d4595ac2c002431c026da0c9d6bf276
 """Manuelle Mesh-Zuordnung (2.2.0): Mutter-Kind-Verbindungen per Hand festlegen.
 
 Die FRITZ!Box meldet ihre Topologie nur fuer AVM-Mesh-Geraete verlaesslich. Kaskadierte
@@ -16,6 +16,7 @@ keine Home-Assistant-Importe und ist mit einfachen Dictionaries pruefbar.
 """
 from __future__ import annotations
 
+import secrets
 from collections.abc import Callable
 from typing import Any
 
@@ -23,6 +24,11 @@ from .hosts import apply_mesh_switches, mac_key
 
 ROOT_REF = "box"
 MAX_ENTRIES = 500
+MAX_VIRTUAL = 50
+MAX_NAME = 40
+MAX_PORT = 12
+# Kennung selbst angelegter Switches: lokal verwaltete Adresse mit festem Anfang.
+VIRTUAL_PREFIX = "02f5"
 STORAGE_VERSION = 1
 
 # Felder, in denen ein Geraet seine automatisch erkannte Zuordnung ablegt, damit sie sich
@@ -38,8 +44,18 @@ def _clean_ref(value: Any) -> str:
     return mac_key(text)
 
 
+def clean_text(value: Any, limit: int) -> str:
+    """Einzeiliger, gekuerzter Text ohne Steuerzeichen."""
+    text = "".join(ch for ch in str(value or "") if ch.isprintable())
+    return " ".join(text.split())[:limit]
+
+
+def new_virtual_id() -> str:
+    return VIRTUAL_PREFIX + secrets.token_hex(4)
+
+
 def empty_overrides() -> dict[str, Any]:
-    return {"parents": {}, "hubs": []}
+    return {"parents": {}, "hubs": [], "virtual": [], "ports": {}}
 
 
 def load_overrides(stored: Any) -> dict[str, Any]:
@@ -59,11 +75,31 @@ def load_overrides(stored: Any) -> dict[str, Any]:
             ref = _clean_ref(item)
             if ref and ref != ROOT_REF and ref not in result["hubs"]:
                 result["hubs"].append(ref)
+    virtual = stored.get("virtual")
+    if isinstance(virtual, list):
+        for item in virtual[:MAX_VIRTUAL]:
+            if not isinstance(item, dict):
+                continue
+            ref = _clean_ref(item.get("id"))
+            name = clean_text(item.get("name"), MAX_NAME)
+            if ref.startswith(VIRTUAL_PREFIX) and name and all(v["id"] != ref for v in result["virtual"]):
+                result["virtual"].append({"id": ref, "name": name})
+    ports = stored.get("ports")
+    if isinstance(ports, dict):
+        for child, port in list(ports.items())[:MAX_ENTRIES]:
+            ref, text = _clean_ref(child), clean_text(port, MAX_PORT)
+            if ref and ref != ROOT_REF and text:
+                result["ports"][ref] = text
     return result
 
 
 def dump_overrides(overrides: dict[str, Any]) -> dict[str, Any]:
-    return {"parents": dict(overrides.get("parents", {})), "hubs": list(overrides.get("hubs", []))}
+    return {
+        "parents": dict(overrides.get("parents", {})),
+        "hubs": list(overrides.get("hubs", [])),
+        "virtual": [dict(item) for item in overrides.get("virtual", [])],
+        "ports": dict(overrides.get("ports", {})),
+    }
 
 
 def host_ref(host: dict[str, Any]) -> str:
@@ -175,6 +211,26 @@ def apply_manual_topology(
     """
     _restore_auto(hosts)
     effective = merge_manual_hubs(hosts, switches, list(overrides.get("hubs", [])))
+    for item in overrides.get("virtual", []):
+        effective.append(
+            {
+                "id": item["id"], "name": item["name"], "model": "", "mac": "", "keys": [item["id"]],
+                "via_id": "", "connected_via": "", "link_mbit": None, "type": "LAN",
+                "cascade": False, "manual": True, "virtual": True,
+            }
+        )
+    ports: dict[str, str] = overrides.get("ports", {})
+    for host in hosts:
+        host.pop("port", None)
+        port = ports.get(mac_key(host.get("mac"))) or ports.get(host_ref(host))
+        if port:
+            host["port"] = port
+    for switch in effective:
+        switch.pop("port", None)
+        for key in [_clean_ref(switch.get("id")), *(_clean_ref(k) for k in switch.get("keys") or [])]:
+            if ports.get(key):
+                switch["port"] = ports[key]
+                break
     apply_mesh_switches(hosts, effective)
     for host in hosts:
         if host.get("switch") and mac_key(host.get("mac")) in overrides.get("hubs", []):

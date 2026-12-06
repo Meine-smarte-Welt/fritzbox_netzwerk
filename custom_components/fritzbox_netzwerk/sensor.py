@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 551cf4e8bda0d7940cf3d1a2eff9192ed51fa3c157e1cc267d9f1cf23206033b
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7b5c3a01f9398c5965aca2c58b0f938a41e478658e285346aec16be8a62edbc9
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -277,6 +277,22 @@ async def async_setup_entry(
     _add_link_rates()
     entry.async_on_unload(coordinator.async_add_listener(_add_link_rates))
 
+    # 2.3.0 (Issue #49, experimentell): aktueller Funkkanal je Band - entsteht, sobald die Box ihn meldet.
+    channels_known: set[str] = set()
+
+    @callback
+    def _add_channels() -> None:
+        if not coordinator.wlan_quality_enabled:
+            return
+        new = [band for band in coordinator.wifi_channels if band not in channels_known]
+        if not new:
+            return
+        channels_known.update(new)
+        async_add_entities([FritzboxNetzwerkChannelSensor(coordinator, entry, band) for band in sorted(new)])
+
+    _add_channels()
+    entry.async_on_unload(coordinator.async_add_listener(_add_channels))
+
 
 class FritzboxNetzwerkRepeaterLinkRate(CoordinatorEntity[FritzboxNetzwerkCoordinator], SensorEntity):
     """Verbindungsrate eines Repeaters zu seinem Uplink in Mbit/s (Issue #43).
@@ -322,6 +338,8 @@ class FritzboxNetzwerkRepeaterLinkRate(CoordinatorEntity[FritzboxNetzwerkCoordin
             attrs["band"] = host["band"]
         if host.get("link_type"):
             attrs["verbindung"] = host["link_type"]
+        if host.get("band_rates"):
+            attrs["raten_je_band"] = {f"{band} GHz": rate for band, rate in sorted(host["band_rates"].items())}
         return attrs
 
 
@@ -398,6 +416,12 @@ class FritzboxNetzwerkGeraeteSensor(FritzboxNetzwerkBase):
             # Live-Down/Up (kann None sein) - die Karte zeigt es in der
             # optionalen Steuerungsleiste an.
             "connection": data.get("connection"),
+            # 2.3.0: WLAN-Qualitaet (experimentell) - Zustand und Funkkanaele fuer die Karte.
+            "wlan_quality": (
+                {"channels": self.coordinator.wifi_channels}
+                if self.coordinator.wlan_quality_enabled
+                else None
+            ),
             # Steuerungs-Entitaeten (WLAN-Schalter, Reconnect, Neustart), damit
             # die Karte sie generisch bedienen kann. None, wenn die Steuerung
             # in den Integrationseinstellungen nicht aktiviert ist.
@@ -811,6 +835,29 @@ class FritzboxNetzwerkBandSensor(FritzboxNetzwerkBase):
         """Gesamtzahl der Geraete in diesem Band (aktiv und inaktiv)."""
         hosts = (self.coordinator.data or {}).get("hosts", [])
         return {"gesamt": count_band(hosts, self._band)["total"]}
+
+
+class FritzboxNetzwerkChannelSensor(FritzboxNetzwerkBase):
+    """Funkkanal, auf dem die FRITZ!Box in einem Band gerade sendet (Issue #49, experimentell)."""
+
+    _attr_icon = "mdi:access-point"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    _TRANSLATION_KEYS = {BAND_2_4: "wlan_channel_24", BAND_5: "wlan_channel_5", BAND_6: "wlan_channel_6"}
+
+    def __init__(self, coordinator, entry, band: str) -> None:
+        super().__init__(coordinator, entry)
+        self._band = band
+        self._attr_translation_key = self._TRANSLATION_KEYS[band]
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_translation_key}"
+
+    @property
+    def native_value(self) -> int | None:
+        return self.coordinator.wifi_channels.get(self._band)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._band in self.coordinator.wifi_channels
 
 
 class FritzboxNetzwerkDhcpPoolSensor(FritzboxNetzwerkBase):

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): c1df9ab0da05288b13f4e2f3e0f16dd737a732324fd8ce3c8cec726d0d346322
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f95c53120a7011f5bc6e93e912a541853370a04da2134f3c40f7a8139e93940a
 set_device_name:
   fields:
     mac:
@@ -372,6 +372,50 @@ set_mesh_hub:
 
 reset_mesh_topology:
   fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+add_mesh_switch:
+  fields:
+    name:
+      required: true
+      example: "Switch Büro"
+      selector:
+        text:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+remove_mesh_switch:
+  fields:
+    switch_id:
+      required: true
+      example: "02f5a1b2c3d4"
+      selector:
+        text:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+set_mesh_port:
+  fields:
+    child:
+      required: true
+      example: "3C:A6:F6:00:11:22"
+      selector:
+        text:
+    port:
+      required: false
+      example: "3"
+      selector:
+        text:
     config_entry:
       required: false
       selector:

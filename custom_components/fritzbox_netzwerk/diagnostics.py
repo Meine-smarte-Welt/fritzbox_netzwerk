@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9d69b9bbe90df0f673b2562d92fd18eb27083dfeda2a5ccfceed9e82225bab54
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 139c180b81f25641b115faa084497ed9d061b0cb2a68b7acb4c49cb3a8bf265d
 """Diagnose-Export fuer fritzbox_netzwerk (Idee 15 aus feature-ideen.md).
 
 Liefert die Angaben, die zur Fehlersuche bei einer GitHub-Issue-Meldung am
@@ -44,6 +44,11 @@ TO_REDACT_HOST_FIELDS = {
     # Kennungen im Mesh (``hosts.mesh_members``) sind aus der Geraete-MAC abgeleitet.
     "mesh_id",
     "via_id",
+    # 2.3.0: Kennung fuer die manuelle Zuordnung (MAC), Namen der Uplinks, Port-Angaben.
+    "ref",
+    "connected_via",
+    "auto_connected_via",
+    "port",
 }
 
 # "connection" (siehe coordinator._async_update_data) enthaelt die externe
@@ -131,6 +136,7 @@ async def async_get_config_entry_diagnostics(
                 "summary": data.get("summary"),
                 "connection": data.get("connection"),
                 "wlan": data.get("wlan"),
+                "wlan_channels": coordinator.wifi_channels,
                 "mesh": data.get("mesh"),
                 # Mesh-Karte: was die Box meldet (Knoten, Verbindungen, Uplinks - ohne Namen und
                 # Adressen) und wie die Karte die Repeater daraus einordnet.
@@ -148,6 +154,7 @@ async def async_get_config_entry_diagnostics(
                             "ip",
                             "active",
                             "connection",
+                            "wifi",
                             "band",
                             "ip_class",
                             "guest",

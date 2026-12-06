@@ -7,7 +7,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.2.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -215,6 +215,24 @@ De FRITZ!Box en de AVM-repeaters vormen samen het mesh. De integratie behandelt 
 
 > **Teststatus:** logica getest met gesimuleerde gegevens en in jsdom. Slepen, foto's en camera zijn **niet getest** op een echte FRITZ!Box, in een echte browser of op een telefoon.
 
+## Nieuw in 2.3.0: wifi-kwaliteit, eigen switches, radiokanalen
+
+Alles in dit onderdeel is **experimenteel** (zie [EXPERIMENTELL.md](EXPERIMENTELL.md), Duits).
+
+- **Wifi-kwaliteit (tab „Wifi“):** een score van 0 tot 100 per actief wifi-apparaat op signaalsterkte en datasnelheid (alleen datasnelheid als de box geen signaal meldt), waarden per band, tips en een schema per station. Integratie-optie *Wifi-kwaliteit en radiokanalen* (standaard aan), kaartoptie `show_wlan`.
+- **Radiokanalen (#49):** per band een diagnosesensor met het huidige kanaal. Geen storingsbronnen en geen knop om te verversen.
+- **Eigen switches en poorten (#46):** voeg switches zonder IP-adres toe in de kaart (*Instellingen → Eigen switches*), sleep er in de tab *Mesh* apparaten onder en noteer poorten in de popup. Nieuwe services `add_mesh_switch`, `remove_mesh_switch`, `set_mesh_port` (beheerders, alleen in Home Assistant opgeslagen).
+- **Verweesde apparaten (#45):** verwijderde repeaters en inactieve netwerkapparaten kun je nu op hun apparaatpagina verwijderen. Er wordt niets automatisch verwijderd.
+- **Snelheid per band (#43):** de repeatersensor heeft het attribuut `raten_je_band` als de box meerdere banden meldt.
+
+---
+
+## Feedback en privacy
+
+Feedback en wensen: **https://feedback.meinesmartewelt.de/**. De kaart verstuurt **niets uit zichzelf**: pas als je ✓, ✕, *Feedback geven* of *Wens voorstellen* opent en op *Versturen* klikt, gaan soort, projectnaam, versie, functie, Home Assistant-versie en je tekst (vooraf zichtbaar) daarheen. Geen apparaatnamen, IP- of MAC-adressen; voer die ook niet zelf in. Daarnaast vraagt de integratie eenmaal per dag bij GitHub naar de nieuwste versie (uitschakelbaar).
+
+---
+
 ## MAC-filter en pairing
 
 Met *FRITZ!Box-besturing* ingeschakeld krijg je `switch.<name>_mac_filter` (permanent aan/uit) en `button.<name>_pairing_starten` (filter voor de ingestelde tijd uit, daarna **automatisch weer aan**). De services `set_mac_filter` en `start_pairing` doen hetzelfde vanuit automatiseringen. Experimenteel.
@@ -333,7 +351,7 @@ start zijn verzonden.
 
 De kaart wordt met de integratie meegeleverd (`custom:fritzbox-netzwerk-card`). Hij heeft een grafische editor; elke kolom, elk filter, de besturingsbalk en de rijen van het detailvenster zijn afzonderlijk aan of uit te zetten, kleuren zijn vrij te kiezen, drie talen. De volledige referentie (kolommen, sorteren, IP-filter, tabs, groeperen, CSV-export, gast-wifi-QR-code, vegen op telefoons, kleuren) staat in de Duitse README.
 
-**Tabs (optioneel):** met *Categorieën als tabs tonen* krijgt de kaart een tabbalk. **Netwerk** bevat de apparatentabel. **Online-monitor** toont de actuele snelheid, belasting per prioriteit, verbindingsdetails en online-tellers; tik op een grootste verbruiker om de popup van dat apparaat te openen. **Mesh** tekent de FRITZ!Box, repeaters en hun apparaten: tik op de box of een repeater om de popup te openen, tik op „N apparaten” om de apparatenlijst van het knooppunt uit te klappen en tik op een apparaat daarin voor de popup. **Instellingen** (altijd de laatste tab) bevat de schakelaars en de uitklapbare onderdelen *App-versie*, *FRITZ!Box* (model, FRITZ!OS, IP-adres, looptijd, plus temperatuur, CPU en RAM met de optie „CPU en RAM van de box lezen”), *Internetverbinding* en *Thuisnetwerk*. Video en handleiding (Duits): [meinesmartewelt.de](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/).
+**Tabs (sinds 2.3.0 standaard aan):** met *Categorieën als tabs tonen* krijgt de kaart een tabbalk. **Netwerk** bevat de apparatentabel. **Online-monitor** toont de actuele snelheid, belasting per prioriteit, verbindingsdetails en online-tellers; tik op een grootste verbruiker om de popup van dat apparaat te openen. **Mesh** tekent de FRITZ!Box, repeaters en hun apparaten: tik op de box of een repeater om de popup te openen, tik op „N apparaten” om de apparatenlijst van het knooppunt uit te klappen en tik op een apparaat daarin voor de popup. **Instellingen** (altijd de laatste tab) bevat de schakelaars en de uitklapbare onderdelen *App-versie*, *FRITZ!Box* (model, FRITZ!OS, IP-adres, looptijd, plus temperatuur, CPU en RAM met de optie „CPU en RAM van de box lezen”), *Internetverbinding* en *Thuisnetwerk*. Video en handleiding (Duits): [meinesmartewelt.de](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/).
 
 **Nieuw in 2.0.2 – titelbalk:** de kop van de kaart heeft nu een pictogram (`show_icon`), de titel (`show_title`, standaard **„FRITZ!Box Netzwerk”** in plaats van „Netzwerkgeräte”; de oude standaard wordt automatisch omgezet, eigen titels blijven) en rechts de huidige download ↓ en upload ↑ van de box (`show_rates`). Alle drie zijn in de editor te schakelen. Het pictogram is 256 × 256 px (512 × 512 voor @2x) en wordt met 28 px getoond – verkleinen is niet nodig. Wie alleen `show_title: false` had, houdt de verborgen kop.
 
@@ -454,6 +472,14 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.3.0 – Wifi-kwaliteit, eigen switches, radiokanalen, issues #40–#49
+
+- **Nieuw (experimenteel):** tab Wifi-kwaliteit, kanaalsensoren (#49), eigen switches en poortnotities (#46), snelheid per band (#43).
+- **Nieuw:** feedbackknoppen in de kaart, versie in de kop en de editor.
+- **Opgelost:** 6GHz-apparaten werden als 2,4 GHz getoond (#48); verwijderde repeaters konden niet worden gewist (#45); meshkaart niet passend in een verborgen tab.
+- **Gewijzigd:** kaartopties `show_tabs` en `show_controls` staan nu standaard aan; eigen instellingen blijven.
+- **Opgelost:** de diagnose-export maskeert nu ook van MAC-adressen afgeleide mesh-ID's en stationsnamen.
 
 ### 2.2.0 – Meshtoewijzing met slepen, apparaatfoto's, CSV-export, issues #42–#44
 

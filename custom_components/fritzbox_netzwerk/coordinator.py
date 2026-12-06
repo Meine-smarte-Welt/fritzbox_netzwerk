@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 5476edeb93e2690efb15ed9b9520c81e6af81c748e2887549d86c37c436fa3fe
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f46440eab5bc289e86a6e1c926cac7093103b476766f7a223c45549da944e85b
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -78,6 +78,8 @@ from .const import (
     CONF_SCAN_INTERVAL,
     CONF_TRACK_ADDRESS_SOURCE,
     CONF_TRACK_WLAN_BAND,
+    CONF_ENABLE_WLAN_QUALITY,
+    DEFAULT_ENABLE_WLAN_QUALITY,
     CONF_USE_TLS,
     DEFAULT_ADDRESS_SOURCE_INTERVAL,
     DEFAULT_GUEST_SERVICE,
@@ -110,6 +112,11 @@ from .device_images import (
     scan_images,
 )
 from .manual_topology import (
+    MAX_NAME,
+    MAX_PORT,
+    MAX_VIRTUAL,
+    clean_text,
+    new_virtual_id,
     apply_manual_topology,
     dump_overrides,
     empty_overrides,
@@ -161,6 +168,7 @@ from .hosts import (
 )
 from .blueprints_install import install_blueprints
 from .mesh_topology import fetch_mesh
+from .wifi_quality import apply_quality, signal_values
 from .online_monitor import inetstat_shape, parse_connections, parse_inetstat, parse_overview
 from .traffic import (
     TrafficLedger,
@@ -311,6 +319,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # einmal gelesen) und Dienste, die die Box nicht hat.
         self._wlan_service_band: dict[int, str] = {}
         self._wlan_service_absent: set[int] = set()
+        # 2.3.0: Signalwerte je Geraet und Funkkanal je Band.
+        self._wifi_values: dict[str, dict[str, int]] = {}
+        self._wifi_channels: dict[str, int] = {}
 
         # Mesh-Topologie (Idee 5 aus feature-ideen.md): wird nur abgefragt,
         # wenn im VORIGEN Zyklus ein Repeater in der Hostliste stand - ein
@@ -768,6 +779,16 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         return pool
 
+    @property
+    def wlan_quality_enabled(self) -> bool:
+        """Ob WLAN-Qualitaet und Funkkanaele gelesen werden (experimentell)."""
+        return bool(self.entry.options.get(CONF_ENABLE_WLAN_QUALITY, DEFAULT_ENABLE_WLAN_QUALITY))
+
+    @property
+    def wifi_channels(self) -> dict[str, int]:
+        """Aktueller Funkkanal je Band (``"2.4"``/``"5"``/``"6"``)."""
+        return dict(self._wifi_channels)
+
     def _fetch(
         self,
     ) -> tuple[
@@ -794,12 +815,10 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._dhcp_pool_scan = dt_util.utcnow()
         connection = self._fetch_connection()
         wlan = self._fetch_wlan() if self._controls_enabled else {}
-        if self.track_wlan_band:
+        if self.track_wlan_band or self.wlan_quality_enabled:
             if self._slow_due("bands"):
                 self._bands_cache = self._fetch_wlan_bands()
-            bands = self._bands_cache
-        else:
-            bands = {}
+        bands = self._bands_cache if self.track_wlan_band else {}
         if self._repeater_seen:
             if self._slow_due("mesh"):
                 self._mesh_links_cache = self._fetch_mesh_topology()
@@ -960,6 +979,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         nur die Bandangabe, die Aktualisierung der Geraeteliste laeuft weiter.
         """
         bands: dict[str, str] = {}
+        explicit: set[str] = set()
+        values: dict[str, dict[str, int]] = {}
+        channels: dict[str, int] = {}
         fc = self.fritz_hosts.fc
         for index in range(1, WLAN_BAND_MAX_SERVICE + 1):
             if index in self._wlan_service_absent:
@@ -971,6 +993,12 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self._wlan_service_band[index] = frequency_band(
                         info.get("NewX_AVM-DE_FrequencyBand")
                     )
+                if self.wlan_quality_enabled and self._wlan_service_band[index]:
+                    # Der Kanal wechselt (z. B. nach Stoerungen), daher jedes Mal lesen (#49).
+                    info = self.call_action(service, "GetInfo")
+                    channel = as_int(info.get("NewChannel"), 0)
+                    if channel > 0 and as_bool(info.get("NewEnable")):
+                        channels.setdefault(self._wlan_service_band[index], channel)
                 path = list_path(
                     self.call_action(service, "X_AVM-DE_GetWLANDeviceListPath")
                 )
@@ -985,11 +1013,17 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         )
                         continue
                     text = response.text
-                bands.update(
-                    wlan_bands(
-                        parse_wlan_device_list(text), self._wlan_service_band[index]
-                    )
-                )
+                devices = parse_wlan_device_list(text)
+                # Eine Angabe eines Funkmoduls mit bekanntem Band hat Vorrang vor
+                # der aus der Kanalnummer geschaetzten (Gast-WLAN, Issue #48).
+                for key, band in wlan_bands(devices, self._wlan_service_band[index]).items():
+                    if self._wlan_service_band[index]:
+                        bands[key] = band
+                        explicit.add(key)
+                    elif key not in explicit:
+                        bands[key] = band
+                if self.wlan_quality_enabled:
+                    values.update(signal_values(devices))
             except FritzServiceError:
                 # Diesen WLAN-Dienst gibt es an der Box nicht.
                 self._wlan_service_absent.add(index)
@@ -1001,6 +1035,8 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 ValueError,
             ) as err:
                 _LOGGER.debug("WLAN-Band (%s) nicht ermittelbar: %s", service, err)
+        self._wifi_values = values
+        self._wifi_channels = channels
         return bands
 
     def _fetch_mesh_topology(self) -> dict[str, dict[str, Any]]:
@@ -1994,6 +2030,8 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Switches der Mesh-Topologie (Issue #37) als solche kennzeichnen.
         self._apply_topology(hosts)
         self._apply_images(hosts)
+        if self.wlan_quality_enabled:
+            apply_quality(hosts, self._wifi_values, self._bands_cache)
         # Fuer den NAECHSTEN Zyklus: ob sich eine Mesh-Topologie-Abfrage
         # ueberhaupt lohnt (siehe ``_fetch``/``_fetch_mesh_topology``). Auch
         # "meshfaehige" Geraete zaehlen: ein Repeater mit unerwartetem Modell
@@ -2800,6 +2838,56 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._save_topology()
         self._publish_topology()
         return {"mac": key, "hub": bool(enabled)}
+
+    async def async_add_mesh_switch(self, name: Any) -> dict[str, Any]:
+        """Legt einen Switch ohne eigene Adresse an (nur Anzeige in Home Assistant, Issue #46)."""
+        text = clean_text(name, MAX_NAME)
+        if not text:
+            raise HomeAssistantError("Der Switch braucht einen Namen")
+        virtual: list[dict[str, str]] = self._topology["virtual"]
+        if len(virtual) >= MAX_VIRTUAL:
+            raise HomeAssistantError(f"Zu viele eigene Switches (Grenze: {MAX_VIRTUAL})")
+        item = {"id": new_virtual_id(), "name": text}
+        virtual.append(item)
+        self._save_topology()
+        self._publish_topology()
+        return dict(item)
+
+    async def async_remove_mesh_switch(self, switch_id: Any) -> None:
+        """Entfernt einen selbst angelegten Switch samt seiner Zuordnungen."""
+        key = mac_key(switch_id)
+        virtual: list[dict[str, str]] = self._topology["virtual"]
+        if not any(item["id"] == key for item in virtual):
+            raise HomeAssistantError("Unbekannter Switch")
+        self._topology["virtual"] = [item for item in virtual if item["id"] != key]
+        parents: dict[str, str] = self._topology["parents"]
+        for child, mother in list(parents.items()):
+            if key in (child, mac_key(mother)):
+                parents.pop(child)
+        self._topology["ports"].pop(key, None)
+        self._save_topology()
+        self._publish_topology()
+
+    async def async_set_mesh_port(self, child: Any, port: Any = "") -> dict[str, Any]:
+        """Merkt sich, an welchem Port ein Geraet oder eine Station steckt; leer loescht."""
+        ref = mac_key(self._resolve_ref(child))
+        if not ref or ref == "box":
+            raise HomeAssistantError("Ungueltiges Geraet fuer die Port-Angabe")
+        text = clean_text(port, MAX_PORT)
+        ports: dict[str, str] = self._topology["ports"]
+        if not text:
+            ports.pop(ref, None)
+        else:
+            if len(ports) >= 500 and ref not in ports:
+                raise HomeAssistantError("Zu viele Port-Angaben (Grenze: 500)")
+            ports[ref] = text
+        self._save_topology()
+        self._publish_topology()
+        return {"child": ref, "port": text}
+
+    @property
+    def virtual_switches(self) -> list[dict[str, str]]:
+        return [dict(item) for item in self._topology.get("virtual", [])]
 
     async def async_reset_mesh_topology(self) -> None:
         """Verwirft alle manuellen Zuordnungen und Zwischenstationen."""

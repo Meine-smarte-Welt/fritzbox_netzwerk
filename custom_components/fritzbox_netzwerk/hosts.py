@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): bdd4fa53bc187692c6c720afb25b1c5f9ff503d0def9f59dfbf16bbc4ac2a853
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 118c4be938c7e283be000a6f598031ba5ea472c96416fbc705d3630c099b3db1
 """Aufbereitung der FRITZ!Box-Hostliste.
 
 Dieses Modul enthaelt bewusst KEINE Home-Assistant- und keine
@@ -700,17 +700,31 @@ def band_from_channel(channel: Any) -> str:
     return ""
 
 
+def band_from_frequency(value: Any) -> str:
+    """Band aus einer Mittenfrequenz in kHz oder MHz (Mesh-Liste), sonst ``""``.
+
+    Anders als die Kanalnummer ist die Frequenz auch bei 6 GHz eindeutig.
+    """
+    number = as_int(value, 0)
+    if number > 100_000:  # kHz
+        number //= 1000
+    if 2400 <= number <= 2500:
+        return BAND_2_4
+    if 5000 <= number < 5925:
+        return BAND_5
+    if 5925 <= number <= 7125:
+        return BAND_6
+    return ""
+
+
 def device_band(service_band: str, channel: Any) -> str:
     """Band eines WLAN-Geraets aus Dienst-Band und Kanal.
 
-    Meldet der Dienst ausdruecklich 6 GHz, gilt das fuer alle seine Geraete.
-    Sonst zeigt der Kanal des Geraets das Band verlaesslich. So wird auch das
-    Gast-WLAN richtig eingeordnet, dessen Dienst kein eigenes Band melden
-    muss. Fehlt der Kanal, bleibt die Angabe des Dienstes.
+    Meldet der Dienst (das Funkmodul) ein Band, gilt es. Die Kanalnummer zaehlt
+    nur ohne diese Angabe (z. B. Gast-WLAN): die 6-GHz-Kanaele 1, 5, 9 ... haben
+    dieselben Nummern wie 2,4-GHz-Kanaele (Issue #48).
     """
-    if service_band == BAND_6:
-        return BAND_6
-    return band_from_channel(channel) or service_band
+    return service_band or band_from_channel(channel)
 
 
 def list_path(result: dict[str, Any] | None) -> str:
@@ -1132,6 +1146,7 @@ def mesh_members(
                 "ref": str(host.get("mesh_id") or "") or mac_key(host.get("mac")),
                 "manual_parent": bool(host.get("manual_parent")),
                 "auto_connected_via": host.get("auto_connected_via") or "",
+                "port": host.get("port") or "",
             }
         )
     for switch in sorted(
@@ -1157,6 +1172,9 @@ def mesh_members(
                 # 2.2.0: manuelle Zuordnung (siehe manual_topology.py).
                 "ref": str(switch.get("id") or "") or mac_key((host or {}).get("mac")),
                 "manual": bool(switch.get("manual")),
+                # 2.3.0 (Issue #46): selbst angelegter Switch ohne eigene Adresse, Port-Angabe.
+                "virtual": bool(switch.get("virtual")),
+                "port": switch.get("port") or "",
                 "manual_parent": bool(switch.get("manual_parent")),
                 "auto_connected_via": switch.get("auto_connected_via") or "",
             }
@@ -1340,6 +1358,9 @@ def _set_mesh_link(host: dict[str, Any], link: dict[str, Any]) -> None:
     # der WLAN-Liste der Box hat Vorrang.
     if not host.get("band") and link.get("band"):
         host["band"] = link["band"]
+    # 2.3.0 (Issue #43): Datenrate je Funkband zum selben Uplink.
+    if link.get("band_rates"):
+        host["band_rates"] = dict(link["band_rates"])
 
 
 def apply_mesh_repeaters(

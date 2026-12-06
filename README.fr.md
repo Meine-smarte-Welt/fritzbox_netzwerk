@@ -7,7 +7,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.2.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -213,6 +213,26 @@ La FRITZ!Box et ses répéteurs AVM forment le mesh. L'intégration les traite c
 **Photos d'appareils.** La fenêtre de l'appareil a une section **« Photo »** (envoi/suppression pour les administrateurs). Le navigateur réduit l'image à 320 px au maximum (plus grand côté) et envoie un JPEG ; le serveur la ré-encode et supprime EXIF/GPS. Sur Android et iOS/iPadOS, un bouton **« Appareil photo »** ouvre l'application photo de l'appareil (`<input type="file" capture>`) – cela fonctionne en **http et https**, car la page n'a pas besoin d'accès propre à la caméra. Sur ordinateur, seulement **« Envoyer »**. Emplacement : `<config>/fritzbox_netzwerk/images/<entry_id>/<mac>.jpg`.
 
 > **État des tests :** logique testée avec des données simulées et dans jsdom. Glisser, photos et appareil photo **non testés** sur une vraie FRITZ!Box, un vrai navigateur ou un téléphone.
+
+## Nouveau en 2.3.0 : qualité Wi-Fi, switches personnels, canaux radio
+
+Tout ce qui suit est **expérimental** (voir [EXPERIMENTELL.md](EXPERIMENTELL.md), en allemand).
+
+- **Qualité Wi-Fi (onglet Wi-Fi) :** une note de 0 à 100 par appareil Wi-Fi actif selon le signal et le débit (débit seul si la box n'indique pas de signal), valeurs par bande, conseils et schéma par station. Option d'intégration activée par défaut, option de carte `show_wlan`.
+- **Canaux radio (#49) :** un capteur de diagnostic par bande avec le canal actuel. Pas de sources d'interférences ni de bouton d'actualisation.
+- **Switches personnels et ports (#46) :** ajoutez des switches sans adresse IP dans la carte (réglages), glissez des appareils en dessous dans l'onglet *Mesh* et notez les ports dans la fenêtre de l'appareil. Nouveaux services `add_mesh_switch`, `remove_mesh_switch`, `set_mesh_port` (administrateurs, stockés uniquement dans Home Assistant).
+- **Appareils orphelins (#45) :** les répéteurs retirés et les appareils inactifs peuvent être supprimés depuis leur page. Rien n'est supprimé automatiquement.
+- **Débit par bande (#43) :** attribut `raten_je_band` du capteur de répéteur.
+
+L'interface de la carte reste disponible en allemand, anglais et néerlandais.
+
+---
+
+## Retours et confidentialité
+
+Retours et souhaits : **https://feedback.meinesmartewelt.de/**. La carte n'envoie **rien d'elle-même** : ce n'est qu'après avoir ouvert ✓, ✕ ou un des boutons de retour et cliqué sur envoyer que sont transmis le type, le nom du projet, la version, la fonction, la version de Home Assistant et votre texte (affichés au préalable). Aucun nom d'appareil, adresse IP ou MAC n'est joint ; ne les saisissez pas non plus. L'intégration interroge aussi GitHub une fois par jour pour la dernière version (désactivable).
+
+---
 
 ## Filtre MAC et appairage
 
@@ -434,6 +454,14 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.3.0 – Qualité Wi-Fi, switches personnels, canaux radio, issues #40–#49
+
+- **Nouveau (expérimental) :** onglet qualité Wi-Fi, capteurs de canal (#49), switches personnels et ports (#46), débit par bande (#43).
+- **Nouveau :** boutons de retour dans la carte, version dans l'en-tête et l'éditeur.
+- **Corrigé :** appareils 6 GHz affichés en 2,4 GHz (#48) ; répéteurs retirés impossibles à supprimer (#45) ; carte mesh mal ajustée dans un onglet masqué.
+- **Modifié :** `show_tabs` et `show_controls` activés par défaut ; vos réglages restent.
+- **Corrigé :** l'export de diagnostic masque désormais aussi les identifiants mesh dérivés des adresses MAC et les noms des stations.
 
 ### 2.2.0 – Affectation mesh par glisser-déposer, photos d'appareils, export CSV, issues #42–#44
 

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): d60a2c968671b05655fd6c2bea38f9c465be0bd1841eb2745414fcb5420f527f
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e58aff704320a0a53f0e7a93dbebd4a698ac8735501bead669ba4596794f2bed
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.2.0"
+VERSION: Final = "2.3.0"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -240,3 +240,44 @@ URL_BASE: Final = f"/{DOMAIN}"
 CARD_URL: Final = f"{URL_BASE}/{CARD_FILENAME}"
 # Das Symbol der Integration (brand/icon.png) fuer die Titelzeile der Karte.
 URL_BRAND: Final = f"/{DOMAIN}_brand"
+
+# --- 2.3.0 -----------------------------------------------------------------
+
+# WLAN-Qualitaet und Funkkanaele (experimentell, Standard an).
+CONF_ENABLE_WLAN_QUALITY: Final = "enable_wlan_quality"
+DEFAULT_ENABLE_WLAN_QUALITY: Final = True
+
+FEEDBACK_URL: Final = "https://feedback.meinesmartewelt.de/"
+
+SERVICE_ADD_MESH_SWITCH: Final = "add_mesh_switch"
+SERVICE_REMOVE_MESH_SWITCH: Final = "remove_mesh_switch"
+SERVICE_SET_MESH_PORT: Final = "set_mesh_port"
+ATTR_PORT: Final = "port"
+ATTR_SWITCH_ID: Final = "switch_id"
+
+# Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
+# Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
+EXPERIMENTAL_FEATURES: Final = {
+    "wlan_quality": "2.3.0",
+    "wlan_channel": "2.3.0",
+    "mesh_switches_ports": "2.3.0",
+    "mesh_assign": "2.2.0",
+    "device_photos": "2.2.0",
+    "tracker_filter": "2.2.0",
+    "repeater_rate": "2.2.0",
+    "cascade": "2.1.1",
+    "switch_detection": "2.1.0",
+    "web_session": "2.1.0",
+    "external_ipv6": "2.1.0",
+    "change_ip": "2.1.0",
+    "remove_unused": "2.0.2",
+    "static_ip": "1.8.0",
+    "vpn_peers": "2.0.0",
+    "mac_filter": "1.0.0",
+    "parental": "1.7.0",
+    "system_stats": "1.7.0",
+    "data_usage": "2.0.0",
+    "dns_settings": "1.8.0",
+    "internet_access": "1.2.0",
+    "reboot_mesh": "1.5.2",
+}

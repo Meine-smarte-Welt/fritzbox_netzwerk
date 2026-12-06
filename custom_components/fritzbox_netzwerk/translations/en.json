@@ -85,7 +85,8 @@
           "lost_after_days": "Mark as “lost” after (days)",
           "enable_cleanup": "Allow removing unused connections (experimental)",
           "enable_cascade_detection": "Detect cascaded FRITZ!Boxes as intermediate stations (experimental)",
-          "device_tracker_filter": "Tracker selection (IP, MAC or name)"
+          "device_tracker_filter": "Tracker selection (IP, MAC or name)",
+          "enable_wlan_quality": "Wi-Fi quality and radio channels (experimental)"
         },
         "data_description": {
           "track_address_source": "This value is not part of the host list and costs one extra request per device. It rarely changes, so it runs on its own slower schedule.",
@@ -111,8 +112,10 @@
           "lost_after_days": "A device that is offline and has not been seen for more than this many days counts as “lost” (filter and mark in the card, sensor “Lost devices”). 0 = off. Based on the “last online” time the integration records itself; devices without that time never count as lost. Per device this can be switched off in the popup with “Ignore offline status”. Default: 7.",
           "enable_cleanup": "Allows the service “Remove unused connections” and the button in the card to trigger “Remove all unused connections” in the FRITZ!Box (Home network → Network → Network connections). The box keeps devices with individual settings; removed entries cannot be restored. Uses the REST interface of the web UI (FRITZ!OS 8), not TR-064 – the request was observed on a FRITZ!Box 5690 Pro, the execution is unverified. Off by default.",
           "enable_cascade_detection": "A FRITZ!Box connected by cable behind another one (router mode) counts as an intermediate station in the mesh map with a single cable link and gets the router icon. Unverified: only tested against simulated data. In 2.1.1 this rule always applied and classified every cable-connected FRITZ!Box as a switch, even plain end devices; since 2.1.2 it is only active with this option. Off by default.",
-          "device_tracker_filter": "Empty = one tracker for every device. Otherwise only for matching devices: patterns with * and ?, separated by comma, semicolon or space; a leading ! excludes. Examples: 192.168.178.2*  ·  AA:BB:CC:*  ·  phone*,!phone-guest. Trackers that already exist stay and can be deleted in Home Assistant."
-        }
+          "device_tracker_filter": "Empty = one tracker for every device. Otherwise only for matching devices: patterns with * and ?, separated by comma, semicolon or space; a leading ! excludes. Examples: 192.168.178.2*  ·  AA:BB:CC:*  ·  phone*,!phone-guest. Trackers that already exist stay and can be deleted in Home Assistant.",
+          "enable_wlan_quality": "Rates every Wi-Fi device from signal strength and data rate (the card's “Wi-Fi” tab) and adds a sensor per band with the current channel. Reads the box's Wi-Fi device lists for this, at most every 5 minutes. Unverified: only tested against simulated data."
+        },
+        "description": "Version **{version}**{update_info}\n\nGive feedback or suggest a feature: {feedback_url}"
       }
     }
   },
@@ -234,6 +237,15 @@
       },
       "repeater_link_rate": {
         "name": "Link rate"
+      },
+      "wlan_channel_24": {
+        "name": "Channel 2.4 GHz"
+      },
+      "wlan_channel_5": {
+        "name": "Channel 5 GHz"
+      },
+      "wlan_channel_6": {
+        "name": "Channel 6 GHz"
       }
     },
     "binary_sensor": {
@@ -661,6 +673,52 @@
       "name": "Reset manual mesh assignment",
       "description": "Discards all manual assignments and intermediate stations; the automatic detection applies again. Administrators only.",
       "fields": {
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Only needed if several FRITZ!Boxes are set up."
+        }
+      }
+    },
+    "add_mesh_switch": {
+      "name": "Add own switch",
+      "description": "Adds a switch without its own IP address to the mesh map so devices can be placed below it. Stored in Home Assistant only. Administrators only. Experimental.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Display name of the switch."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Only needed if several FRITZ!Boxes are set up."
+        }
+      }
+    },
+    "remove_mesh_switch": {
+      "name": "Remove own switch",
+      "description": "Removes a manually added switch and its assignments. Administrators only.",
+      "fields": {
+        "switch_id": {
+          "name": "ID",
+          "description": "ID of the switch (returned when it was added)."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Only needed if several FRITZ!Boxes are set up."
+        }
+      }
+    },
+    "set_mesh_port": {
+      "name": "Note port",
+      "description": "Remembers which port a device or station is plugged into and shows it in the mesh map. Stored in Home Assistant only. Administrators only. Experimental.",
+      "fields": {
+        "child": {
+          "name": "Device or station",
+          "description": "MAC address or ID."
+        },
+        "port": {
+          "name": "Port",
+          "description": "E.g. 3 or LAN2; empty removes the note."
+        },
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
           "description": "Only needed if several FRITZ!Boxes are set up."
