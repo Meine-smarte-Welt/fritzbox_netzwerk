@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f46440eab5bc289e86a6e1c926cac7093103b476766f7a223c45549da944e85b
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 357bd3abba536f679a9f8ea7f3905b93896c196e9dda2727953400ebbf5eb24a
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -133,6 +133,7 @@ from .hosts import (
     dhcp_pool,
     frequency_band,
     guest_service_index,
+    six_ghz_service,
     host_identity,
     IEEE_REGISTER_URLS,
     is_mac_filter_band,
@@ -450,7 +451,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # WLAN-Baender fuer die Steuerung: gemerkt wird, welche Dienste die
         # Box bereitstellt (1=2,4 GHz, 2=5 GHz, 3=Gast bei Dualband).
-        self._wlan_supported: dict[int, bool] = {1: True, 2: True, 3: True}
+        self._wlan_supported: dict[int, bool] = {1: True, 2: True, 3: True, 4: True}
+        # Dienstnummer des 6-GHz-Funkmoduls (None = noch nicht ermittelt, 0 = keines).
+        self._six_service: int | None = None
         # Nummer des WLANConfiguration-Dienstes, der das Gast-WLAN ist (None =
         # noch nicht ermittelt), siehe ``hosts.guest_service_index``.
         self._guest_service: int | None = None
@@ -1614,8 +1617,36 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         _LOGGER.debug("WLAN-Dienste %s - Gast-WLAN: Dienst %s", bands, self._guest_service)
         return self._guest_service
 
+    def ensure_six_service(self) -> int:
+        """Ermittelt den 6-GHz-Dienst (``0`` = keiner); blockierend."""
+        if self._six_service is not None:
+            return self._six_service
+        guest = self.ensure_guest_service()
+        bands: dict[int, str] = {}
+        for index in (3, 4):
+            try:
+                info = self.call_action(f"WLANConfiguration{index}", "GetInfo")
+            except FritzServiceError:
+                continue
+            except (FritzConnectionException, RequestException) as err:
+                _LOGGER.debug("WLAN-Dienst %s nicht lesbar: %s", index, err)
+                return 0  # nicht merken, spaeter erneut versuchen
+            bands[index] = frequency_band(info.get("NewX_AVM-DE_FrequencyBand"))
+        self._six_service = six_ghz_service(bands, guest)
+        return self._six_service
+
+    @property
+    def six_service(self) -> int | None:
+        """Zuletzt ermittelter 6-GHz-Dienst (fuer die Diagnose)."""
+        return self._six_service
+
     def wlan_service_number(self, index: int) -> int:
-        """Dienstnummer zu einem Schalter (1 = 2,4 GHz, 2 = 5 GHz, 3 = Gast)."""
+        """Dienstnummer zu einem Schalter (1 = 2,4 GHz, 2 = 5 GHz, 3 = Gast, 4 = 6 GHz)."""
+        if index == 4:
+            # Ohne erkanntes 6-GHz-Modul gibt es den Schalter nicht (siehe _fetch_wlan).
+            if not self._six_service:
+                raise FritzServiceError("kein 6-GHz-Funkmodul erkannt")
+            return self._six_service
         if index == 3:
             configured = self.configured_guest_service
             if configured:
@@ -1633,8 +1664,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         state: dict[str, bool] = {}
         mac_filter: list[bool] = []
         self.ensure_guest_service()
-        for index in (1, 2, 3):
-            if not self._wlan_supported.get(index):
+        six = self.ensure_six_service()
+        for index in (1, 2, 3, 4):
+            if not self._wlan_supported.get(index) or (index == 4 and not six):
                 continue
             try:
                 info = self.fritz_hosts.fc.call_action(

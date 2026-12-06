@@ -7,7 +7,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.3.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -454,6 +454,13 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.3.1 – commutation 6 GHz, repérage des fonctions expérimentales
+
+- **Nouveau (expérimental) :** interrupteur Wi-Fi 6 GHz.
+- **Corrigé :** sur les box tribande, la radio 6 GHz pouvait être prise pour le Wi-Fi invité.
+- **Corrigé :** les fonctions expérimentales sont signalées là où elles apparaissent.
+- **Amélioré :** onglets Réglages et Mesh plus clairs.
 
 ### 2.3.0 – Qualité Wi-Fi, switches personnels, canaux radio, issues #40–#49
 

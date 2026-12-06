@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 29836664765812bd7ce62fc26050327ab3de922979b7bcd5f90b145e83b5ff98
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): aaf516c6629d4a431e540f615fb2fee9c800004f2f8d76fed83b0bb90d110c20
 """WLAN-Schalter der Integration fritzbox_netzwerk.
 
 Erzeugt - wenn in den Optionen aktiviert - je vorhandenem WLAN-Band einen
@@ -40,6 +40,9 @@ WLAN_BANDS = {
     1: ("wlan_24", "mdi:wifi"),
     2: ("wlan_5", "mdi:wifi"),
     3: ("wlan_guest", "mdi:wifi-lock"),
+    # 2.3.1 (experimentell): 6-GHz-Funkmodul. Der Index ist nur der Schluessel,
+    # die Dienstnummer liefert ``coordinator.wlan_service_number``.
+    4: ("wlan_6", "mdi:wifi"),
 }
 
 
@@ -56,7 +59,7 @@ async def async_setup_entry(
     wlan = (coordinator.data or {}).get("wlan") or {}
     entities: list[Any] = [
         FritzboxNetzwerkWlanSwitch(coordinator, entry, index)
-        for index in (1, 2, 3)
+        for index in (1, 2, 3, 4)
         if f"wlan{index}" in wlan
     ]
     # Der MAC-Filter erscheint nur, wenn die Box ihn ueber TR-064 meldet.

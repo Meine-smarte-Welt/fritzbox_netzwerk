@@ -7,7 +7,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.3.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -472,6 +472,13 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.3.1 – 6 GHz schakelen, markering van experimentele functies
+
+- **Nieuw (experimenteel):** schakelaar „Wifi 6 GHz”.
+- **Opgelost:** op tri-band boxen kon de 6GHz-radio als gastnetwerk gelden.
+- **Opgelost:** experimentele functies zijn nu ook gemarkeerd waar ze voorkomen.
+- **Verbeterd:** overzichtelijkere tabbladen Instellingen en Mesh.
 
 ### 2.3.0 – Wifi-kwaliteit, eigen switches, radiokanalen, issues #40–#49
 

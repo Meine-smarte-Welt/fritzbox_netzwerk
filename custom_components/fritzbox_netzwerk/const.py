@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e58aff704320a0a53f0e7a93dbebd4a698ac8735501bead669ba4596794f2bed
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7ad1b8c18438ae1b76917e37a2247796db5727ea8516b4f524cbc25a121c397f
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.3.0"
+VERSION: Final = "2.3.1"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -258,6 +258,9 @@ ATTR_SWITCH_ID: Final = "switch_id"
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
 EXPERIMENTAL_FEATURES: Final = {
+    "wlan_6ghz": "2.3.1",
+    "controls": "1.0.0",
+    "online_monitor": "2.0.0",
     "wlan_quality": "2.3.0",
     "wlan_channel": "2.3.0",
     "mesh_switches_ports": "2.3.0",

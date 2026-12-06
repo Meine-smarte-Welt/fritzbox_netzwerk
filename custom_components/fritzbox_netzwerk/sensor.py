@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7b5c3a01f9398c5965aca2c58b0f938a41e478658e285346aec16be8a62edbc9
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0bda537174ac74d537e9d3873b732be979bb582aa73396b7326bccb04c855430
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -521,7 +521,7 @@ class FritzboxNetzwerkGeraeteSensor(FritzboxNetzwerkBase):
 
         wlan_states = (self.coordinator.data or {}).get("wlan") or {}
         wlan: list[dict[str, Any]] = []
-        for index, key in ((1, "wlan_24"), (2, "wlan_5"), (3, "wlan_guest")):
+        for index, key in ((1, "wlan_24"), (2, "wlan_5"), (4, "wlan_6"), (3, "wlan_guest")):
             eid = _eid("switch", key)
             if not eid:
                 continue

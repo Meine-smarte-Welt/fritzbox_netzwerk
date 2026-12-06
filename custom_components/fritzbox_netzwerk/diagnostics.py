@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 139c180b81f25641b115faa084497ed9d061b0cb2a68b7acb4c49cb3a8bf265d
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 3b1728c453144e4fc048b99ce19dad3de0d881530d0e27b3f53412e14ed31447
 """Diagnose-Export fuer fritzbox_netzwerk (Idee 15 aus feature-ideen.md).
 
 Liefert die Angaben, die zur Fehlersuche bei einer GitHub-Issue-Meldung am
@@ -177,6 +177,7 @@ async def async_get_config_entry_diagnostics(
                 "hosts_inactive": sum(1 for host in hosts if not host.get("active")),
                 "mesh_repeaters_from_topology": len(getattr(coordinator, "_mesh_repeaters", {}) or {}),
                 "guest_wlan_service": getattr(coordinator, "_guest_service", None),
+                "six_ghz_wlan_service": getattr(coordinator, "six_service", None),
                 # Issue #20: von Hand gewaehlter Dienst (0 = automatisch) und
                 # das Band, das jeder WLAN-Dienst der Box meldete ("" = keins).
                 "guest_wlan_service_configured": getattr(

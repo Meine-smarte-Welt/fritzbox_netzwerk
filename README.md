@@ -13,7 +13,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -48,7 +48,7 @@ passenden Home-Assistant-Gerätenamen
   - [Sortieren, filtern, suchen](#sortieren-filtern-suchen)
   - [IP-Filter: das Netz auf mehrere Karten verteilen](#ip-filter-das-netz-auf-mehrere-karten-verteilen)
   - [Feste IP: Reservierungen anzeigen](#feste-ip-reservierungen-anzeigen)
-  - [Funkband: 2,4 oder 5 GHz](#funkband-24-oder-5-ghz)
+  - [Funkband: 2,4, 5 oder 6 GHz](#funkband-24-5-oder-6-ghz)
   - [Hersteller aus der MAC-Adresse](#hersteller-aus-der-mac-adresse)
   - [MAC-Adresse kopieren](#mac-adresse-kopieren)
   - [Steuerungsleiste und Kategorien als Tabs](#steuerungsleiste-und-kategorien-als-tabs)
@@ -105,7 +105,7 @@ Mehr dazu in Video und Anleitung: [meinesmartewelt.de – FRITZ!Box Netzwerk fü
 - **VPN-Geräte** (seit 2.0.0, ungeprüft): Gegenstellen, die die Box mit VPN-Kennzeichen, aber ohne
   MAC-Adresse meldet, fallen nicht mehr aus der Liste; der Filterknopf **VPN** (`filter_vpn: false` blendet ihn aus) zeigt nur diese Geräte
 - **README in fünf Sprachen** (Deutsch, Englisch, Niederländisch, Französisch, Spanisch)
-- **Funkband** (2,4 / 5 GHz) je WLAN-Gerät als Spalte – nur zur Anzeige
+- **Funkband** (2,4 / 5 / 6 GHz) je WLAN-Gerät als Spalte – nur zur Anzeige
 - **Hersteller zur MAC-Adresse** aus einer mitgelieferten Liste – ohne Internetzugriff. Hilft,
   Geräte mit unklarem Namen zu erkennen; zufällige „Private WLAN-Adressen" werden als solche
   gekennzeichnet
@@ -246,7 +246,7 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | Ungenutzte Verbindungen entfernen erlauben (experimentell, seit 2.0.2) | aus | Schaltet den Dienst `remove_unused_connections` und den Knopf „Ungenutzte IPs freigeben“ in der Karte frei, siehe [Ungenutzte IPs freigeben](#ungenutzte-ips-freigeben-experimentell-seit-202) |
 | Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell, seit 2.1.2) | aus | Eine FRITZ!Box, die per Kabel hinter einer anderen hängt, zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation (Router-Symbol). Ungeprüft; ohne die Option gilt die Switch-Erkennung wie in 2.1.0 |
 | WLAN-Qualität und Funkkanäle (experimentell, seit 2.3.0) | an | Reiter „WLAN“ der Karte und je Band ein Kanal-Sensor, siehe [Neu in 2.3.0](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle) |
-| Netzwerkgeräte als Device Tracker (Muster, seit 2.2.0) | leer = alle | Wie bei „Netzwerkgeräte als eigene Geräte“: nur Geräte, die zum Muster passen (IP, MAC, Name, Host-Name, Etikett; `*` als Platzhalter, `!` schließt aus), bekommen einen Device Tracker. Bereits angelegte Tracker bleiben bestehen (Issue #42). |
+| Netzwerkgeräte als Device Tracker (Muster, experimentell, seit 2.2.0) | leer = alle | Wie bei „Netzwerkgeräte als eigene Geräte“: nur Geräte, die zum Muster passen (IP, MAC, Name, Host-Name, Etikett; `*` als Platzhalter, `!` schließt aus), bekommen einen Device Tracker. Bereits angelegte Tracker bleiben bestehen (Issue #42). |
 
 **Warum zwei Intervalle?** Die komplette Geräteliste kommt mit einem einzigen Aufruf von
 der FRITZ!Box. Die Angabe, ob eine IP-Adresse fest zugewiesen ist, steht dort aber nicht
@@ -471,6 +471,10 @@ Alles in diesem Abschnitt ist **experimentell** (siehe [EXPERIMENTELL.md](EXPERI
 **Verwaiste Geräte löschen (Issue #45).** Abgebaute Repeater und nicht mehr aktive Netzwerkgeräte lassen sich jetzt auf der Geräteseite in Home Assistant löschen. Aktive Geräte und die FRITZ!Box selbst nicht; automatisch wird nichts gelöscht. Taucht ein Gerät wieder auf, wird es neu angelegt.
 
 **Datenrate je Band (Issue #43).** Der Sensor „Verbindungsrate“ eines Repeaters zeigt die Rate der genutzten Verbindung. Meldet die Box mehrere Bänder zum selben Uplink, stehen sie zusätzlich im Attribut `raten_je_band`.
+
+---
+
+**WLAN 6 GHz (seit 2.3.1, experimentell).** Mit der Option „FRITZ!Box-Steuerung“ gibt es einen Schalter „WLAN 6 GHz“, wenn die Box ein 6-GHz-Funkmodul meldet. In der Karte nur für Administratoren und mit Rückfrage. MAC-Filter und Pairing wirken wie bisher nur auf die Dienste für 2,4 und 5 GHz.
 
 ---
 
@@ -941,7 +945,7 @@ Geräte, deren IP-Adresse zu einem Muster passt – nur in Home Assistant, die F
 unverändert. Die Markierung stimmt nur, wenn die Reservierung in der Box wirklich besteht; die
 Integration prüft das nicht.
 
-### Funkband: 2,4 oder 5 GHz
+### Funkband: 2,4, 5 oder 6 GHz
 
 Die Spalte **Funkband** (Editor: *Spalten* → *Funkband*, YAML `show_band: true`, Standard aus)
 zeigt, in welchem WLAN-Band ein Gerät gerade verbunden ist. Im Detail-Popup steht die Zeile
@@ -1247,7 +1251,7 @@ show_model: false
 show_type: false
 show_last_seen: false
 show_vendor: false      # Hersteller zur MAC-Adresse
-show_band: false        # Funkband (2,4 / 5 GHz)
+show_band: false        # Funkband (2,4 / 5 / 6 GHz)
 
 # Darstellung
 show_summary: true
@@ -1928,11 +1932,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `08d5090edef6c85e79238f61b542708b21ff824afa23e4407391ff86c46182e7` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `0c2d23156308256bc30cb66d1b469853a79122731b543e9448b89aadee13a4c0` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `73d4c07090b46019fe9b3ee5743060fe69c2005aa17bd057e7223ee6c57868c6` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `dbc2934481254e3f83ddd62c96f2e4095d5c6da173c0e086b116867dc7a6c770` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `062ea0bb0c0fd0808af6391b148dae5d8be45281b2a0aa1dcf5fbe8392c2edf8` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `4858ae5d6ba888d4c18dcff33a388c1a1fd0edaec313f0ffcbc107935250cd4c` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `d1e6fa0599841e5a45a8251e01ff6ad59c1b25561f1f0f308504aa7b08d1d10a` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `7db478c67dbffc76ca65c65e9a84bfdc9e044956ce21d3f0405dde6efb62ae27` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `51bbdaa7c1bae831b9f34fec0318e740d5388acf3698a409d16487498fc7ac57` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `d347e062f05a4b2073710f76b4a9e5958551fe066f466c217e220bcc69ff5064` |
 
 ## Entwicklung und Tests
 
@@ -1970,6 +1974,13 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.1 – 6 GHz schalten, Kennzeichnung experimenteller Funktionen
+
+- **Neu (experimentell):** Schalter „WLAN 6 GHz“.
+- **Verbessert:** Das Zeichen „Experimentell“ wird beim Darüberfahren (am Handy beim Antippen) zu ✓ und ✕. In den Einstellungen stehen ein Aufruf zur Rückmeldung und die Liste aller experimentellen Funktionen.
+- **Behoben:** Auf Dreiband-Boxen konnte das 6-GHz-Modul als Gast-WLAN gelten.
+- **Behoben:** Experimentelle Funktionen sind jetzt auch dort gekennzeichnet, wo sie auftauchen (z. B. CPU und RAM), ebenso in den Aktionsnamen.
 
 ### 2.3.0 – WLAN-Qualität, eigene Switches, Funkkanäle, Issues #40–#49
 

@@ -64,7 +64,7 @@
           "scan_interval": "Update interval (seconds)",
           "track_address_source": "Track IP type (DHCP or static)",
           "address_source_interval": "IP type update interval (minutes)",
-          "track_wlan_band": "Track Wi-Fi band per device (2.4 / 5 GHz)",
+          "track_wlan_band": "Track Wi-Fi band per device (2.4 / 5 / 6 GHz)",
           "enable_device_tracker": "Create device trackers",
           "enable_repeaters": "Create repeaters as their own devices",
           "enable_controls": "FRITZ!Box controls (experimental)",
@@ -85,7 +85,7 @@
           "lost_after_days": "Mark as “lost” after (days)",
           "enable_cleanup": "Allow removing unused connections (experimental)",
           "enable_cascade_detection": "Detect cascaded FRITZ!Boxes as intermediate stations (experimental)",
-          "device_tracker_filter": "Tracker selection (IP, MAC or name)",
+          "device_tracker_filter": "Tracker selection (IP, MAC or name) (experimental)",
           "enable_wlan_quality": "Wi-Fi quality and radio channels (experimental)"
         },
         "data_description": {
@@ -277,6 +277,9 @@
       },
       "mac_filter": {
         "name": "MAC filter"
+      },
+      "wlan_6": {
+        "name": "Wi-Fi 6 GHz"
       }
     },
     "button": {
@@ -342,7 +345,7 @@
       }
     },
     "set_internet_access": {
-      "name": "Set internet access",
+      "name": "Set internet access (experimental)",
       "description": "Blocks or allows a device's internet access (experimental, only on FRITZ!Boxes with the TR-064 HostFilter service).",
       "fields": {
         "mac": {
@@ -364,7 +367,7 @@
       }
     },
     "set_mac_filter": {
-      "name": "Set MAC filter",
+      "name": "Set MAC filter (experimental)",
       "description": "Turns the Wi-Fi MAC filter (restrict access to known Wi-Fi devices) on or off permanently. Ends a running pairing.",
       "fields": {
         "enabled": {
@@ -378,7 +381,7 @@
       }
     },
     "start_pairing": {
-      "name": "Start pairing",
+      "name": "Start pairing (experimental)",
       "description": "Turns the MAC filter off for a few minutes so a new device can join the Wi-Fi, then turns it back on automatically. Only works while the filter is on.",
       "fields": {
         "minutes": {
@@ -392,7 +395,7 @@
       }
     },
     "reboot_mesh": {
-      "name": "Restart mesh",
+      "name": "Restart mesh (experimental)",
       "description": "Restarts all FRITZ! devices: the repeaters first, then the FRITZ!Box. Repeaters that cannot be reached are skipped. The home network is offline for a few minutes afterwards.",
       "fields": {
         "config_entry": {
@@ -456,7 +459,7 @@
       }
     },
     "list_access_profiles": {
-      "name": "List access profiles",
+      "name": "List access profiles (experimental)",
       "description": "Lists the parental-control access profiles (ID and name). Experimental, option required.",
       "fields": {
         "config_entry": {
@@ -466,7 +469,7 @@
       }
     },
     "get_access_profile": {
-      "name": "Get access profile",
+      "name": "Get access profile (experimental)",
       "description": "Returns the current access profile of a device. Experimental, option required.",
       "fields": {
         "mac": {
@@ -480,7 +483,7 @@
       }
     },
     "set_access_profile": {
-      "name": "Set access profile",
+      "name": "Set access profile (experimental)",
       "description": "Assigns an access profile to a device, optionally only for a set time. Experimental, option required.",
       "fields": {
         "mac": {
@@ -516,7 +519,7 @@
       }
     },
     "get_dns_settings": {
-      "name": "Get DNS settings",
+      "name": "Get DNS settings (experimental)",
       "description": "Returns the DNS settings of the box (internet IPv4/IPv6, local DNS in the home network, DNS over TLS). Read-only, experimental.",
       "fields": {
         "config_entry": {
@@ -526,7 +529,7 @@
       }
     },
     "set_dns_settings": {
-      "name": "Change DNS settings",
+      "name": "Change DNS settings (experimental)",
       "description": "Changes DNS servers of the box. Only the given fields change; the box is read first, checked afterwards and restored on mismatch. Experimental, option required (preview with dry_run always works). The box may ask for a confirmation.",
       "fields": {
         "internet_ipv4_custom": {
@@ -576,7 +579,7 @@
       }
     },
     "set_static_ip": {
-      "name": "Set static IP",
+      "name": "Set static IP (experimental)",
       "description": "Assigns a fixed IPv4 address to a device and first checks that it is not already in use. The address only applies after the device is restarted or reconnected. Experimental, option required (preview with dry_run always works).",
       "fields": {
         "mac": {
@@ -620,7 +623,7 @@
       }
     },
     "remove_unused_connections": {
-      "name": "Remove unused connections",
+      "name": "Remove unused connections (experimental)",
       "description": "Triggers “Remove all unused connections” in the FRITZ!Box (Home network → Network → Network connections) and reports which entries are gone afterwards. Devices with individual settings stay, removed entries cannot be restored. Administrators only. Experimental, option required (the preview with dry_run always works).",
       "fields": {
         "dry_run": {
@@ -634,7 +637,7 @@
       }
     },
     "set_mesh_parent": {
-      "name": "Set mesh assignment",
+      "name": "Set mesh assignment (experimental)",
       "description": "Attaches a device, repeater or switch under a station of the mesh group (box, repeater, switch). Stored in Home Assistant only; the FRITZ!Box is not changed. Administrators only. Without a target the automatic detection applies again.",
       "fields": {
         "child": {
@@ -652,7 +655,7 @@
       }
     },
     "set_mesh_hub": {
-      "name": "Set intermediate station",
+      "name": "Set intermediate station (experimental)",
       "description": "Declares a device (e.g. a cascaded FRITZ!Box or a switch with an IP address) a station of the mesh map that devices can be attached to, or reverts it. Stored in Home Assistant only. Administrators only.",
       "fields": {
         "mac": {
@@ -670,7 +673,7 @@
       }
     },
     "reset_mesh_topology": {
-      "name": "Reset manual mesh assignment",
+      "name": "Reset manual mesh assignment (experimental)",
       "description": "Discards all manual assignments and intermediate stations; the automatic detection applies again. Administrators only.",
       "fields": {
         "config_entry": {
@@ -680,7 +683,7 @@
       }
     },
     "add_mesh_switch": {
-      "name": "Add own switch",
+      "name": "Add own switch (experimental)",
       "description": "Adds a switch without its own IP address to the mesh map so devices can be placed below it. Stored in Home Assistant only. Administrators only. Experimental.",
       "fields": {
         "name": {
@@ -694,7 +697,7 @@
       }
     },
     "remove_mesh_switch": {
-      "name": "Remove own switch",
+      "name": "Remove own switch (experimental)",
       "description": "Removes a manually added switch and its assignments. Administrators only.",
       "fields": {
         "switch_id": {
@@ -708,7 +711,7 @@
       }
     },
     "set_mesh_port": {
-      "name": "Note port",
+      "name": "Note port (experimental)",
       "description": "Remembers which port a device or station is plugged into and shows it in the mesh map. Stored in Home Assistant only. Administrators only. Experimental.",
       "fields": {
         "child": {

@@ -1,15 +1,18 @@
 # Experimentelle Funktionen – FRITZ!Box Netzwerk
 
-Stand: 2026-12-06 · Version: 2.3.0
+Stand: 2026-12-06 · Version: 2.3.1
 
 Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen nachgebaute Daten getestet, nicht an einer echten FRITZ!Box. Bestätigt Thorsten eine Funktion, wandert sie in die Historie unten.
 
-**Seit 2.3.0** gilt: Kein Schalter versteckt experimentelle Funktionen. Die Karte kennzeichnet sie mit „Experimentell“ und bietet ✓ (funktioniert) und ✕ (Fehler) an; gesendet wird erst nach „Senden“ an https://feedback.meinesmartewelt.de/. Die Optionen, mit denen schreibende Funktionen oder Zugriffe auf die Weboberfläche freigegeben werden, bleiben wie bisher (Standard aus), auch die Kaskaden-Erkennung.
+**Seit 2.3.0** gilt: Kein Schalter versteckt experimentelle Funktionen. Die Karte kennzeichnet sie mit „Experimentell“ und bietet beim Darüberfahren (am Handy beim Antippen) ✓ (funktioniert) und ✕ (Fehler) an; gesendet wird erst nach „Senden“ an https://feedback.meinesmartewelt.de/. Die Optionen, mit denen schreibende Funktionen oder Zugriffe auf die Weboberfläche freigegeben werden, bleiben wie bisher (Standard aus), auch die Kaskaden-Erkennung.
 
 ## Offen (noch zu prüfen)
 
 | Funktion | Schlüssel | Seit | Warum experimentell | Was zu prüfen ist | Community-Rückmeldungen | Status |
 |---|---|---|---|---|---|---|
+| Schalter „WLAN 6 GHz“ (nur mit Option „FRITZ!Box-Steuerung“; in der Karte nur für Admins mit Rückfrage) | `wlan_6ghz` | 2.3.1 | Annahme: Das 6-GHz-Modul ist `WLANConfiguration3` oder 4 und meldet das Band 6000; nur gegen nachgebaute Daten geprüft | Schalter erscheint · aus- und einschalten, in der FRITZ!Box prüfen · Gast-WLAN-Schalter und QR-Code treffen weiterhin das Gastnetz · Diagnose: `wlan_service_bands`, `six_ghz_wlan_service` | keine | offen |
+| FRITZ!Box-Steuerung: WLAN schalten, neu verbinden, Neustart (Option) | `controls` | 1.0.0 | In den Optionen seit Einführung als experimentell geführt | Jede Schaltfläche an der echten Box prüfen | keine | offen |
+| Reiter Online-Monitor | `online_monitor` | 2.0.0 | Werte aus der undokumentierten Weboberfläche | Raten und Zähler mit der FRITZ!Box vergleichen | keine | offen |
 | WLAN-Qualität: Reiter „WLAN“, Bewertung je Gerät, Option `enable_wlan_quality` | `wlan_quality` | 2.3.0 | Feldnamen für Signal und Datenrate in der WLAN-Geräteliste und die Referenzraten je Band sind Annahmen; nur gegen nachgebaute Daten geprüft | Reiter „WLAN“ öffnen · Signalwerte erscheinen und passen grob zur Anzeige der FRITZ!Box · Geräte an Repeatern werden bewertet · Hinweise sind sinnvoll | keine | offen |
 | Sensoren „Funkkanal 2,4 / 5 / 6 GHz“ (Issue #49) | `wlan_channel` | 2.3.0 | Nur gegen nachgebaute Daten geprüft | Kanal mit der FRITZ!Box-Oberfläche vergleichen · nach Kanalwechsel (spätestens nach 5 Minuten) aktualisiert | keine | offen |
 | Eigene Switches und Port-Angaben (Issue #46), Dienste `add_mesh_switch`, `remove_mesh_switch`, `set_mesh_port` | `mesh_switches_ports` | 2.3.0 | In Home Assistant 2026.2.3 und im Browser mit nachgebauter Box geprüft, nicht im echten Heimnetz | Switch anlegen · Geräte darunter ziehen (Maus, Touch) · Port notieren · nach Neustart noch da · Entfernen | keine | offen |

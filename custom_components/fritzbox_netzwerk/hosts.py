@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 118c4be938c7e283be000a6f598031ba5ea472c96416fbc705d3630c099b3db1
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2be2715ac5f45f6c707eb22b031fc21977275fc946235a55435a3049d4dda16d
 """Aufbereitung der FRITZ!Box-Hostliste.
 
 Dieses Modul enthaelt bewusst KEINE Home-Assistant- und keine
@@ -1256,8 +1256,21 @@ def guest_service_index(bands: dict[int, str] | None) -> int:
     Bandangabe; gibt es keinen, bleibt es bei Dienst 3 (bisheriges Verhalten).
     """
     candidates = sorted(index for index in (bands or {}) if index >= 3)
+    if (bands or {}).get(GUEST_SERVICE_DEFAULT) == BAND_6:
+        # Dreiband-Box: Dienst 3 ist das 6-GHz-Funkmodul, nie das Gast-WLAN (2.3.1).
+        rest = [index for index in candidates if index > GUEST_SERVICE_DEFAULT]
+        without = [index for index in rest if not bands.get(index)]
+        return (without or rest or [GUEST_SERVICE_DEFAULT + 1])[-1]
     without_band = [index for index in candidates if not (bands or {}).get(index)]
     return without_band[-1] if without_band else GUEST_SERVICE_DEFAULT
+
+
+def six_ghz_service(bands: dict[int, str] | None, guest: int) -> int:
+    """Dienstnummer des 6-GHz-Funkmoduls (3 oder 4), ``0`` wenn keines gemeldet wird."""
+    for index in (3, 4):
+        if index != guest and (bands or {}).get(index) == BAND_6:
+            return index
+    return 0
 
 
 def select_hosts_by_ip(hosts: list[dict[str, Any]], pattern: Any) -> list[dict[str, Any]]:
