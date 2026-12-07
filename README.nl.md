@@ -7,7 +7,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.3.1-blue)
+![Version](https://img.shields.io/badge/Version-2.3.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -29,8 +29,8 @@ Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk a
 - [Gebeurtenissen](#gebeurtenissen)
 - [Mesh en repeaters](#mesh-en-repeaters)
 - [MAC-filter en pairing](#mac-filter-en-pairing)
-- [Ouderlijk toezicht: toegangsprofielen (experimenteel)](#ouderlijk-toezicht-toegangsprofielen-experimenteel)
-- [CPU en RAM van de box (experimenteel)](#cpu-en-ram-van-de-box-experimenteel)
+- [Ouderlijk toezicht: toegangsprofielen](#ouderlijk-toezicht-toegangsprofielen)
+- [CPU en RAM van de box](#cpu-en-ram-van-de-box)
 - [DNS-instellingen (experimenteel)](#dns-instellingen-experimenteel)
 - [Statisch IP-adres (experimenteel)](#statisch-ip-adres-experimenteel)
 - [De dashboardkaart](#de-dashboardkaart)
@@ -154,19 +154,19 @@ Via *Configureren* bij de integratie:
 | Wifi-band per apparaat vastleggen | aan | Leest per wifi-netwerk de verbonden apparaten, zodat de kaart de band kan tonen |
 | Apparaattrackers aanmaken | uit | Eén `device_tracker` per netwerkapparaat |
 | Repeaters als eigen apparaten aanmaken | aan | Eén Home Assistant-apparaat per AVM-repeater, meshsensor, knop „Alles herstarten” |
-| FRITZ!Box-besturing (experimenteel) | uit | Wifi-schakelaar, MAC-filterschakelaar, pairingknop, knoppen voor opnieuw verbinden/herstarten |
+| FRITZ!Box-besturing | uit | Wifi-schakelaar, MAC-filterschakelaar, pairingknop, knoppen voor opnieuw verbinden/herstarten |
 | Gast-wifi-service (sinds 1.9.1) | Automatisch | Nummer (1–4) van de wifi-service van de box die het gastnetwerk is. „Automatisch” herkent hem zelf; alleen wijzigen als gastschakelaar of QR-code het verkeerde netwerk tonen |
 | Dagelijks op nieuwe versie controleren | aan | Vraagt eenmaal per dag bij GitHub naar de nieuwste versie; er worden geen gegevens over jou of de box verzonden |
-| Toegangsprofielen van ouderlijk toezicht besturen (experimenteel) | uit | Schakelt de services en de profielkeuze in het detailvenster in |
+| Toegangsprofielen van ouderlijk toezicht besturen | uit | Schakelt de services en de profielkeuze in het detailvenster in |
 | DNS-instellingen van de box wijzigen (experimenteel) | uit | Staat `set_dns_settings` toe te schrijven; lezen en voorvertoning werken altijd |
 | Statisch IP-adres instellen (experimenteel) | uit | Staat `set_static_ip` en de kaartknop toe te schrijven; de voorvertoning (`dry_run`) werkt altijd |
-| CPU en RAM van de box lezen (experimenteel) | uit | Drie sensoren uit de webinterface van de box |
+| CPU en RAM van de box lezen | uit | Drie sensoren uit de webinterface van de box |
 | Netwerkapparaten als eigen apparaten aanmaken | uit | Eén HA-apparaat per geselecteerd apparaat, selectie via patroon |
 | Meldingen naar het Notification Center sturen (sinds 2.0.0) | aan | Hoofdschakelaar voor de optionele koppeling, zie [Notification Center](#notification-center-optioneel) |
 | Te verzenden soorten meldingen (sinds 2.0.0) | alle | Welke soorten meldingen naar het Notification Center gaan (verbinding verbroken, bewaakt apparaat offline, nieuw apparaat) |
 | Pairingduur | 5 min | Hoe lang het MAC-filter bij pairing uit blijft (1–120 min) |
 | „Verloren” na (dagen) (sinds 2.0.2) | 7 | Een apparaat dat offline is en al langer dan dit aantal dagen niet is gezien, geldt als „verloren” (filter, markering, sensor). 0 = uit. Per apparaat in de pop-up uit te zetten met „Offline-status negeren” |
-| Ongebruikte verbindingen verwijderen toestaan (experimenteel, sinds 2.0.2) | uit | Schakelt de service `remove_unused_connections` en de knop „Ongebruikte IP's vrijgeven” in de kaart vrij |
+| Ongebruikte verbindingen verwijderen toestaan (sinds 2.0.2) | uit | Schakelt de service `remove_unused_connections` en de knop „Ongebruikte IP's vrijgeven” in de kaart vrij |
 | Gecascadeerde FRITZ!Boxen als tussenstation herkennen (experimenteel, sinds 2.1.2) | uit | Een FRITZ!Box die via een kabel achter een andere hangt telt in de meshkaart als tussenstation met één kabelverbinding (routersymbool). Niet getest; zonder de optie werkt de switchherkenning zoals in 2.1.0 |
 | Device trackers voor netwerkapparaten (patroon, sinds 2.2.0) | leeg = alle | Zoals bij „Netwerkapparaten als apparaten”: alleen apparaten die bij het patroon passen (IP, MAC, naam, hostnaam, label; `*` jokerteken, `!` sluit uit) krijgen een device tracker. Bestaande trackers blijven (issue #42). |
 
@@ -229,7 +229,13 @@ Alles in dit onderdeel is **experimenteel** (zie [EXPERIMENTELL.md](EXPERIMENTEL
 
 ## Feedback en privacy
 
-Feedback en wensen: **https://feedback.meinesmartewelt.de/**. De kaart verstuurt **niets uit zichzelf**: pas als je ✓, ✕, *Feedback geven* of *Wens voorstellen* opent en op *Versturen* klikt, gaan soort, projectnaam, versie, functie, Home Assistant-versie en je tekst (vooraf zichtbaar) daarheen. Geen apparaatnamen, IP- of MAC-adressen; voer die ook niet zelf in. Daarnaast vraagt de integratie eenmaal per dag bij GitHub naar de nieuwste versie (uitschakelbaar).
+Feedback en wensen: **https://feedback.meinesmartewelt.de/**.
+
+De kaart verstuurt **niets uit zichzelf**. ✕, *Feedback geven* en *Wens voorstellen* openen die pagina in een venster; ze wordt pas na je klik geladen (de server ziet dan je IP-adres, zoals bij elk paginabezoek). In het adres staan soort, project, versie, functie en Home Assistant-versie; je tekst en maximaal drie afbeeldingen gaan pas bij het versturen mee. Bij ✓ toont een venster eerst wat wordt verzonden. De kaart stuurt geen apparaatnamen, IP- of MAC-adressen mee; voer die niet in en controleer je schermafbeeldingen. Daarnaast vraagt de integratie eenmaal per dag bij GitHub naar de nieuwste versie (uitschakelbaar).
+
+**Persoonlijke hulp:** [mijn tickets](https://meinesmartewelt.de/meine-tickets)
+
+**Meine smarte Welt** – volgen steunt mijn werk: [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
 
 ---
 
@@ -237,11 +243,11 @@ Feedback en wensen: **https://feedback.meinesmartewelt.de/**. De kaart verstuurt
 
 Met *FRITZ!Box-besturing* ingeschakeld krijg je `switch.<name>_mac_filter` (permanent aan/uit) en `button.<name>_pairing_starten` (filter voor de ingestelde tijd uit, daarna **automatisch weer aan**). De services `set_mac_filter` en `start_pairing` doen hetzelfde vanuit automatiseringen. Experimenteel.
 
-## Ouderlijk toezicht: toegangsprofielen (experimenteel)
+## Ouderlijk toezicht: toegangsprofielen
 
 De integratie **wisselt tussen bestaande toegangsprofielen** (Internet → Filters → Toegangsprofielen); aanmaken en bewerken doe je nog steeds in de FRITZ!Box. Schakel de optie in en gebruik de rij **Toegangsprofiel** in het detailvenster of de services `list_access_profiles`, `get_access_profile`, `set_access_profile`. Met een aantal minuten geldt het profiel maar zo lang, daarna wordt het vorige hersteld. De rij is te verbergen met `show_parental: false`. Gebruikt de ongedocumenteerde webinterface, geen TR-064.
 
-## CPU en RAM van de box (experimenteel)
+## CPU en RAM van de box
 
 De optie „CPU en RAM van de box lezen (experimenteel)” (standaard uit) maakt drie sensoren aan: CPU-belasting, RAM-belasting, CPU-temperatuur. Ze komen uit de webinterfacepagina `ecoStat`, niet uit TR-064; op geen enkele box getest – vergelijk met Systeem → Energiemonitor.
 
@@ -401,13 +407,13 @@ Zijn er meerdere boxen ingesteld, dan accepteren alle services een optioneel vel
 | `wake_on_lan` | Een apparaat wekken |
 | `set_internet_access` (experimenteel) | Internettoegang van een apparaat blokkeren/toestaan |
 | `set_mac_filter`, `start_pairing` (experimenteel) | Wifi-MAC-filter en tijdelijke pairing |
-| `reboot_mesh` (experimenteel) | Repeaters en box herstarten |
+| `reboot_mesh` | Repeaters en box herstarten |
 | `gast_wlan_info` | Gast-wifigegevens (voor de QR-code); sinds 1.9.0 wordt de gastservice herkend en kan een optionele `service` (1-4) die afdwingen; sinds 1.9.1 geeft de kaart het bekende nummer door en kan de instelling „Gast-wifi-service” het vastleggen |
 | `set_device_note` | Label, notitie en „gereserveerd”-markering (alleen in Home Assistant opgeslagen) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (sinds 2.2.0) | Handmatige meshtoewijzing (alleen in Home Assistant opgeslagen, beheerders) |
-| `remove_unused_connections` (experimenteel, sinds 2.0.2) | „Alle ongebruikte verbindingen verwijderen” in de box uitvoeren; `dry_run` toont een voorbeeld. Voor schrijven is de optie *Ongebruikte verbindingen verwijderen toestaan* nodig. `set_device_note` kent ook `lost_ignore` |
+| `remove_unused_connections` (sinds 2.0.2) | „Alle ongebruikte verbindingen verwijderen” in de box uitvoeren; `dry_run` toont een voorbeeld. Voor schrijven is de optie *Ongebruikte verbindingen verwijderen toestaan* nodig. `set_device_note` kent ook `lost_ignore` |
 | `mark_devices_reserved` | Veel apparaten tegelijk als „gereserveerd” markeren via IP-patroon (alleen in Home Assistant opgeslagen; `dry_run` toont een voorbeeld) |
-| `list_access_profiles`, `get_access_profile`, `set_access_profile` (experimenteel) | Profielen van ouderlijk toezicht |
+| `list_access_profiles`, `get_access_profile`, `set_access_profile` | Profielen van ouderlijk toezicht |
 | `get_dns_settings`, `set_dns_settings` (experimenteel) | DNS-instellingen van de box |
 | `set_static_ip` (experimenteel) | Vast IPv4-adres voor een apparaat |
 | `install_blueprints`, `update_oui` | Blueprints installeren, fabrikantenlijst bijwerken |
@@ -472,6 +478,17 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.3.2 – Meine smarte Welt, oplossingen
+
+- **Nieuw:** feedback in een venster met afbeeldingen en link naar het ticketsysteem; sectie „Meine smarte Welt” in de instellingen.
+- **Verbeterd:** de lijst met experimentele functies staat open; het MAC-filter is ook gemarkeerd.
+- **Opgelost:** lange apparaatnamen drukten de waarden in de meshlijst samen.
+- **Opgelost (niet op een echte installatie getest):** foto’s konden mislukken met „HTTP 400”.
+- **Opgelost:** FRITZ!Box 5690 Pro: alle wifi-apparaten verschenen als 6 GHz (#48).
+- **Opgelost:** een via wifi verbonden apparaat kon als switch verschijnen.
+- **Verbeterd:** bij tri-band-boxen staan beide 5-GHz-kanalen in het attribuut `alle_kanaele` en op het tabblad WLAN (#49).
+- **Bevestigd:** 6-GHz-schakelaar, bediening, online-monitor, wifi-kwaliteit, eigen switches en poorten, trackerpatroon, repeatersnelheid, vast IP wijzigen, ongebruikte verbindingen, toegangsprofielen, CPU/RAM/temperatuur, mesh herstarten.
 
 ### 2.3.1 – 6 GHz schakelen, markering van experimentele functies
 

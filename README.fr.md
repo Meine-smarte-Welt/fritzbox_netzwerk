@@ -7,7 +7,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.3.1-blue)
+![Version](https://img.shields.io/badge/Version-2.3.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -28,8 +28,8 @@ Une intégration Home Assistant qui affiche tous les appareils du réseau domest
 - [Événements](#événements)
 - [Mesh et répéteurs](#mesh-et-répéteurs)
 - [Filtre MAC et appairage](#filtre-mac-et-appairage)
-- [Contrôle parental : profils d'accès (expérimental)](#contrôle-parental--profils-daccès-expérimental)
-- [CPU et RAM de la box (expérimental)](#cpu-et-ram-de-la-box-expérimental)
+- [Contrôle parental : profils d'accès](#contrôle-parental--profils-daccès)
+- [CPU et RAM de la box](#cpu-et-ram-de-la-box)
 - [Paramètres DNS (expérimental)](#paramètres-dns-expérimental)
 - [Adresse IP statique (expérimental)](#adresse-ip-statique-expérimental)
 - [Centre de notifications (facultatif)](#centre-de-notifications-facultatif)
@@ -153,19 +153,19 @@ Via *Configurer* sur l'intégration :
 | Enregistrer la bande Wi-Fi par appareil | activé | Lit les appareils connectés par réseau Wi-Fi pour que la carte affiche la bande |
 | Créer des suivis d'appareils | désactivé | Un `device_tracker` par appareil réseau |
 | Créer les répéteurs comme appareils distincts | activé | Un appareil Home Assistant par répéteur AVM, capteur mesh, bouton « tout redémarrer » |
-| Commande de la FRITZ!Box (expérimental) | désactivé | Interrupteur Wi-Fi, interrupteur du filtre MAC, bouton d'appairage, boutons de reconnexion/redémarrage |
+| Commande de la FRITZ!Box | désactivé | Interrupteur Wi-Fi, interrupteur du filtre MAC, bouton d'appairage, boutons de reconnexion/redémarrage |
 | Service Wi-Fi invité (depuis 1.9.1) | Automatique | Numéro (1–4) du service Wi-Fi de la box qui est le réseau invité. « Automatique » le détecte lui-même ; ne le modifier que si l'interrupteur invité ou le code QR montre le mauvais réseau |
 | Vérifier chaque jour une nouvelle version | activé | Interroge GitHub une fois par jour pour la dernière version ; aucune donnée sur vous ou la box n'est envoyée |
-| Commander les profils d'accès du contrôle parental (expérimental) | désactivé | Active les services et le choix du profil dans la fenêtre de détails |
+| Commander les profils d'accès du contrôle parental | désactivé | Active les services et le choix du profil dans la fenêtre de détails |
 | Modifier les paramètres DNS de la box (expérimental) | désactivé | Autorise `set_dns_settings` à écrire ; la lecture et l'aperçu fonctionnent toujours |
 | Définir l'adresse IP statique (expérimental) | désactivé | Autorise `set_static_ip` et le bouton de la carte à écrire ; l'aperçu (`dry_run`) fonctionne toujours |
-| Lire le CPU et la RAM de la box (expérimental) | désactivé | Trois capteurs issus de l'interface web de la box |
+| Lire le CPU et la RAM de la box | désactivé | Trois capteurs issus de l'interface web de la box |
 | Créer des appareils réseau comme appareils distincts | désactivé | Un appareil HA par appareil sélectionné, choisi par motif |
 | Envoyer des messages au centre de notifications (depuis 2.0.0) | activé | Interrupteur principal de la liaison facultative, voir [Centre de notifications](#centre-de-notifications-facultatif) |
 | Types de messages à envoyer (depuis 2.0.0) | tous | Quels types de messages vont au centre de notifications (connexion perdue, appareil surveillé hors ligne, nouvel appareil) |
 | Durée d'appairage | 5 min | Durée pendant laquelle le filtre MAC reste désactivé lors de l'appairage (1–120 min) |
 | « Perdu » après (jours) (depuis 2.0.2) | 7 | Un appareil hors ligne et non vu depuis plus de ce nombre de jours est « perdu » (filtre, marque, capteur). 0 = désactivé. Désactivable par appareil dans la fenêtre avec « Ignorer l'état hors ligne » |
-| Autoriser la suppression des connexions inutilisées (expérimental, depuis 2.0.2) | désactivé | Active le service `remove_unused_connections` et le bouton « Libérer les IP inutilisées » de la carte |
+| Autoriser la suppression des connexions inutilisées (depuis 2.0.2) | désactivé | Active le service `remove_unused_connections` et le bouton « Libérer les IP inutilisées » de la carte |
 | Détecter les FRITZ!Box en cascade comme station intermédiaire (expérimental, depuis 2.1.2) | désactivé | Une FRITZ!Box reliée par câble derrière une autre compte dans la carte mesh comme station intermédiaire avec une seule liaison câblée (symbole routeur). Non vérifié ; sans l'option, la détection des switches fonctionne comme en 2.1.0 |
 | Device trackers pour appareils réseau (motif, depuis 2.2.0) | vide = tous | Comme pour « Appareils réseau comme appareils » : seuls les appareils correspondant au motif (IP, MAC, nom, nom d'hôte, étiquette ; `*` joker, `!` exclut) reçoivent un device tracker. Les existants sont conservés (issue #42). |
 
@@ -230,7 +230,13 @@ L'interface de la carte reste disponible en allemand, anglais et néerlandais.
 
 ## Retours et confidentialité
 
-Retours et souhaits : **https://feedback.meinesmartewelt.de/**. La carte n'envoie **rien d'elle-même** : ce n'est qu'après avoir ouvert ✓, ✕ ou un des boutons de retour et cliqué sur envoyer que sont transmis le type, le nom du projet, la version, la fonction, la version de Home Assistant et votre texte (affichés au préalable). Aucun nom d'appareil, adresse IP ou MAC n'est joint ; ne les saisissez pas non plus. L'intégration interroge aussi GitHub une fois par jour pour la dernière version (désactivable).
+Retours et souhaits : **https://feedback.meinesmartewelt.de/**.
+
+La carte n'envoie **rien d'elle-même**. ✕ et les boutons de retour ouvrent cette page dans une fenêtre ; elle n'est chargée qu'après votre clic (le serveur voit alors votre adresse IP, comme pour toute visite). L'adresse contient le type, le projet, la version, la fonction et la version de Home Assistant ; votre texte et jusqu'à trois images ne partent qu'à l'envoi. Pour ✓, une fenêtre montre d'abord ce qui sera envoyé. La carte ne joint aucun nom d'appareil ni adresse IP ou MAC ; ne les saisissez pas et vérifiez vos captures. L'intégration interroge aussi GitHub une fois par jour pour la dernière version (désactivable).
+
+**Aide individuelle :** [mes tickets](https://meinesmartewelt.de/meine-tickets)
+
+**Meine smarte Welt** – me suivre soutient mon travail : [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
 
 ---
 
@@ -238,11 +244,11 @@ Retours et souhaits : **https://feedback.meinesmartewelt.de/**. La carte n'envoi
 
 Avec *Commande de la FRITZ!Box* activée, vous obtenez `switch.<name>_mac_filter` (activé/désactivé en permanence) et `button.<name>_pairing_starten` (désactive le filtre pour la durée définie, puis le **réactive automatiquement**). Les services `set_mac_filter` et `start_pairing` font de même depuis des automatisations. Expérimental.
 
-## Contrôle parental : profils d'accès (expérimental)
+## Contrôle parental : profils d'accès
 
 L'intégration **bascule entre des profils d'accès existants** (Internet → Filtres → Profils d'accès) ; vous les créez et les modifiez toujours dans la FRITZ!Box. Activez l'option, puis utilisez la ligne **Profil d'accès** dans la fenêtre de détails ou les services `list_access_profiles`, `get_access_profile`, `set_access_profile`. Avec un nombre de minutes, le profil ne s'applique que pendant ce temps, puis le précédent est rétabli. La ligne peut être masquée avec `show_parental: false`. Utilise l'interface web non documentée, pas TR-064.
 
-## CPU et RAM de la box (expérimental)
+## CPU et RAM de la box
 
 L'option « Lire le CPU et la RAM de la box (expérimental) » (désactivée par défaut) crée trois capteurs : charge CPU, charge RAM, température du CPU. Ils proviennent de la page `ecoStat` de l'interface web, pas de TR-064 ; non vérifié sur une box – comparer avec Système → Suivi énergétique.
 
@@ -383,13 +389,13 @@ Si plusieurs box sont configurées, tous les services acceptent un champ faculta
 | `wake_on_lan` | Réveiller un appareil |
 | `set_internet_access` (expérimental) | Bloquer/autoriser l'accès Internet d'un appareil |
 | `set_mac_filter`, `start_pairing` (expérimental) | Filtre MAC Wi-Fi et appairage temporaire |
-| `reboot_mesh` (expérimental) | Redémarrer les répéteurs et la box |
+| `reboot_mesh` | Redémarrer les répéteurs et la box |
 | `gast_wlan_info` | Données du Wi-Fi invité (pour le code QR) ; depuis 1.9.0 le service invité est détecté et un `service` facultatif (1-4) peut l'imposer ; depuis 1.9.1 la carte transmet le numéro connu et le paramètre « Service Wi-Fi invité » peut le fixer |
 | `set_device_note` | Étiquette, note et marqueur « réservé » (enregistrés uniquement dans Home Assistant) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (depuis 2.2.0) | Affectation mesh manuelle (enregistrée uniquement dans Home Assistant, administrateurs) |
-| `remove_unused_connections` (expérimental, depuis 2.0.2) | Exécute « Supprimer toutes les connexions inutilisées » dans la box ; `dry_run` donne un aperçu. L'option *Autoriser la suppression des connexions inutilisées* est requise pour écrire. `set_device_note` accepte aussi `lost_ignore` |
+| `remove_unused_connections` (depuis 2.0.2) | Exécute « Supprimer toutes les connexions inutilisées » dans la box ; `dry_run` donne un aperçu. L'option *Autoriser la suppression des connexions inutilisées* est requise pour écrire. `set_device_note` accepte aussi `lost_ignore` |
 | `mark_devices_reserved` | Marquer plusieurs appareils comme « réservés » par motif d'IP (enregistré uniquement dans Home Assistant ; `dry_run` en aperçu) |
-| `list_access_profiles`, `get_access_profile`, `set_access_profile` (expérimental) | Profils du contrôle parental |
+| `list_access_profiles`, `get_access_profile`, `set_access_profile` | Profils du contrôle parental |
 | `get_dns_settings`, `set_dns_settings` (expérimental) | Paramètres DNS de la box |
 | `set_static_ip` (expérimental) | Adresse IPv4 fixe pour un appareil |
 | `install_blueprints`, `update_oui` | Installer les blueprints, mettre à jour la liste des fabricants |
@@ -454,6 +460,17 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.3.2 – Meine smarte Welt, corrections
+
+- **Nouveau :** retours dans une fenêtre avec images et lien vers le système de tickets ; section « Meine smarte Welt » dans les réglages.
+- **Amélioré :** la liste des fonctions expérimentales est dépliée ; le filtre MAC est aussi signalé.
+- **Corrigé :** les noms longs écrasaient les valeurs dans la liste mesh.
+- **Corrigé (non vérifié sur une installation réelle) :** les photos pouvaient échouer avec « HTTP 400 ».
+- **Corrigé :** FRITZ!Box 5690 Pro : tous les appareils Wi-Fi apparaissaient en 6 GHz (#48).
+- **Corrigé :** un appareil connecté en Wi-Fi pouvait apparaître comme switch.
+- **Amélioré :** sur les box tri-bande, les deux canaux 5 GHz sont indiqués (#49).
+- **Confirmé :** commutateur 6 GHz, commandes, moniteur en ligne, qualité Wi-Fi, switches et ports, motif de trackers, débit des répéteurs, changement d'IP fixe, connexions inutilisées, profils d'accès, CPU/RAM/température, redémarrage mesh.
 
 ### 2.3.1 – commutation 6 GHz, repérage des fonctions expérimentales
 

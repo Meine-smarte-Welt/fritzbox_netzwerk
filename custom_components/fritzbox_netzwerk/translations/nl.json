@@ -67,25 +67,25 @@
           "track_wlan_band": "Wifi-band per apparaat bijhouden (2,4 / 5 / 6 GHz)",
           "enable_device_tracker": "Device-trackers aanmaken",
           "enable_repeaters": "Repeaters als eigen apparaten aanmaken",
-          "enable_controls": "FRITZ!Box-bediening (experimenteel)",
+          "enable_controls": "FRITZ!Box-bediening",
           "guest_service": "Gast-wifi-service",
           "pairing_minutes": "Duur van het koppelen (minuten)",
           "ip_ranges": "IP-bereiken (Naam=Patroon, één regel per bereik)",
           "enable_host_devices": "Netwerkapparaten als eigen apparaat aanmaken",
           "host_device_filter": "Selectie van apparaten (IP-patroon)",
-          "enable_system_stats": "CPU en RAM van de box uitlezen (experimenteel)",
+          "enable_system_stats": "CPU en RAM van de box uitlezen",
           "enable_traffic": "Dataverbruik per apparaat vastleggen (experimenteel)",
           "traffic_unit": "Eenheid van de waarden van de online-monitor",
-          "enable_parental_control": "Toegangsprofielen van de ouderlijk toezicht beheren (experimenteel)",
+          "enable_parental_control": "Toegangsprofielen van de ouderlijk toezicht beheren",
           "check_updates": "Dagelijks op nieuwe versie controleren",
           "enable_dns_settings": "DNS-instellingen van de box wijzigen (experimenteel)",
           "enable_static_ip": "Statisch IP-adres instellen (experimenteel)",
           "nc_enabled": "Meldingen naar het Notification Center sturen",
           "nc_types": "Te verzenden soorten meldingen",
           "lost_after_days": "Als „verloren” markeren na (dagen)",
-          "enable_cleanup": "Ongebruikte verbindingen verwijderen toestaan (experimenteel)",
+          "enable_cleanup": "Ongebruikte verbindingen verwijderen toestaan",
           "enable_cascade_detection": "Gecascadeerde FRITZ!Boxen als tussenstation herkennen (experimenteel)",
-          "device_tracker_filter": "Selectie van trackers (IP, MAC of naam) (experimenteel)",
+          "device_tracker_filter": "Selectie van trackers (IP, MAC of naam)",
           "enable_wlan_quality": "Wifi-kwaliteit en radiokanalen (experimenteel)"
         },
         "data_description": {
@@ -395,7 +395,7 @@
       }
     },
     "reboot_mesh": {
-      "name": "Mesh herstarten (experimenteel)",
+      "name": "Mesh herstarten",
       "description": "Herstart alle FRITZ!-apparaten: eerst de repeaters, daarna de FRITZ!Box. Repeaters die niet bereikbaar zijn, worden overgeslagen. Het thuisnetwerk is daarna enkele minuten offline.",
       "fields": {
         "config_entry": {
@@ -459,8 +459,8 @@
       }
     },
     "list_access_profiles": {
-      "name": "Toegangsprofielen weergeven (experimenteel)",
-      "description": "Toont de toegangsprofielen (ID en naam). Experimenteel, optie vereist.",
+      "name": "Toegangsprofielen weergeven",
+      "description": "Toont de toegangsprofielen (ID en naam). Optie vereist.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box",
@@ -469,8 +469,8 @@
       }
     },
     "get_access_profile": {
-      "name": "Toegangsprofiel lezen (experimenteel)",
-      "description": "Geeft het huidige toegangsprofiel van een apparaat. Experimenteel, optie vereist.",
+      "name": "Toegangsprofiel lezen",
+      "description": "Geeft het huidige toegangsprofiel van een apparaat. Optie vereist.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -483,8 +483,8 @@
       }
     },
     "set_access_profile": {
-      "name": "Toegangsprofiel instellen (experimenteel)",
-      "description": "Wijst een toegangsprofiel toe aan een apparaat, eventueel slechts voor een bepaalde tijd. Experimenteel, optie vereist.",
+      "name": "Toegangsprofiel instellen",
+      "description": "Wijst een toegangsprofiel toe aan een apparaat, eventueel slechts voor een bepaalde tijd. Optie vereist.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -623,8 +623,8 @@
       }
     },
     "remove_unused_connections": {
-      "name": "Ongebruikte verbindingen verwijderen (experimenteel)",
-      "description": "Voert in de FRITZ!Box „Alle ongebruikte verbindingen verwijderen” uit (Thuisnetwerk → Netwerk → Netwerkverbindingen) en meldt welke items daarna ontbreken. Apparaten met individuele instellingen blijven bestaan, verwijderde items zijn niet te herstellen. Alleen voor beheerders. Experimenteel, optie vereist (het voorbeeld met dry_run werkt altijd).",
+      "name": "Ongebruikte verbindingen verwijderen",
+      "description": "Voert in de FRITZ!Box „Alle ongebruikte verbindingen verwijderen” uit (Thuisnetwerk → Netwerk → Netwerkverbindingen) en meldt welke items daarna ontbreken. Apparaten met individuele instellingen blijven bestaan, verwijderde items zijn niet te herstellen. Alleen voor beheerders. Optie vereist (het voorbeeld met dry_run werkt altijd).",
       "fields": {
         "dry_run": {
           "name": "Alleen voorvertoning",
@@ -683,8 +683,8 @@
       }
     },
     "add_mesh_switch": {
-      "name": "Eigen switch toevoegen (experimenteel)",
-      "description": "Voegt een switch zonder eigen IP-adres toe aan de mesh-kaart, waaronder je apparaten kunt hangen. Alleen in Home Assistant opgeslagen. Alleen voor beheerders. Experimenteel.",
+      "name": "Eigen switch toevoegen",
+      "description": "Voegt een switch zonder eigen IP-adres toe aan de mesh-kaart, waaronder je apparaten kunt hangen. Alleen in Home Assistant opgeslagen. Alleen voor beheerders.",
       "fields": {
         "name": {
           "name": "Naam",
@@ -697,7 +697,7 @@
       }
     },
     "remove_mesh_switch": {
-      "name": "Eigen switch verwijderen (experimenteel)",
+      "name": "Eigen switch verwijderen",
       "description": "Verwijdert een zelf toegevoegde switch met zijn toewijzingen. Alleen voor beheerders.",
       "fields": {
         "switch_id": {
@@ -711,8 +711,8 @@
       }
     },
     "set_mesh_port": {
-      "name": "Poort noteren (experimenteel)",
-      "description": "Onthoudt op welke poort een apparaat of station zit en toont dat in de mesh-kaart. Alleen in Home Assistant opgeslagen. Alleen voor beheerders. Experimenteel.",
+      "name": "Poort noteren",
+      "description": "Onthoudt op welke poort een apparaat of station zit en toont dat in de mesh-kaart. Alleen in Home Assistant opgeslagen. Alleen voor beheerders.",
       "fields": {
         "child": {
           "name": "Apparaat of station",

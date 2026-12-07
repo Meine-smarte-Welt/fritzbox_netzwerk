@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 880984b12e9d729ff899a08044085bd9493c88069a17ffce90bc0ee05cfa826f
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e53cc6b3afdf43dea2d867a83a62106eaace2e26658ace16af6f5a3ea1f0adf7
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.3.1";
+const FBN_VERSION = "2.3.2";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -372,13 +372,13 @@ const I18N = {
     "arrow.left": "Nach links blättern", "arrow.right": "Nach rechts blättern",
     "ctl.mesh": "Mesh", "ctl.mesh_online": "{online} von {total} online", "ctl.mesh_reboot": "Alle neu starten", "ctl.mesh_reboot_confirm": "Alle wirklich neu starten?", "ctl.mesh_reboot_tip": "FRITZ!Box und alle Repeater neu starten (erst die Repeater, dann die Box)", "ctl.throughput": "Aktueller Durchsatz (Download / Upload)", "ctl.wlan_24": "WLAN 2,4 GHz", "ctl.wlan_5": "WLAN 5 GHz", "ctl.wlan_guest": "Gast-WLAN", "ctl.reconnect": "Neu verbinden", "ctl.reconnect_confirm": "Wirklich neu verbinden?", "ctl.reboot": "Neustart", "ctl.reboot_confirm": "Wirklich neu starten?", "ctl.mac_filter": "MAC-Filter", "ctl.mac_filter_tip": "WLAN-Zugang auf bekannte Geräte beschränken", "ctl.pairing": "Pairing starten", "ctl.pairing_confirm": "Wirklich starten?", "ctl.pairing_tip": "MAC-Filter kurz ausschalten, damit sich ein neues Gerät anmelden kann", "ctl.pairing_until": "Pairing bis {time}", "ctl.pairing_end_tip": "Klicken: Filter sofort wieder einschalten", "ctl.gast_wlan_qr": "QR-Code", "ctl.gast_wlan_qr_tip": "Gast-WLAN: SSID, Passwort und QR-Code zum Verbinden anzeigen", "gwlan.title": "Gast-WLAN", "gwlan.loading": "Lade Zugangsdaten …", "gwlan.ssid": "Netzwerkname (SSID)", "gwlan.password": "Passwort", "gwlan.open_network": "Offenes Netz – kein Passwort nötig", "gwlan.scan_hint": "Mit der Smartphone-Kamera scannen, um sich automatisch mit dem Gast-WLAN zu verbinden.", "gwlan.disabled_hint": "Das Gast-WLAN ist derzeit ausgeschaltet. Der QR-Code funktioniert, sobald es wieder eingeschaltet ist.", "gwlan.error": "Zugangsdaten konnten nicht geladen werden: {error}",
     "ver.title": "Installierte Version der Integration", "ver.update": "Update {version}", "ver.update_tip": "Neue Version {version} verfügbar – klicken für die Release-Notizen", "ver.update_plain_tip": "Neue Version {version} verfügbar", "ver.card_mismatch": "Karte {card} ≠ Integration {integration} – Seite neu laden (Strg+F5)", "ver.checked": "Zuletzt geprüft: {time}",
-    "sip.title": "Statische IP", "sip.change": "Ändern", "sip.change_tip": "Die feste IPv4-Adresse dieses Geräts ändern (Box-Weboberfläche, experimentell)", "sip.current": "Aktuell: {ip}", "sip.open": "Festlegen", "sip.open_tip": "Diesem Gerät immer die gleiche IPv4-Adresse zuweisen (Box-Weboberfläche, experimentell)", "sip.check": "Prüfen", "sip.apply": "Übernehmen", "sip.cancel": "Abbrechen", "sip.placeholder": "z. B. 192.168.178.50", "sip.busy": "Prüfe …", "sip.ok_check": "Adresse {ip} ist frei.", "sip.saved": "Statische IP {ip} gesetzt.", "sip.restart": "Gilt erst nach Neustart bzw. erneutem Verbinden des Geräts.", "sip.error": "Statische IP: {error}", "sip.off": "Zum Übernehmen die Option „Statische IP-Adresse setzen“ in den Integrationsoptionen einschalten.", "sip.warn": "Experimentell – an keiner Box geprüft",
-    "prof.title": "Zugangsprofil", "prof.load": "Anzeigen", "prof.load_tip": "Aktuelles Zugangsprofil aus der FRITZ!Box laden (Kindersicherung, experimentell)", "prof.loading": "Lade …", "prof.current": "Aktuell: {name}", "prof.apply": "Übernehmen", "prof.apply_tip": "Ausgewähltes Zugangsprofil dem Gerät zuweisen", "prof.minutes": "Minuten (optional)", "prof.minutes_hint": "Mit Minuten gilt das Profil nur so lange, danach wird das bisherige Profil wiederhergestellt.", "prof.revert": "Zurück auf {name} um {time}", "prof.error": "Zugangsprofil: {error}", "prof.saved": "Zugangsprofil geändert: {name}", "prof.warn": "Experimentell – läuft über die Weboberfläche der Box", "prof.unknown": "unbekannt", "prof.retry": "Erneut versuchen",
+    "sip.title": "Statische IP", "sip.change": "Ändern", "sip.change_tip": "Die feste IPv4-Adresse dieses Geräts ändern (Box-Weboberfläche)", "sip.current": "Aktuell: {ip}", "sip.open": "Festlegen", "sip.open_tip": "Diesem Gerät immer die gleiche IPv4-Adresse zuweisen (Box-Weboberfläche, experimentell)", "sip.check": "Prüfen", "sip.apply": "Übernehmen", "sip.cancel": "Abbrechen", "sip.placeholder": "z. B. 192.168.178.50", "sip.busy": "Prüfe …", "sip.ok_check": "Adresse {ip} ist frei.", "sip.saved": "Statische IP {ip} gesetzt.", "sip.restart": "Gilt erst nach Neustart bzw. erneutem Verbinden des Geräts.", "sip.error": "Statische IP: {error}", "sip.off": "Zum Übernehmen die Option „Statische IP-Adresse setzen“ in den Integrationsoptionen einschalten.", "sip.warn": "Experimentell – an keiner Box geprüft",
+    "prof.title": "Zugangsprofil", "prof.load": "Anzeigen", "prof.load_tip": "Aktuelles Zugangsprofil aus der FRITZ!Box laden (Kindersicherung)", "prof.loading": "Lade …", "prof.current": "Aktuell: {name}", "prof.apply": "Übernehmen", "prof.apply_tip": "Ausgewähltes Zugangsprofil dem Gerät zuweisen", "prof.minutes": "Minuten (optional)", "prof.minutes_hint": "Mit Minuten gilt das Profil nur so lange, danach wird das bisherige Profil wiederhergestellt.", "prof.revert": "Zurück auf {name} um {time}", "prof.error": "Zugangsprofil: {error}", "prof.saved": "Zugangsprofil geändert: {name}", "prof.warn": "Läuft über die Weboberfläche der Box", "prof.unknown": "unbekannt", "prof.retry": "Erneut versuchen",
     "field.tracker": "Anwesenheit", "tracker.home": "zuhause", "tracker.away": "abwesend", "tracker.open": "Tracker öffnen",
     "tracker.unknown": "unbekannt", "tracker.disabled": "Entität deaktiviert",
     "tracker.disabled_hint": "Die Tracker-Entität ist in Home Assistant deaktiviert – hier klicken und im Zahnrad-Dialog aktivieren.",
     "tracker.off": "nicht aktiviert",
-    "tracker.off_hint": "Device Tracker einschalten unter: Einstellungen → Geräte & Dienste → FRITZ!Box Netzwerk → Konfigurieren.", "tab.network": "Netzwerk", "hint.more_areas": "Weitere Bereiche sind verfügbar: {areas}. Schalte im Karteneditor „Kategorien als Tabs anzeigen“ und „Einstellungen (Steuerungsleiste) anzeigen“ ein.", "hint.more_hide": "Ausblenden", "hint.more_hide_tip": "Diesen Hinweis in diesem Browser nicht mehr zeigen", "tab.controls": "Einstellungen", "tab.online": "Online-Monitor", "tab.mesh": "Mesh", "ver.accordion": "App-Version", "ver.integration": "Integration", "ver.card": "Karte", "om.monitor": "Online-Monitor", "om.connection": "Verbindungsdetails", "om.counters": "Online-Zähler", "om.categories": "Nach Priorität", "om.top": "Größte Verbraucher (aktuell)", "om.no_rates": "Keine Datenraten verfügbar – ist die Datenverbrauchs-Erfassung in den Optionen an?", "om.no_connection": "Keine Verbindungsdetails gelesen.", "om.no_counters": "Keine Zähler erkannt – der Aufbau der Antwort ist unbekannt. Die Diagnose der Integration zeigt ihn.", "om.experimental": "Experimentell: Werte stammen aus der Weboberfläche der Box und sind nur an wenigen Boxen geprüft.", "om.since": "Online seit", "om.gateway": "Gateway", "om.prefix": "IPv6-Präfix", "om.max_down": "Max. Download", "om.max_up": "Max. Upload", "om.cat.realtime": "Echtzeit", "om.cat.prioritized": "Bevorzugt", "om.cat.normal": "Normal", "om.cat.background": "Hintergrund", "om.cat.guest": "Gast", "om.p.today": "Heute", "om.p.yesterday": "Gestern", "om.p.this_week": "Diese Woche", "om.p.last_week": "Letzte Woche", "om.p.this_month": "Dieser Monat", "om.p.last_month": "Letzter Monat", "om.p.total": "Gesamt", "mm.devices": "{n} Geräte", "mm.zoom_label": "Zoom der Mesh-Karte", "mm.zoom_out": "Verkleinern", "mm.zoom_in": "Vergrößern", "mm.zoom_fit": "Einpassen", "mm.zoom_reset": "Auf 100 % zurücksetzen", "mm.zoom_hint": "Zoom: Regler oder Knöpfe; am Smartphone mit zwei Fingern auseinanderziehen bzw. zusammenschieben, am Desktop Strg + Mausrad. Mit gedrückter Maustaste verschiebst du die Karte in alle Richtungen.", "mm.switch_hint": "Switches sind Knoten mit mehreren Kabelverbindungen in den Mesh-Daten der Box und werden daraus abgeleitet; die Erkennung ist an keiner echten Box geprüft.", "mm.slowest": "langsamstes {v} Mbit/s", "mm.loose": "{n} aktive Geräte ohne eindeutige Mesh-Zuordnung (hier der Box zugeordnet).",
+    "tracker.off_hint": "Device Tracker einschalten unter: Einstellungen → Geräte & Dienste → FRITZ!Box Netzwerk → Konfigurieren.", "tab.network": "Netzwerk", "hint.more_areas": "Weitere Bereiche sind verfügbar: {areas}. Schalte im Karteneditor „Kategorien als Tabs anzeigen“ und „Einstellungen (Steuerungsleiste) anzeigen“ ein.", "hint.more_hide": "Ausblenden", "hint.more_hide_tip": "Diesen Hinweis in diesem Browser nicht mehr zeigen", "tab.controls": "Einstellungen", "tab.online": "Online-Monitor", "tab.mesh": "Mesh", "ver.accordion": "App-Version", "ver.integration": "Integration", "ver.card": "Karte", "om.monitor": "Online-Monitor", "om.connection": "Verbindungsdetails", "om.counters": "Online-Zähler", "om.categories": "Nach Priorität", "om.top": "Größte Verbraucher (aktuell)", "om.no_rates": "Keine Datenraten verfügbar – ist die Datenverbrauchs-Erfassung in den Optionen an?", "om.no_connection": "Keine Verbindungsdetails gelesen.", "om.no_counters": "Keine Zähler erkannt – der Aufbau der Antwort ist unbekannt. Die Diagnose der Integration zeigt ihn.", "om.experimental": "Werte stammen aus der Weboberfläche der Box.", "om.since": "Online seit", "om.gateway": "Gateway", "om.prefix": "IPv6-Präfix", "om.max_down": "Max. Download", "om.max_up": "Max. Upload", "om.cat.realtime": "Echtzeit", "om.cat.prioritized": "Bevorzugt", "om.cat.normal": "Normal", "om.cat.background": "Hintergrund", "om.cat.guest": "Gast", "om.p.today": "Heute", "om.p.yesterday": "Gestern", "om.p.this_week": "Diese Woche", "om.p.last_week": "Letzte Woche", "om.p.this_month": "Dieser Monat", "om.p.last_month": "Letzter Monat", "om.p.total": "Gesamt", "mm.devices": "{n} Geräte", "mm.zoom_label": "Zoom der Mesh-Karte", "mm.zoom_out": "Verkleinern", "mm.zoom_in": "Vergrößern", "mm.zoom_fit": "Einpassen", "mm.zoom_reset": "Auf 100 % zurücksetzen", "mm.zoom_hint": "Zoom: Regler oder Knöpfe; am Smartphone mit zwei Fingern auseinanderziehen bzw. zusammenschieben, am Desktop Strg + Mausrad. Mit gedrückter Maustaste verschiebst du die Karte in alle Richtungen.", "mm.switch_hint": "Switches sind Knoten mit mehreren Kabelverbindungen in den Mesh-Daten der Box und werden daraus abgeleitet; die Erkennung ist an keiner echten Box geprüft.", "mm.slowest": "langsamstes {v} Mbit/s", "mm.loose": "{n} aktive Geräte ohne eindeutige Mesh-Zuordnung (hier der Box zugeordnet).",
     "field.band": "Funkband", "band.24": "2,4 GHz", "band.5": "5 GHz", "band.6": "6 GHz",
     "field.connected_via": "Verbunden über",
     "field.vendor": "Hersteller", "vendor.random": "Zufällige MAC",
@@ -389,7 +389,7 @@ const I18N = {
     "mm.show_devices": "Geräteliste öffnen", "mm.cloud_wlan": "{n} WLAN", "mm.cloud_lan": "{n} LAN", "mm.cloud_other": "{n} Sonstige", "mm.min": "min. {v} Mbit/s", "mm.total": "{n} Geräte gesamt", "mm.direct_total": "{d} direkt · {t} gesamt", "mm.hint2": "Die Wolken zeigen die verbundenen Geräte je Station, getrennt nach WLAN und LAN. Geräte an einem Switch stehen in der LAN-Wolke der Station, an der der Switch hängt – die FRITZ!Box meldet Switches nicht einzeln.", "mm.open_tip": "Details von {name} öffnen",
     "box.accordion": "FRITZ!Box", "box.model": "Modell", "box.os": "FRITZ!OS", "box.ip": "IP-Adresse", "box.uptime": "Laufzeit",
     "box.temperature": "Temperatur", "box.cpu": "CPU-Auslastung", "box.ram": "RAM-Auslastung",
-    "box.system_off": "Temperatur, CPU und RAM erscheinen, wenn du unter „Konfigurieren“ die Option „CPU und RAM der Box lesen (experimentell)“ einschaltest.",
+    "box.system_off": "Temperatur, CPU und RAM erscheinen, wenn du unter „Konfigurieren“ die Option „CPU und RAM der Box lesen“ einschaltest.",
     "box.system_error": "Temperatur, CPU und RAM konnten nicht gelesen werden (Details im Protokoll von Home Assistant).",
     "box.system_wait": "Temperatur, CPU und RAM sind noch nicht gelesen worden.",
     "net.accordion": "Internetverbindung", "net.state": "Status", "net.online": "Online", "net.offline": "Offline",
@@ -529,13 +529,13 @@ const I18N = {
     "arrow.left": "Scroll left", "arrow.right": "Scroll right",
     "ctl.mesh": "Mesh", "ctl.mesh_online": "{online} of {total} online", "ctl.mesh_reboot": "Restart all", "ctl.mesh_reboot_confirm": "Really restart all?", "ctl.mesh_reboot_tip": "Restart the FRITZ!Box and all repeaters (repeaters first, then the box)", "ctl.throughput": "Current throughput (download / upload)", "ctl.wlan_24": "Wi-Fi 2.4 GHz", "ctl.wlan_5": "Wi-Fi 5 GHz", "ctl.wlan_guest": "Guest Wi-Fi", "ctl.reconnect": "Reconnect", "ctl.reconnect_confirm": "Really reconnect?", "ctl.reboot": "Reboot", "ctl.reboot_confirm": "Really reboot?", "ctl.mac_filter": "MAC filter", "ctl.mac_filter_tip": "Restrict Wi-Fi access to known devices", "ctl.pairing": "Start pairing", "ctl.pairing_confirm": "Really start?", "ctl.pairing_tip": "Turn the MAC filter off briefly so a new device can join", "ctl.pairing_until": "Pairing until {time}", "ctl.pairing_end_tip": "Click: turn the filter back on now", "ctl.gast_wlan_qr": "QR code", "ctl.gast_wlan_qr_tip": "Guest Wi-Fi: show SSID, password and a QR code to connect", "gwlan.title": "Guest Wi-Fi", "gwlan.loading": "Loading credentials …", "gwlan.ssid": "Network name (SSID)", "gwlan.password": "Password", "gwlan.open_network": "Open network – no password needed", "gwlan.scan_hint": "Scan with your phone's camera to connect to the guest Wi-Fi automatically.", "gwlan.disabled_hint": "The guest Wi-Fi is currently switched off. The QR code will work again once it's switched back on.", "gwlan.error": "Could not load the guest Wi-Fi credentials: {error}",
     "ver.title": "Installed version of the integration", "ver.update": "Update {version}", "ver.update_tip": "New version {version} available – click for the release notes", "ver.update_plain_tip": "New version {version} available", "ver.card_mismatch": "Card {card} ≠ integration {integration} – reload the page (Ctrl+F5)", "ver.checked": "Last checked: {time}",
-    "sip.title": "Static IP", "sip.change": "Change", "sip.change_tip": "Change the fixed IPv4 address of this device (box web interface, experimental)", "sip.current": "Current: {ip}", "sip.open": "Set", "sip.open_tip": "Always assign this device the same IPv4 address (box web interface, experimental)", "sip.check": "Check", "sip.apply": "Apply", "sip.cancel": "Cancel", "sip.placeholder": "e.g. 192.168.178.50", "sip.busy": "Checking …", "sip.ok_check": "Address {ip} is free.", "sip.saved": "Static IP {ip} set.", "sip.restart": "Only applies after the device restarts or reconnects.", "sip.error": "Static IP: {error}", "sip.off": "To apply, enable the option “Set static IP address” in the integration options.", "sip.warn": "Experimental – not verified on any box",
-    "prof.title": "Access profile", "prof.load": "Show", "prof.load_tip": "Load the current access profile from the FRITZ!Box (parental control, experimental)", "prof.loading": "Loading …", "prof.current": "Current: {name}", "prof.apply": "Apply", "prof.apply_tip": "Assign the selected access profile to the device", "prof.minutes": "Minutes (optional)", "prof.minutes_hint": "With minutes the profile only applies that long, then the previous profile is restored.", "prof.revert": "Back to {name} at {time}", "prof.error": "Access profile: {error}", "prof.saved": "Access profile changed: {name}", "prof.warn": "Experimental – uses the box web interface", "prof.unknown": "unknown", "prof.retry": "Try again",
+    "sip.title": "Static IP", "sip.change": "Change", "sip.change_tip": "Change the fixed IPv4 address of this device (box web interface)", "sip.current": "Current: {ip}", "sip.open": "Set", "sip.open_tip": "Always assign this device the same IPv4 address (box web interface, experimental)", "sip.check": "Check", "sip.apply": "Apply", "sip.cancel": "Cancel", "sip.placeholder": "e.g. 192.168.178.50", "sip.busy": "Checking …", "sip.ok_check": "Address {ip} is free.", "sip.saved": "Static IP {ip} set.", "sip.restart": "Only applies after the device restarts or reconnects.", "sip.error": "Static IP: {error}", "sip.off": "To apply, enable the option “Set static IP address” in the integration options.", "sip.warn": "Experimental – not verified on any box",
+    "prof.title": "Access profile", "prof.load": "Show", "prof.load_tip": "Load the current access profile from the FRITZ!Box (parental control)", "prof.loading": "Loading …", "prof.current": "Current: {name}", "prof.apply": "Apply", "prof.apply_tip": "Assign the selected access profile to the device", "prof.minutes": "Minutes (optional)", "prof.minutes_hint": "With minutes the profile only applies that long, then the previous profile is restored.", "prof.revert": "Back to {name} at {time}", "prof.error": "Access profile: {error}", "prof.saved": "Access profile changed: {name}", "prof.warn": "Uses the box web interface", "prof.unknown": "unknown", "prof.retry": "Try again",
     "field.tracker": "Presence", "tracker.home": "home", "tracker.away": "away", "tracker.open": "Open tracker",
     "tracker.unknown": "unknown", "tracker.disabled": "entity disabled",
     "tracker.disabled_hint": "The tracker entity is disabled in Home Assistant – click here and enable it in the settings dialog.",
     "tracker.off": "not enabled",
-    "tracker.off_hint": "Enable the device tracker under: Settings → Devices & services → FRITZ!Box Netzwerk → Configure.", "tab.network": "Network", "hint.more_areas": "More areas are available: {areas}. Turn on \"Show categories as tabs\" and \"Show settings (controls bar)\" in the card editor.", "hint.more_hide": "Hide", "hint.more_hide_tip": "Do not show this hint again in this browser", "tab.controls": "Settings", "tab.online": "Online monitor", "tab.mesh": "Mesh", "ver.accordion": "App version", "ver.integration": "Integration", "ver.card": "Card", "om.monitor": "Online monitor", "om.connection": "Connection details", "om.counters": "Online counter", "om.categories": "By priority", "om.top": "Top consumers (now)", "om.no_rates": "No data rates available – is data-usage capture enabled in the options?", "om.no_connection": "No connection details read.", "om.no_counters": "No counters recognised – the response layout is unknown. The integration diagnostics show it.", "om.experimental": "Experimental: values come from the box web UI and were checked on few boxes only.", "om.since": "Online since", "om.gateway": "gateway", "om.prefix": "IPv6 prefix", "om.max_down": "Max. download", "om.max_up": "Max. upload", "om.cat.realtime": "Real-time", "om.cat.prioritized": "Prioritised", "om.cat.normal": "Normal", "om.cat.background": "Background", "om.cat.guest": "Guest", "om.p.today": "Today", "om.p.yesterday": "Yesterday", "om.p.this_week": "This week", "om.p.last_week": "Last week", "om.p.this_month": "This month", "om.p.last_month": "Last month", "om.p.total": "Total", "mm.devices": "{n} devices", "mm.zoom_label": "Mesh map zoom", "mm.zoom_out": "Zoom out", "mm.zoom_in": "Zoom in", "mm.zoom_fit": "Fit", "mm.zoom_reset": "Reset to 100 %", "mm.zoom_hint": "Zoom: slider or buttons; on a phone pinch with two fingers, on desktop Ctrl + mouse wheel. Hold the mouse button and drag to move the map in any direction.", "mm.switch_hint": "Switches are nodes with several wired connections in the box's mesh data and are derived from it; the detection has not been verified on a real box.", "mm.slowest": "slowest {v} Mbit/s", "mm.loose": "{n} active devices without a clear mesh assignment (shown under the box).",
+    "tracker.off_hint": "Enable the device tracker under: Settings → Devices & services → FRITZ!Box Netzwerk → Configure.", "tab.network": "Network", "hint.more_areas": "More areas are available: {areas}. Turn on \"Show categories as tabs\" and \"Show settings (controls bar)\" in the card editor.", "hint.more_hide": "Hide", "hint.more_hide_tip": "Do not show this hint again in this browser", "tab.controls": "Settings", "tab.online": "Online monitor", "tab.mesh": "Mesh", "ver.accordion": "App version", "ver.integration": "Integration", "ver.card": "Card", "om.monitor": "Online monitor", "om.connection": "Connection details", "om.counters": "Online counter", "om.categories": "By priority", "om.top": "Top consumers (now)", "om.no_rates": "No data rates available – is data-usage capture enabled in the options?", "om.no_connection": "No connection details read.", "om.no_counters": "No counters recognised – the response layout is unknown. The integration diagnostics show it.", "om.experimental": "Values come from the box web UI.", "om.since": "Online since", "om.gateway": "gateway", "om.prefix": "IPv6 prefix", "om.max_down": "Max. download", "om.max_up": "Max. upload", "om.cat.realtime": "Real-time", "om.cat.prioritized": "Prioritised", "om.cat.normal": "Normal", "om.cat.background": "Background", "om.cat.guest": "Guest", "om.p.today": "Today", "om.p.yesterday": "Yesterday", "om.p.this_week": "This week", "om.p.last_week": "Last week", "om.p.this_month": "This month", "om.p.last_month": "Last month", "om.p.total": "Total", "mm.devices": "{n} devices", "mm.zoom_label": "Mesh map zoom", "mm.zoom_out": "Zoom out", "mm.zoom_in": "Zoom in", "mm.zoom_fit": "Fit", "mm.zoom_reset": "Reset to 100 %", "mm.zoom_hint": "Zoom: slider or buttons; on a phone pinch with two fingers, on desktop Ctrl + mouse wheel. Hold the mouse button and drag to move the map in any direction.", "mm.switch_hint": "Switches are nodes with several wired connections in the box's mesh data and are derived from it; the detection has not been verified on a real box.", "mm.slowest": "slowest {v} Mbit/s", "mm.loose": "{n} active devices without a clear mesh assignment (shown under the box).",
     "field.band": "Wi-Fi band", "band.24": "2.4 GHz", "band.5": "5 GHz", "band.6": "6 GHz",
     "field.connected_via": "Connected via",
     "field.vendor": "Manufacturer", "vendor.random": "Random MAC",
@@ -686,13 +686,13 @@ const I18N = {
     "arrow.left": "Naar links bladeren", "arrow.right": "Naar rechts bladeren",
     "ctl.mesh": "Mesh", "ctl.mesh_online": "{online} van {total} online", "ctl.mesh_reboot": "Alles herstarten", "ctl.mesh_reboot_confirm": "Echt alles herstarten?", "ctl.mesh_reboot_tip": "FRITZ!Box en alle repeaters herstarten (eerst de repeaters, dan de box)", "ctl.throughput": "Huidige doorvoer (download / upload)", "ctl.wlan_24": "Wifi 2,4 GHz", "ctl.wlan_5": "Wifi 5 GHz", "ctl.wlan_guest": "Gast-wifi", "ctl.reconnect": "Opnieuw verbinden", "ctl.reconnect_confirm": "Echt opnieuw verbinden?", "ctl.reboot": "Herstart", "ctl.reboot_confirm": "Echt herstarten?", "ctl.mac_filter": "MAC-filter", "ctl.mac_filter_tip": "Wifi-toegang beperken tot bekende apparaten", "ctl.pairing": "Koppelen starten", "ctl.pairing_confirm": "Echt starten?", "ctl.pairing_tip": "MAC-filter kort uitschakelen zodat een nieuw apparaat zich kan aanmelden", "ctl.pairing_until": "Koppelen tot {time}", "ctl.pairing_end_tip": "Klik: filter meteen weer inschakelen", "ctl.gast_wlan_qr": "QR-code", "ctl.gast_wlan_qr_tip": "Gast-wifi: SSID, wachtwoord en een QR-code om te verbinden tonen", "gwlan.title": "Gast-wifi", "gwlan.loading": "Gegevens laden …", "gwlan.ssid": "Netwerknaam (SSID)", "gwlan.password": "Wachtwoord", "gwlan.open_network": "Open netwerk – geen wachtwoord nodig", "gwlan.scan_hint": "Scan met de camera van je telefoon om automatisch met het gastennetwerk te verbinden.", "gwlan.disabled_hint": "Het gastennetwerk staat momenteel uit. De QR-code werkt weer zodra het is ingeschakeld.", "gwlan.error": "Gegevens konden niet worden geladen: {error}",
     "ver.title": "Geïnstalleerde versie van de integratie", "ver.update": "Update {version}", "ver.update_tip": "Nieuwe versie {version} beschikbaar – klik voor de release-notities", "ver.update_plain_tip": "Nieuwe versie {version} beschikbaar", "ver.card_mismatch": "Kaart {card} ≠ integratie {integration} – pagina opnieuw laden (Ctrl+F5)", "ver.checked": "Laatst gecontroleerd: {time}",
-    "sip.title": "Statisch IP", "sip.change": "Wijzigen", "sip.change_tip": "Het vaste IPv4-adres van dit apparaat wijzigen (webinterface van de box, experimenteel)", "sip.current": "Huidig: {ip}", "sip.open": "Instellen", "sip.open_tip": "Dit apparaat altijd hetzelfde IPv4-adres geven (webinterface van de box, experimenteel)", "sip.check": "Controleren", "sip.apply": "Toepassen", "sip.cancel": "Annuleren", "sip.placeholder": "bijv. 192.168.178.50", "sip.busy": "Controleren …", "sip.ok_check": "Adres {ip} is vrij.", "sip.saved": "Statisch IP {ip} ingesteld.", "sip.restart": "Geldt pas na herstart of opnieuw verbinden van het apparaat.", "sip.error": "Statisch IP: {error}", "sip.off": "Schakel om toe te passen de optie „Statisch IP-adres instellen” in bij de integratieopties.", "sip.warn": "Experimenteel – op geen enkele box getest",
-    "prof.title": "Toegangsprofiel", "prof.load": "Tonen", "prof.load_tip": "Huidig toegangsprofiel uit de FRITZ!Box laden (ouderlijk toezicht, experimenteel)", "prof.loading": "Laden …", "prof.current": "Huidig: {name}", "prof.apply": "Toepassen", "prof.apply_tip": "Geselecteerd toegangsprofiel aan het apparaat toewijzen", "prof.minutes": "Minuten (optioneel)", "prof.minutes_hint": "Met minuten geldt het profiel slechts zo lang, daarna wordt het vorige profiel hersteld.", "prof.revert": "Terug naar {name} om {time}", "prof.error": "Toegangsprofiel: {error}", "prof.saved": "Toegangsprofiel gewijzigd: {name}", "prof.warn": "Experimenteel – via de webinterface van de box", "prof.unknown": "onbekend", "prof.retry": "Opnieuw proberen",
+    "sip.title": "Statisch IP", "sip.change": "Wijzigen", "sip.change_tip": "Het vaste IPv4-adres van dit apparaat wijzigen (webinterface van de box)", "sip.current": "Huidig: {ip}", "sip.open": "Instellen", "sip.open_tip": "Dit apparaat altijd hetzelfde IPv4-adres geven (webinterface van de box, experimenteel)", "sip.check": "Controleren", "sip.apply": "Toepassen", "sip.cancel": "Annuleren", "sip.placeholder": "bijv. 192.168.178.50", "sip.busy": "Controleren …", "sip.ok_check": "Adres {ip} is vrij.", "sip.saved": "Statisch IP {ip} ingesteld.", "sip.restart": "Geldt pas na herstart of opnieuw verbinden van het apparaat.", "sip.error": "Statisch IP: {error}", "sip.off": "Schakel om toe te passen de optie „Statisch IP-adres instellen” in bij de integratieopties.", "sip.warn": "Experimenteel – op geen enkele box getest",
+    "prof.title": "Toegangsprofiel", "prof.load": "Tonen", "prof.load_tip": "Huidig toegangsprofiel uit de FRITZ!Box laden (ouderlijk toezicht)", "prof.loading": "Laden …", "prof.current": "Huidig: {name}", "prof.apply": "Toepassen", "prof.apply_tip": "Geselecteerd toegangsprofiel aan het apparaat toewijzen", "prof.minutes": "Minuten (optioneel)", "prof.minutes_hint": "Met minuten geldt het profiel slechts zo lang, daarna wordt het vorige profiel hersteld.", "prof.revert": "Terug naar {name} om {time}", "prof.error": "Toegangsprofiel: {error}", "prof.saved": "Toegangsprofiel gewijzigd: {name}", "prof.warn": "Via de webinterface van de box", "prof.unknown": "onbekend", "prof.retry": "Opnieuw proberen",
     "field.tracker": "Aanwezigheid", "tracker.home": "thuis", "tracker.away": "afwezig", "tracker.open": "Tracker openen",
     "tracker.unknown": "onbekend", "tracker.disabled": "entiteit uitgeschakeld",
     "tracker.disabled_hint": "De trackerentiteit is uitgeschakeld in Home Assistant – klik hier en schakel deze in via het instellingenvenster.",
     "tracker.off": "niet ingeschakeld",
-    "tracker.off_hint": "Device tracker inschakelen via: Instellingen → Apparaten & diensten → FRITZ!Box Netzwerk → Configureren.", "tab.network": "Netwerk", "hint.more_areas": "Er zijn meer onderdelen beschikbaar: {areas}. Schakel in de kaarteditor \"Categorieën als tabs tonen\" en \"Instellingen (bedieningsbalk) tonen\" in.", "hint.more_hide": "Verbergen", "hint.more_hide_tip": "Deze tip in deze browser niet meer tonen", "tab.controls": "Instellingen", "tab.online": "Online-monitor", "tab.mesh": "Mesh", "ver.accordion": "App-versie", "ver.integration": "Integratie", "ver.card": "Kaart", "om.monitor": "Online-monitor", "om.connection": "Verbindingsdetails", "om.counters": "Online-teller", "om.categories": "Op prioriteit", "om.top": "Grootste verbruikers (nu)", "om.no_rates": "Geen datasnelheden beschikbaar – staat de gegevensverbruik-registratie aan in de opties?", "om.no_connection": "Geen verbindingsdetails gelezen.", "om.no_counters": "Geen tellers herkend – de opbouw van het antwoord is onbekend. De diagnose van de integratie toont die.", "om.experimental": "Experimenteel: waarden komen uit de webinterface van de box en zijn op weinig boxen getest.", "om.since": "Online sinds", "om.gateway": "gateway", "om.prefix": "IPv6-prefix", "om.max_down": "Max. download", "om.max_up": "Max. upload", "om.cat.realtime": "Realtime", "om.cat.prioritized": "Voorrang", "om.cat.normal": "Normaal", "om.cat.background": "Achtergrond", "om.cat.guest": "Gast", "om.p.today": "Vandaag", "om.p.yesterday": "Gisteren", "om.p.this_week": "Deze week", "om.p.last_week": "Vorige week", "om.p.this_month": "Deze maand", "om.p.last_month": "Vorige maand", "om.p.total": "Totaal", "mm.devices": "{n} apparaten", "mm.zoom_label": "Zoom van de meshkaart", "mm.zoom_out": "Uitzoomen", "mm.zoom_in": "Inzoomen", "mm.zoom_fit": "Passend maken", "mm.zoom_reset": "Terugzetten op 100 %", "mm.zoom_hint": "Zoom: schuifregelaar of knoppen; op een smartphone met twee vingers knijpen, op desktop Ctrl + muiswiel. Houd de muisknop ingedrukt en sleep om de kaart in elke richting te verschuiven.", "mm.switch_hint": "Switches zijn knooppunten met meerdere bekabelde verbindingen in de meshgegevens van de box en worden daaruit afgeleid; de herkenning is op geen echte box getest.", "mm.slowest": "traagste {v} Mbit/s", "mm.loose": "{n} actieve apparaten zonder duidelijke mesh-toewijzing (onder de box getoond).",
+    "tracker.off_hint": "Device tracker inschakelen via: Instellingen → Apparaten & diensten → FRITZ!Box Netzwerk → Configureren.", "tab.network": "Netwerk", "hint.more_areas": "Er zijn meer onderdelen beschikbaar: {areas}. Schakel in de kaarteditor \"Categorieën als tabs tonen\" en \"Instellingen (bedieningsbalk) tonen\" in.", "hint.more_hide": "Verbergen", "hint.more_hide_tip": "Deze tip in deze browser niet meer tonen", "tab.controls": "Instellingen", "tab.online": "Online-monitor", "tab.mesh": "Mesh", "ver.accordion": "App-versie", "ver.integration": "Integratie", "ver.card": "Kaart", "om.monitor": "Online-monitor", "om.connection": "Verbindingsdetails", "om.counters": "Online-teller", "om.categories": "Op prioriteit", "om.top": "Grootste verbruikers (nu)", "om.no_rates": "Geen datasnelheden beschikbaar – staat de gegevensverbruik-registratie aan in de opties?", "om.no_connection": "Geen verbindingsdetails gelezen.", "om.no_counters": "Geen tellers herkend – de opbouw van het antwoord is onbekend. De diagnose van de integratie toont die.", "om.experimental": "Waarden komen uit de webinterface van de box.", "om.since": "Online sinds", "om.gateway": "gateway", "om.prefix": "IPv6-prefix", "om.max_down": "Max. download", "om.max_up": "Max. upload", "om.cat.realtime": "Realtime", "om.cat.prioritized": "Voorrang", "om.cat.normal": "Normaal", "om.cat.background": "Achtergrond", "om.cat.guest": "Gast", "om.p.today": "Vandaag", "om.p.yesterday": "Gisteren", "om.p.this_week": "Deze week", "om.p.last_week": "Vorige week", "om.p.this_month": "Deze maand", "om.p.last_month": "Vorige maand", "om.p.total": "Totaal", "mm.devices": "{n} apparaten", "mm.zoom_label": "Zoom van de meshkaart", "mm.zoom_out": "Uitzoomen", "mm.zoom_in": "Inzoomen", "mm.zoom_fit": "Passend maken", "mm.zoom_reset": "Terugzetten op 100 %", "mm.zoom_hint": "Zoom: schuifregelaar of knoppen; op een smartphone met twee vingers knijpen, op desktop Ctrl + muiswiel. Houd de muisknop ingedrukt en sleep om de kaart in elke richting te verschuiven.", "mm.switch_hint": "Switches zijn knooppunten met meerdere bekabelde verbindingen in de meshgegevens van de box en worden daaruit afgeleid; de herkenning is op geen echte box getest.", "mm.slowest": "traagste {v} Mbit/s", "mm.loose": "{n} actieve apparaten zonder duidelijke mesh-toewijzing (onder de box getoond).",
     "field.band": "Wifi-band", "band.24": "2,4 GHz", "band.5": "5 GHz", "band.6": "6 GHz",
     "field.connected_via": "Verbonden via",
     "field.vendor": "Fabrikant", "vendor.random": "Willekeurig MAC",
@@ -703,7 +703,7 @@ const I18N = {
     "mm.show_devices": "Apparatenlijst openen", "mm.cloud_wlan": "{n} wifi", "mm.cloud_lan": "{n} LAN", "mm.cloud_other": "{n} overig", "mm.min": "min. {v} Mbit/s", "mm.total": "{n} apparaten totaal", "mm.direct_total": "{d} direct · {t} totaal", "mm.hint2": "De wolken tonen de verbonden apparaten per station, verdeeld in wifi en LAN. Apparaten achter een switch staan in de LAN-wolk van het station waar de switch op is aangesloten – de FRITZ!Box meldt switches niet afzonderlijk.", "mm.open_tip": "Details van {name} openen",
     "box.accordion": "FRITZ!Box", "box.model": "Model", "box.os": "FRITZ!OS", "box.ip": "IP-adres", "box.uptime": "Looptijd",
     "box.temperature": "Temperatuur", "box.cpu": "CPU-belasting", "box.ram": "RAM-gebruik",
-    "box.system_off": "Temperatuur, CPU en RAM verschijnen zodra je onder „Configureren” de optie „CPU en RAM van de box lezen (experimenteel)” inschakelt.",
+    "box.system_off": "Temperatuur, CPU en RAM verschijnen zodra je onder „Configureren” de optie „CPU en RAM van de box lezen” inschakelt.",
     "box.system_error": "Temperatuur, CPU en RAM konden niet worden gelezen (details in het logboek van Home Assistant).",
     "box.system_wait": "Temperatuur, CPU en RAM zijn nog niet gelezen.",
     "net.accordion": "Internetverbinding", "net.state": "Status", "net.online": "Online", "net.offline": "Offline",
@@ -1329,28 +1329,41 @@ function buildCsv(header, rows, delimiter) {
 /* Karte                                                               */
 /* ------------------------------------------------------------------ */
 
-/* Rückmeldeknöpfe für die Karten von „Meine smarte Welt“ (4.3.0).
+/* Rückmeldeknöpfe für die Karten von „Meine smarte Welt“ (4.5.1).
    mswMarke({art: 'experimentell'|'neu', projekt, version, funktion, hass}) liefert Badge, grünen Haken und rotes Kreuz.
-   mswEinstellungen({projekt, version, hass}) liefert „Rückmeldung“ und „Wunsch“ für den Einstellungsbereich.
-   Gesendet wird nur nach einem Klick auf „Senden“, und nur, was im Fenster angezeigt wird.
-   Aus 14_Vorlage-Rueckmeldung-Karte.md übernommen; ergänzt sind nur die niederländischen Texte. */
+   mswEinstellungen({projekt, version, hass}) liefert „Rückmeldung“, „Wunsch“ und den Bereich „Meine smarte Welt“.
+   Kreuz, Rückmeldung und Wunsch öffnen feedback.meinesmartewelt.de in einem Fenster, mit Bildern und Ticket-Hinweis.
+   Die Seite wird erst nach einem Klick geladen, gesendet wird erst mit „Absenden“.
+   Aus msw-rueckmeldung.js (4.5.1) übernommen; ergänzt sind nur die niederländischen Texte. */
 const MSW_ZIEL = 'https://feedback.meinesmartewelt.de/';
+const MSW_TICKETS = 'https://meinesmartewelt.de/meine-tickets';
+// Symbole aus Home Assistant (Material Design Icons). Für TikTok gibt es dort keines, deshalb die Note.
+const MSW_KANAELE = [
+  ['YouTube', 'mdi:youtube', 'https://www.youtube.com/@meinesmartewelt'],
+  ['Facebook', 'mdi:facebook', 'https://www.facebook.com/meinesmartewelt'],
+  ['Instagram', 'mdi:instagram', 'https://www.instagram.com/meinesmartewelt'],
+  ['TikTok', 'mdi:music-note', 'https://www.tiktok.com/@meinesmartewelt'],
+  ['GitHub', 'mdi:github', 'https://github.com/meine-smarte-welt'],
+  ['Blog', 'mdi:web', 'https://meinesmartewelt.de']];
 const MSW_TEXTE = {
   de: {neu: 'Neu', experimentell: 'Experimentell', ok: 'Funktioniert bei mir', fehler: 'Fehler melden',
-    okTitel: 'Funktion als getestet melden?', fehlerTitel: 'Was ist passiert?', wunschTitel: 'Dein Wunsch', meldungTitel: 'Deine Rückmeldung',
-    hinweis: 'Bitte keine Namen, Passwörter, Token oder Adressen eintragen.', gesendet: 'Das wird an meinesmartewelt.de gesendet:',
-    senden: 'Senden', abbrechen: 'Abbrechen', danke: 'Danke, angekommen.', leer: 'Bitte kurz beschreiben.',
-    weg: 'Senden nicht möglich.', formular: 'Im Browser öffnen', rueck: 'Rückmeldung geben', wunsch: 'Wunsch vorschlagen'},
+    okTitel: 'Funktion als getestet melden?', fehlerTitel: 'Fehler melden', wunschTitel: 'Dein Wunsch', meldungTitel: 'Deine Rückmeldung',
+    gesendet: 'Das wird an meinesmartewelt.de gesendet:',
+    senden: 'Senden', abbrechen: 'Abbrechen', schliessen: 'Schließen', danke: 'Danke, angekommen.',
+    weg: 'Senden nicht möglich.', formular: 'Im Browser öffnen', rueck: 'Rückmeldung geben', wunsch: 'Wunsch vorschlagen',
+    hilfe: 'Individuelle Hilfe: meine Tickets', folgen: 'Folgen unterstützt meine Arbeit.'},
   en: {neu: 'New', experimentell: 'Experimental', ok: 'Works for me', fehler: 'Report a problem',
     okTitel: 'Report this feature as tested?', fehlerTitel: 'What happened?', wunschTitel: 'Your wish', meldungTitel: 'Your feedback',
-    hinweis: 'Please do not enter names, passwords, tokens or addresses.', gesendet: 'This will be sent to meinesmartewelt.de:',
-    senden: 'Send', abbrechen: 'Cancel', danke: 'Thank you, received.', leer: 'Please describe it briefly.',
-    weg: 'Could not send.', formular: 'Open in browser', rueck: 'Give feedback', wunsch: 'Request a feature'},
+    gesendet: 'This will be sent to meinesmartewelt.de:',
+    senden: 'Send', abbrechen: 'Cancel', schliessen: 'Close', danke: 'Thank you, received.',
+    weg: 'Could not send.', formular: 'Open in browser', rueck: 'Give feedback', wunsch: 'Request a feature',
+    hilfe: 'Individual help: my tickets', folgen: 'Following supports my work.'},
   nl: {neu: 'Nieuw', experimentell: 'Experimenteel', ok: 'Werkt bij mij', fehler: 'Probleem melden',
-    okTitel: 'Functie als getest melden?', fehlerTitel: 'Wat is er gebeurd?', wunschTitel: 'Jouw wens', meldungTitel: 'Jouw feedback',
-    hinweis: 'Voer geen namen, wachtwoorden, tokens of adressen in.', gesendet: 'Dit wordt naar meinesmartewelt.de gestuurd:',
-    senden: 'Versturen', abbrechen: 'Annuleren', danke: 'Bedankt, ontvangen.', leer: 'Beschrijf het kort.',
-    weg: 'Versturen niet mogelijk.', formular: 'In browser openen', rueck: 'Feedback geven', wunsch: 'Wens voorstellen'}};
+    okTitel: 'Functie als getest melden?', fehlerTitel: 'Probleem melden', wunschTitel: 'Jouw wens', meldungTitel: 'Jouw feedback',
+    gesendet: 'Dit wordt naar meinesmartewelt.de gestuurd:',
+    senden: 'Versturen', abbrechen: 'Annuleren', schliessen: 'Sluiten', danke: 'Bedankt, ontvangen.',
+    weg: 'Versturen niet mogelijk.', formular: 'In browser openen', rueck: 'Feedback geven', wunsch: 'Wens voorstellen',
+    hilfe: 'Persoonlijke hulp: mijn tickets', folgen: 'Volgen steunt mijn werk.'}};
 const mswText = hass => MSW_TEXTE[['de', 'nl'].find(l => String(hass?.language || '').startsWith(l)) || 'en'];
 
 const MSW_STIL = `
@@ -1361,7 +1374,14 @@ const MSW_STIL = `
 .msw-knopf.ja{color:var(--success-color,#2e7d32)}.msw-knopf.nein{color:var(--error-color,#c62828)}
 .msw-dialog{border:0;border-radius:12px;padding:20px;width:min(420px,92vw);background:var(--card-background-color,#fff);color:var(--primary-text-color,#212121);white-space:normal;font-weight:400}
 .msw-dialog::backdrop{background:rgba(0,0,0,.5)}
-.msw-dialog textarea{width:100%;box-sizing:border-box;font:inherit}
+.msw-fenster{box-sizing:border-box;width:min(660px,96vw);max-width:96vw;padding:12px}
+.msw-fenster iframe{display:block;width:100%;height:min(72vh,820px);border:1px solid var(--divider-color,#ccc);border-radius:8px;background:#fff}
+.msw-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+.msw-welt{margin-top:12px;border:1px solid var(--divider-color,#ccc);border-radius:8px;padding:8px 12px;flex-basis:100%}
+.msw-welt summary{cursor:pointer;font-weight:700}
+.msw-welt p{margin:8px 0 0}
+.msw-welt a{display:inline-flex;align-items:center;gap:6px}
+.msw-welt ha-icon{--mdc-icon-size:20px}
 .msw-dialog pre{white-space:pre-wrap;font-size:12px;opacity:.8}
 .msw-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .msw-reihe button,.msw-reihe a{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:transparent;color:inherit;cursor:pointer;text-decoration:none}
@@ -1374,33 +1394,11 @@ function mswEl(tag, attrs, ...kinder) {
   return el;
 }
 
-function mswDialog(huelle, info, art) {
-  const t = mswText(info.hass);
-  const daten = {art, projekt: info.projekt, version: info.version || '', funktion: info.funktion || '',
-    umgebung: info.hass?.config?.version ? 'Home Assistant ' + info.hass.config.version : '', quelle: 'karte'};
-  const feld = art === 'ok' ? null : mswEl('textarea', {rows: '5', maxlength: '3000', 'aria-label': t[art + 'Titel']});
-  const meldung = mswEl('p', {role: 'status'});
-  const dialog = mswEl('dialog', {class: 'msw-dialog'});
-  const zu = () => { dialog.close(); dialog.remove(); };
-  const senden = mswEl('button', {type: 'button', class: 'haupt', onclick: async () => {
-    const text = feld ? feld.value.trim() : '';
-    if (feld && !text) { meldung.textContent = t.leer; return; }
-    senden.disabled = true;
-    try {
-      const r = await fetch(MSW_ZIEL, {method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({...daten, text}), credentials: 'omit', referrerPolicy: 'no-referrer'});
-      if (!r.ok) throw new Error(String(r.status));
-      meldung.textContent = t.danke; senden.remove(); setTimeout(zu, 1500);
-    } catch (e) {
-      senden.disabled = false;
-      const link = MSW_ZIEL + '?' + new URLSearchParams({art, projekt: daten.projekt, version: daten.version, funktion: daten.funktion, text});
-      meldung.replaceChildren(t.weg + ' ', mswEl('a', {href: link, target: '_blank', rel: 'noopener noreferrer'}, t.formular));
-    }
-  }}, t.senden);
-  const angaben = [daten.projekt, daten.version, daten.funktion, daten.umgebung].filter(Boolean).join('\n');
-  dialog.append(mswEl('h3', {}, t[art + 'Titel']), feld || '', feld ? mswEl('p', {}, t.hinweis) : '',
-    mswEl('p', {}, t.gesendet), mswEl('pre', {}, angaben), meldung,
-    mswEl('div', {class: 'msw-reihe'}, senden, mswEl('button', {type: 'button', onclick: zu}, t.abbrechen)));
+const mswUmgebung = hass => hass?.config?.version ? 'Home Assistant ' + hass.config.version : '';
+const mswLink = (ziel, ...inhalt) => mswEl('a', {href: ziel, target: '_blank', rel: 'noopener noreferrer'}, ...inhalt);
+const mswSymbol = name => mswEl('ha-icon', {icon: name, 'aria-hidden': 'true'});
+
+function mswZeigen(huelle, dialog) {
   dialog.addEventListener('cancel', () => setTimeout(() => dialog.remove()));
   // Klicks und Tasten bleiben im Fenster, damit Akkordeons darunter nicht umschalten.
   for (const name of ['click', 'keydown']) dialog.addEventListener(name, e => e.stopPropagation());
@@ -1408,9 +1406,56 @@ function mswDialog(huelle, info, art) {
   dialog.showModal();
 }
 
+/* Adresse der Feedback-Seite mit vorausgefüllten Feldern. */
+function mswAdresse(info, art) {
+  const de = String(info.hass?.language || '').startsWith('de');
+  return MSW_ZIEL + '?' + new URLSearchParams({popup: '1', lang: de ? 'de' : 'en', art, projekt: info.projekt,
+    version: info.version || '', funktion: info.funktion || '', umgebung: mswUmgebung(info.hass), quelle: 'karte'});
+}
+
+/* Rotes Kreuz, Rückmeldung und Wunsch: die Seite selbst in einem Fenster. */
+function mswFenster(huelle, info, art) {
+  const t = mswText(info.hass), adresse = mswAdresse(info, art);
+  const dialog = mswEl('dialog', {class: 'msw-dialog msw-fenster', 'aria-label': t[art + 'Titel']});
+  const zu = () => { dialog.close(); dialog.remove(); };
+  dialog.append(
+    mswEl('div', {class: 'msw-kopf'}, mswEl('span', {}, t[art + 'Titel']),
+      mswEl('div', {class: 'msw-reihe', style: 'margin:0'}, mswEl('button', {type: 'button', onclick: zu}, t.schliessen))),
+    mswEl('iframe', {src: adresse, title: t[art + 'Titel'], referrerpolicy: 'no-referrer',
+      sandbox: 'allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox'}),
+    mswEl('div', {class: 'msw-reihe'}, mswLink(adresse, t.formular), mswLink(MSW_TICKETS, t.hilfe)));
+  mswZeigen(huelle, dialog);
+}
+
+/* Grüner Haken: kurze Rückfrage, was gesendet wird. */
+function mswBestaetigen(huelle, info) {
+  const t = mswText(info.hass);
+  const daten = {art: 'ok', projekt: info.projekt, version: info.version || '', funktion: info.funktion || '',
+    umgebung: mswUmgebung(info.hass), quelle: 'karte'};
+  const meldung = mswEl('p', {role: 'status'});
+  const dialog = mswEl('dialog', {class: 'msw-dialog'});
+  const zu = () => { dialog.close(); dialog.remove(); };
+  const senden = mswEl('button', {type: 'button', class: 'haupt', onclick: async () => {
+    senden.disabled = true;
+    try {
+      const r = await fetch(MSW_ZIEL, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...daten, text: ''}), credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!r.ok) throw new Error(String(r.status));
+      meldung.textContent = t.danke; senden.remove(); setTimeout(zu, 1500);
+    } catch (e) {
+      senden.disabled = false;
+      meldung.replaceChildren(t.weg + ' ', mswLink(mswAdresse(info, 'ok'), t.formular));
+    }
+  }}, t.senden);
+  const angaben = [daten.projekt, daten.version, daten.funktion, daten.umgebung].filter(Boolean).join('\n');
+  dialog.append(mswEl('h3', {}, t.okTitel), mswEl('p', {}, t.gesendet), mswEl('pre', {}, angaben), meldung,
+    mswEl('div', {class: 'msw-reihe'}, senden, mswEl('button', {type: 'button', onclick: zu}, t.abbrechen)));
+  mswZeigen(huelle, dialog);
+}
+
 function mswKnopf(huelle, info, art, klasse, zeichen, titel) {
   return mswEl('button', {type: 'button', class: klasse, title: titel, 'aria-label': titel,
-    onclick: e => { e.stopPropagation(); e.preventDefault(); mswDialog(huelle, info, art); }}, zeichen);
+    onclick: e => { e.stopPropagation(); e.preventDefault(); (art === 'ok' ? mswBestaetigen : mswFenster)(huelle, info, art); }}, zeichen);
 }
 
 function mswMarke(info) {
@@ -1420,40 +1465,39 @@ function mswMarke(info) {
   return huelle;
 }
 
+/* Bereich „Meine smarte Welt“ für den Einstellungsbereich. */
+function mswKanal(info) {
+  const t = mswText(info.hass);
+  const bereich = mswEl('details', {class: 'msw-welt', open: ''}, mswEl('summary', {}, 'Meine smarte Welt'),
+    mswEl('p', {}, t.folgen),
+    mswEl('div', {class: 'msw-reihe'}, ...MSW_KANAELE.map(([name, symbol, ziel]) => mswLink(ziel, mswSymbol(symbol), name))),
+    mswEl('div', {class: 'msw-reihe'}, mswLink(MSW_TICKETS, mswSymbol('mdi:lifebuoy'), t.hilfe)));
+  bereich.addEventListener('click', e => e.stopPropagation());
+  return bereich;
+}
+
 function mswEinstellungen(info) {
   const t = mswText(info.hass);
   const huelle = mswEl('div', {class: 'msw-reihe'}, mswEl('style', {}, MSW_STIL));
-  huelle.append(mswKnopf(huelle, info, 'meldung', '', t.rueck, t.rueck), mswKnopf(huelle, info, 'wunsch', '', t.wunsch, t.wunsch));
+  huelle.append(mswKnopf(huelle, info, 'meldung', '', t.rueck, t.rueck), mswKnopf(huelle, info, 'wunsch', '', t.wunsch, t.wunsch), mswKanal(info));
   return huelle;
 }
 
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
-  { key: "wlan_6ghz", where: "settings", since: "2.3.1", icon: "mdi:wifi-plus", label: { de: "WLAN 6 GHz schalten", en: "Switch Wi-Fi 6 GHz", nl: "Wifi 6 GHz schakelen" } },
-  { key: "controls", where: "settings options", since: "1.0.0", icon: "mdi:tune", label: { de: "FRITZ!Box-Steuerung (WLAN, Neuverbinden, Neustart)", en: "FRITZ!Box controls (Wi-Fi, reconnect, restart)", nl: "FRITZ!Box-bediening (wifi, opnieuw verbinden, herstart)" } },
-  { key: "online_monitor", where: "online", since: "2.0.0", icon: "mdi:speedometer", label: { de: "Online-Monitor", en: "Online monitor", nl: "Online-monitor" } },
-  { key: "wlan_quality", where: "wlan options", since: "2.3.0", icon: "mdi:wifi-star", label: { de: "WLAN-Qualität", en: "Wi-Fi quality", nl: "Wifi-kwaliteit" } },
   { key: "wlan_channel", where: "wlan entities", since: "2.3.0", icon: "mdi:access-point", label: { de: "Funkkanal je Band", en: "Radio channel per band", nl: "Radiokanaal per band" } },
-  { key: "mesh_switches_ports", where: "settings mesh popup", since: "2.3.0", icon: "mdi:switch", label: { de: "Eigene Switches und Port-Angaben", en: "Own switches and port notes", nl: "Eigen switches en poortnotities" } },
   { key: "mesh_assign", where: "mesh popup", since: "2.2.0", icon: "mdi:cursor-move", label: { de: "Mesh-Zuordnung von Hand", en: "Manual mesh assignment", nl: "Handmatige mesh-toewijzing" } },
   { key: "device_photos", where: "popup", since: "2.2.0", icon: "mdi:camera", label: { de: "Geräte-Fotos", en: "Device photos", nl: "Apparaatfoto's" } },
-  { key: "tracker_filter", where: "options popup", since: "2.2.0", icon: "mdi:crosshairs-gps", label: { de: "Anwesenheit nur für ausgewählte Geräte", en: "Presence for selected devices only", nl: "Aanwezigheid alleen voor gekozen apparaten" } },
-  { key: "repeater_rate", where: "mesh entities", since: "2.2.0", icon: "mdi:speedometer", label: { de: "Datenrate der Repeater (je Band)", en: "Repeater data rate (per band)", nl: "Datasnelheid van repeaters (per band)" } },
   { key: "cascade", where: "mesh options", since: "2.1.1", icon: "mdi:router-network", label: { de: "Kaskadierte FRITZ!Boxen", en: "Cascaded FRITZ!Boxes", nl: "Gecascadeerde FRITZ!Boxen" } },
   { key: "switch_detection", where: "mesh", since: "2.1.0", icon: "mdi:lan", label: { de: "Switch-Erkennung", en: "Switch detection", nl: "Switchherkenning" } },
   { key: "web_session", where: "background", since: "2.1.0", icon: "mdi:key-chain", label: { de: "Wiederverwendete Web-Sitzung", en: "Reused web session", nl: "Hergebruikte websessie" } },
   { key: "external_ipv6", where: "settings entities", since: "2.1.0", icon: "mdi:ip-network", label: { de: "Externe IPv6-Adresse", en: "External IPv6 address", nl: "Extern IPv6-adres" } },
-  { key: "change_ip", where: "popup", since: "2.1.0", icon: "mdi:ip", label: { de: "Feste IP ändern", en: "Change fixed IP", nl: "Vast IP-adres wijzigen" } },
-  { key: "remove_unused", where: "list options", since: "2.0.2", icon: "mdi:broom", label: { de: "Ungenutzte Verbindungen entfernen", en: "Remove unused connections", nl: "Ongebruikte verbindingen verwijderen" } },
   { key: "static_ip", where: "popup options", since: "1.8.0", icon: "mdi:pin", label: { de: "Feste IP festlegen", en: "Set fixed IP", nl: "Vast IP-adres instellen" } },
   { key: "vpn_peers", where: "popup list", since: "2.0.0", icon: "mdi:shield-lock", label: { de: "VPN-Gegenstellen", en: "VPN peers", nl: "VPN-peers" } },
   { key: "mac_filter", where: "settings", since: "1.0.0", icon: "mdi:shield-key", label: { de: "MAC-Filter und Pairing", en: "MAC filter and pairing", nl: "MAC-filter en koppelen" } },
-  { key: "parental", where: "popup options", since: "1.7.0", icon: "mdi:account-child", label: { de: "Zugangsprofile (Kindersicherung)", en: "Access profiles (parental control)", nl: "Toegangsprofielen (ouderlijk toezicht)" } },
-  { key: "system_stats", where: "settings options entities", since: "1.7.0", icon: "mdi:cpu-64-bit", label: { de: "CPU, RAM und Temperatur der Box", en: "Box CPU, RAM and temperature", nl: "CPU, RAM en temperatuur van de box" } },
   { key: "data_usage", where: "popup list options", since: "2.0.0", icon: "mdi:chart-bar", label: { de: "Datenverbrauch je Gerät", en: "Data usage per device", nl: "Dataverbruik per apparaat" } },
   { key: "dns_settings", where: "actions options", since: "1.8.0", icon: "mdi:dns", label: { de: "DNS-Einstellungen", en: "DNS settings", nl: "DNS-instellingen" } },
   { key: "internet_access", where: "popup actions", since: "1.2.0", icon: "mdi:web-off", label: { de: "Internetzugang sperren", en: "Block internet access", nl: "Internettoegang blokkeren" } },
-  { key: "reboot_mesh", where: "settings", since: "1.5.2", icon: "mdi:restart", label: { de: "Alle FRITZ!-Geräte neu starten", en: "Restart all FRITZ! devices", nl: "Alle FRITZ!-apparaten herstarten" } },
 ];
 
 class FritzboxNetzwerkCard extends HTMLElement {
@@ -2908,10 +2952,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         </button>`);
     }
     if (controls) {
-      const six = Array.isArray(controls.wlan) && controls.wlan.some((w) => w.key === "wlan_6");
-      parts.push(`<div class="fbn-exp-line"><small>${escapeHtml(this._t("exp.ctl"))}</small><span data-msw="controls"></span>${
-        six ? `<small>${escapeHtml(this._t("ctl.wlan_6"))}</small><span data-msw="wlan_6ghz"></span>` : ""
-      }</div>`);
+      if (controls.mac_filter) parts.push(this._expLine("mac_filter"));
     }
     if (mesh) parts.push(this._renderMesh(mesh, controls));
     if (version) parts.push(this._versionAccordion(version));
@@ -3811,7 +3852,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
           <span>${escapeHtml(this._t("ctl.mesh_online", { online: mesh.online, total: mesh.total }))}</span>
         </span>
         <span class="fbn-mesh-members">${members}</span>
-        ${button}
+        ${button}${button ? '<span data-msw="reboot_mesh"></span>' : ""}
       </div>`;
   }
 
@@ -5086,7 +5127,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const alreadyFixed = host.ip_class === "fixed" && !host.reserved;
     const row = (inner) =>
       `<div class="fbn-drow fbn-prof-row"><div class="fbn-dt">${t("sip.title")}<br><span data-msw="${alreadyFixed ? "change_ip" : "static_ip"}"></span></div><div class="fbn-dd fbn-prof-box">${inner}</div></div>`;
-    const warn = `<div class="fbn-prof-hint">${t("sip.warn")}</div>`;
+    const warn = alreadyFixed ? "" : `<div class="fbn-prof-hint">${t("sip.warn")}</div>`;
     if (!st) {
       const current = alreadyFixed && host.ip
         ? `<div class="fbn-prof-current">${t("sip.current", { ip: host.ip })}</div>`
@@ -5910,6 +5951,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const base = { projekt: "fritzbox_netzwerk", version: FBN_VERSION, hass: this._hass };
     root.querySelectorAll("[data-msw]").forEach((el) => {
       if (el.firstChild) return;
+      // 2.3.2: geprüfte Funktionen stehen nicht mehr in der Registry - kein Zeichen, kein Platzhalter.
+      if (!EXPERIMENTAL.some((f) => f.key === el.dataset.msw)) {
+        el.remove();
+        return;
+      }
       el.classList.add("fbn-exp-hover");
       el.append(mswMarke({ ...base, art: "experimentell", funktion: el.dataset.msw }));
       const badge = el.querySelector(".msw-badge");
@@ -5922,7 +5968,10 @@ class FritzboxNetzwerkCard extends HTMLElement {
         this.querySelectorAll(".fbn-exp-hover.open").forEach((other) => other.classList.remove("open"));
         el.classList.add("open");
       };
-      badge.addEventListener("click", open);
+      // Am ganzen Zeichen lauschen: Meldet ein Handy "hover", liegt der Klick sonst neben dem Etikett.
+      el.addEventListener("click", (event) => {
+        if (!event.target.closest(".msw-knopf, dialog")) open(event);
+      });
       badge.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") open(event);
       });
@@ -5932,7 +5981,13 @@ class FritzboxNetzwerkCard extends HTMLElement {
       });
     });
     root.querySelectorAll("[data-msw-settings]").forEach((el) => {
-      if (!el.firstChild) el.append(mswEinstellungen(base));
+      if (el.firstChild) return;
+      const buttons = mswEinstellungen(base);
+      // "Meine smarte Welt" steht als eigene Kategorie unter der Liste.
+      const welt = buttons.querySelector(".msw-welt");
+      const slot = root.querySelector("[data-msw-welt]");
+      el.append(buttons);
+      if (welt && slot) slot.replaceChildren(welt);
     });
   }
 
@@ -5975,7 +6030,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
         <p class="fbn-om-hint">${escapeHtml(this._t("exp.call", { n: EXPERIMENTAL.length }))}</p>
         <div data-msw-settings></div>
       </div>`;
-    return call + this._accordion("experimental", "mdi:flask-outline", this._t("exp.title"), String(EXPERIMENTAL.length), body);
+    const list = this._accordion("experimental", "mdi:flask-outline", this._t("exp.title"), String(EXPERIMENTAL.length), body, "", true);
+    return `${call}${list}<div class="fbn-msw-welt" data-msw-welt></div>`;
   }
 
   _switchAccordion(mesh) {
@@ -6053,6 +6109,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const hosts = this._allHosts();
     const devices = hosts.filter((h) => h.active && h.wifi && !h.repeater);
     const channels = (quality && quality.channels) || {};
+    const channelLists = (quality && quality.channel_lists) || {};
     this._hasWlan = this._config.show_wlan !== false && !!quality && (devices.length > 0 || Object.keys(channels).length > 0);
     if (!this._hasWlan) {
       box.innerHTML = "";
@@ -6075,6 +6132,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const sig = JSON.stringify([
       [...stations].map(([name, list]) => [name, list.map((h) => [h.mac, h.label || h.name, h.wifi.score, h.wifi.band, h.wifi.signal])]),
       channels,
+      channelLists,
       repeaterLinks,
       this._lang(),
     ]);
@@ -6092,7 +6150,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         const avg = list.length ? Math.round(list.reduce((s, h) => s + h.wifi.score, 0) / list.length) : null;
         const parts = [t("mm.devices", { n: list.length })];
         if (avg != null) parts.push(t("wl.avg", { v: avg }));
-        if (channels[band] != null) parts.push(t("wl.channel", { v: channels[band] }));
+        if (channels[band] != null) parts.push(t("wl.channel", { v: (channelLists[band] || [channels[band]]).join(", ") }));
         return `<div class="fbn-kv"><span>${escapeHtml(ghz(band))}</span><b>${parts.join(" · ")}</b></div>`;
       })
       .join("");
@@ -6324,7 +6382,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
         headers: { "Content-Type": "image/jpeg" },
         body: blob,
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        // 2.3.2: Grund des Servers mit anzeigen, sonst bleibt nur die Zahl.
+        const why = typeof res.text === "function" ? (await res.text().catch(() => "")).trim().slice(0, 120) : "";
+        throw new Error(why ? `HTTP ${res.status}: ${why}` : `HTTP ${res.status}`);
+      }
       let data = {};
       try {
         data = await res.json();
@@ -6722,6 +6784,9 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-kv.fbn-link ha-icon { --mdc-icon-size: 18px; width: 18px; height: 18px; color: var(--fbn-header-text); flex: 0 0 auto; margin-left: -6px; }
       .fbn-kv.fbn-link:hover, .fbn-kv.fbn-link:focus-visible { background: rgba(127,127,127,.12); outline: none; }
       .fbn-kv.fbn-link:focus-visible { box-shadow: inset 0 0 0 2px var(--fbn-accent); }
+      /* 2.3.2: Lange Namen ohne Trennstelle drueckten die Werte zu einer senkrechten Buchstabensaeule. */
+      .fbn-mm-list .fbn-kv span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+      .fbn-mm-list .fbn-kv b { flex: 0 1 auto; max-width: 62%; }
       .fbn-mm-list { display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow-y: auto; }
       .fbn-box-hint { margin: 6px 0 0 !important; }
       .fbn-online, .fbn-meshmap { padding: 4px 0 10px; }
@@ -6793,7 +6858,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-exp-hover .msw-knopf.nein { left: calc(50% + 4px); }
       .fbn-exp-hover.open .msw-knopf, .fbn-exp-hover:has(:focus-visible) .msw-knopf { visibility: visible; }
       .fbn-exp-hover.open .msw-badge, .fbn-exp-hover:has(:focus-visible) .msw-badge { opacity: 0; pointer-events: none; }
-      @media (hover: hover) {
+      @media (hover: hover) and (pointer: fine) {
         .fbn-exp-hover:hover .msw-knopf { visibility: visible; }
         .fbn-exp-hover:hover .msw-badge { opacity: 0; pointer-events: none; }
       }
@@ -6801,6 +6866,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-exp-call strong { display: flex; align-items: center; gap: 8px; }
       .fbn-exp-call .msw-reihe { margin-top: 4px; }
       .fbn-exp-head { width: 100%; margin: 10px 0 2px; }
+      .fbn-msw-welt { width: 100%; }
       .fbn-ctl-wlan:disabled { opacity: .6; cursor: default; }
       .fbn-wlan { padding-bottom: 8px; }
       .fbn-wl-head, .fbn-wl-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 16px; }

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7ad1b8c18438ae1b76917e37a2247796db5727ea8516b4f524cbc25a121c397f
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 827736736a5ac69489fb42f56c5a1f8e1939182a09cf3d0895f1d082ce1e067b
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.3.1"
+VERSION: Final = "2.3.2"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -258,29 +258,17 @@ ATTR_SWITCH_ID: Final = "switch_id"
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
 EXPERIMENTAL_FEATURES: Final = {
-    "wlan_6ghz": "2.3.1",
-    "controls": "1.0.0",
-    "online_monitor": "2.0.0",
-    "wlan_quality": "2.3.0",
     "wlan_channel": "2.3.0",
-    "mesh_switches_ports": "2.3.0",
     "mesh_assign": "2.2.0",
     "device_photos": "2.2.0",
-    "tracker_filter": "2.2.0",
-    "repeater_rate": "2.2.0",
     "cascade": "2.1.1",
     "switch_detection": "2.1.0",
     "web_session": "2.1.0",
     "external_ipv6": "2.1.0",
-    "change_ip": "2.1.0",
-    "remove_unused": "2.0.2",
     "static_ip": "1.8.0",
     "vpn_peers": "2.0.0",
     "mac_filter": "1.0.0",
-    "parental": "1.7.0",
-    "system_stats": "1.7.0",
     "data_usage": "2.0.0",
     "dns_settings": "1.8.0",
     "internet_access": "1.2.0",
-    "reboot_mesh": "1.5.2",
 }

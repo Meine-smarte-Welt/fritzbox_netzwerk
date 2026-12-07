@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 221fdd007f8b5533b63768f7463bbe69bdd1166f0b231e842b9699b72429f056
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ebde25cd3e7ddff486111bc1b446048cf8ec60b93bccf28e0d0e40f7f9c8dab7
 """Mesh-Topologie ueber ``fritzconnection.lib.fritztopology`` (Idee 5 aus feature-ideen.md).
 
 Eigenes, von Home Assistant unabhaengiges Modul - wie ``connection.py`` -
@@ -155,6 +155,25 @@ def _lan_neighbors(topology: FritzMeshTopology) -> dict[str, set[str]]:
     return result
 
 
+def _wlan_clients(topology: FritzMeshTopology) -> set[str]:
+    """Knoten mit aktiver WLAN-Verbindung zu Hauptbox oder Repeater (in beiden Richtungen)."""
+
+    def station(node: Any) -> bool:
+        return bool(getattr(node, "is_meshed", False)) or _role(node) in ("master", "slave")
+
+    result: set[str] = set()
+    for device in topology.devices:
+        for connection in _connected(device):
+            if str(getattr(connection, "type", "") or "").upper() != "WLAN":
+                continue
+            target = connection.target
+            if station(target):
+                result.add(device.uid)
+            if station(device):
+                result.add(target.uid)
+    return result
+
+
 def _switch_uids(topology: FritzMeshTopology, cascade: bool = False) -> set[str]:
     """Knoten, die als (nicht verwaltete) Switches gelten: Kabel-Zwischenstationen im Heimnetz.
 
@@ -168,9 +187,13 @@ def _switch_uids(topology: FritzMeshTopology, cascade: bool = False) -> set[str]
     Erkennung genau wie in 2.1.0 (in 2.1.1 galt die Kaskaden-Regel immer).
     """
     neighbors = _lan_neighbors(topology)
+    wireless = _wlan_clients(topology)
     found: set[str] = set()
     for device in topology.devices:
         if getattr(device, "is_meshed", False) or _role(device) in ("master", "slave"):
+            continue
+        # 2.3.2: Wer per WLAN an Box oder Repeater haengt, ist kein Switch (gemeldet: 3D-Drucker).
+        if device.uid in wireless and not _is_fritzbox_model(device):
             continue
         count = len(neighbors.get(device.uid, ()))
         # 2.1.1 (Issue #41, ANNAHME, nicht an echter Hardware geprueft): Eine FRITZ!Box, die als

@@ -67,25 +67,25 @@
           "track_wlan_band": "Track Wi-Fi band per device (2.4 / 5 / 6 GHz)",
           "enable_device_tracker": "Create device trackers",
           "enable_repeaters": "Create repeaters as their own devices",
-          "enable_controls": "FRITZ!Box controls (experimental)",
+          "enable_controls": "FRITZ!Box controls",
           "guest_service": "Guest Wi-Fi service",
           "pairing_minutes": "Pairing duration (minutes)",
           "ip_ranges": "IP ranges (Name=Pattern, one line per range)",
           "enable_host_devices": "Create network devices as devices",
           "host_device_filter": "Device selection (IP pattern)",
-          "enable_system_stats": "Read CPU and RAM of the box (experimental)",
+          "enable_system_stats": "Read CPU and RAM of the box",
           "enable_traffic": "Record data usage per device (experimental)",
           "traffic_unit": "Unit of the online monitor values",
-          "enable_parental_control": "Control parental-control access profiles (experimental)",
+          "enable_parental_control": "Control parental-control access profiles",
           "check_updates": "Check for a new version daily",
           "enable_dns_settings": "Change DNS settings of the box (experimental)",
           "enable_static_ip": "Set static IP address (experimental)",
           "nc_enabled": "Send messages to the Notification Center",
           "nc_types": "Message types to send",
           "lost_after_days": "Mark as “lost” after (days)",
-          "enable_cleanup": "Allow removing unused connections (experimental)",
+          "enable_cleanup": "Allow removing unused connections",
           "enable_cascade_detection": "Detect cascaded FRITZ!Boxes as intermediate stations (experimental)",
-          "device_tracker_filter": "Tracker selection (IP, MAC or name) (experimental)",
+          "device_tracker_filter": "Tracker selection (IP, MAC or name)",
           "enable_wlan_quality": "Wi-Fi quality and radio channels (experimental)"
         },
         "data_description": {
@@ -395,7 +395,7 @@
       }
     },
     "reboot_mesh": {
-      "name": "Restart mesh (experimental)",
+      "name": "Restart mesh",
       "description": "Restarts all FRITZ! devices: the repeaters first, then the FRITZ!Box. Repeaters that cannot be reached are skipped. The home network is offline for a few minutes afterwards.",
       "fields": {
         "config_entry": {
@@ -459,8 +459,8 @@
       }
     },
     "list_access_profiles": {
-      "name": "List access profiles (experimental)",
-      "description": "Lists the parental-control access profiles (ID and name). Experimental, option required.",
+      "name": "List access profiles",
+      "description": "Lists the parental-control access profiles (ID and name). Option required.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box",
@@ -469,8 +469,8 @@
       }
     },
     "get_access_profile": {
-      "name": "Get access profile (experimental)",
-      "description": "Returns the current access profile of a device. Experimental, option required.",
+      "name": "Get access profile",
+      "description": "Returns the current access profile of a device. Option required.",
       "fields": {
         "mac": {
           "name": "MAC address",
@@ -483,8 +483,8 @@
       }
     },
     "set_access_profile": {
-      "name": "Set access profile (experimental)",
-      "description": "Assigns an access profile to a device, optionally only for a set time. Experimental, option required.",
+      "name": "Set access profile",
+      "description": "Assigns an access profile to a device, optionally only for a set time. Option required.",
       "fields": {
         "mac": {
           "name": "MAC address",
@@ -623,8 +623,8 @@
       }
     },
     "remove_unused_connections": {
-      "name": "Remove unused connections (experimental)",
-      "description": "Triggers “Remove all unused connections” in the FRITZ!Box (Home network → Network → Network connections) and reports which entries are gone afterwards. Devices with individual settings stay, removed entries cannot be restored. Administrators only. Experimental, option required (the preview with dry_run always works).",
+      "name": "Remove unused connections",
+      "description": "Triggers “Remove all unused connections” in the FRITZ!Box (Home network → Network → Network connections) and reports which entries are gone afterwards. Devices with individual settings stay, removed entries cannot be restored. Administrators only. Option required (the preview with dry_run always works).",
       "fields": {
         "dry_run": {
           "name": "Preview only",
@@ -683,8 +683,8 @@
       }
     },
     "add_mesh_switch": {
-      "name": "Add own switch (experimental)",
-      "description": "Adds a switch without its own IP address to the mesh map so devices can be placed below it. Stored in Home Assistant only. Administrators only. Experimental.",
+      "name": "Add own switch",
+      "description": "Adds a switch without its own IP address to the mesh map so devices can be placed below it. Stored in Home Assistant only. Administrators only.",
       "fields": {
         "name": {
           "name": "Name",
@@ -697,7 +697,7 @@
       }
     },
     "remove_mesh_switch": {
-      "name": "Remove own switch (experimental)",
+      "name": "Remove own switch",
       "description": "Removes a manually added switch and its assignments. Administrators only.",
       "fields": {
         "switch_id": {
@@ -711,8 +711,8 @@
       }
     },
     "set_mesh_port": {
-      "name": "Note port (experimental)",
-      "description": "Remembers which port a device or station is plugged into and shows it in the mesh map. Stored in Home Assistant only. Administrators only. Experimental.",
+      "name": "Note port",
+      "description": "Remembers which port a device or station is plugged into and shows it in the mesh map. Stored in Home Assistant only. Administrators only.",
       "fields": {
         "child": {
           "name": "Device or station",

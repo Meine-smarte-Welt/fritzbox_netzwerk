@@ -13,7 +13,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.1-blue)
+![Version](https://img.shields.io/badge/Version-2.3.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -37,8 +37,8 @@ passenden Home-Assistant-Gerätenamen
 - [Neu in 2.3.0: WLAN-Qualität, eigene Switches, Funkkanäle](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle)
 - [Rückmeldung und Datenschutz](#rückmeldung-und-datenschutz)
 - [MAC-Filter und Pairing](#mac-filter-und-pairing)
-- [Kindersicherung: Zugangsprofile (experimentell)](#kindersicherung-zugangsprofile-experimentell)
-- [CPU und RAM der Box (experimentell)](#cpu-und-ram-der-box-experimentell)
+- [Kindersicherung: Zugangsprofile](#kindersicherung-zugangsprofile)
+- [CPU und RAM der Box](#cpu-und-ram-der-box)
 - [DNS-Einstellungen (experimentell)](#dns-einstellungen-experimentell)
 - [Statische IP-Adresse (experimentell)](#statische-ip-adresse-experimentell)
 - [Netzwerkgeräte als eigene Home-Assistant-Geräte](#netzwerkgeräte-als-eigene-home-assistant-geräte)
@@ -139,14 +139,14 @@ Mehr dazu in Video und Anleitung: [meinesmartewelt.de – FRITZ!Box Netzwerk fü
   und in der Karte, dazu ein Button **„Alle FRITZ!-Geräte neu starten“** (Repeater zuerst, Box zuletzt)
 - **WLAN-MAC-Filter** ein-/ausschalten und **temporär freigeben („Pairing“)**: neue Geräte
   für ein paar Minuten ins WLAN lassen, danach schaltet sich der Filter selbst wieder ein
-- **Kindersicherung** (seit 1.7.0, experimentell): Zugangsprofile der FRITZ!Box im Geräte-Popup
+- **Kindersicherung** (seit 1.7.0): Zugangsprofile der FRITZ!Box im Geräte-Popup
   der Karte oder per Dienst wechseln – auch **zeitweise** („Tablet 60 Minuten auf Gesperrt“)
 - **Version und Update-Hinweis** in den Einstellungen der Karte: Eine neue Version wird
   farblich hervorgehoben, mit Link zu den Release-Notizen
 - **Etikett, Notiz und „reserviert“-Markierung** je Gerät, **Gruppieren**, **CSV-Export** und
   **gemerkte Ansicht** in der Karte
 - **Herstellerliste aktualisieren** und um **eigene Zuordnungen** ergänzen
-- **Netzwerkgeräte als eigene HA-Geräte** (Option), **CPU/RAM der Box** (Option, experimentell)
+- **Netzwerkgeräte als eigene HA-Geräte** (Option), **CPU/RAM der Box** (Option)
 - **Blueprints und Skript** lassen sich mit einem Klick in Home Assistant einrichten
   (Button „Blueprints installieren“)
 
@@ -231,22 +231,22 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | WLAN-Band je Gerät erfassen | an | Liest je WLAN-Netz die Liste der verbundenen Geräte (ein Aufruf pro Netz und Abfrage), damit die Karte das Funkband zeigen kann |
 | Geräte-Tracker anlegen | aus | Ein `device_tracker` je Netzwerkgerät (zuhause/abwesend) |
 | Repeater als eigene Geräte anlegen | an | Ein Home-Assistant-Gerät je AVM-Repeater sowie Mesh-Sensor und „Alle neu starten“-Button, siehe [Mesh](#mesh-fritzbox-und-repeater-als-gruppe) und [Repeater als eigene Geräte](#repeater-als-eigene-geräte) |
-| FRITZ!Box-Steuerung (experimentell) | aus | WLAN-Schalter, MAC-Filter-Schalter, Pairing-Button, Buttons Neuverbinden und Neustart sowie „Alle FRITZ!-Geräte neu starten“ |
+| FRITZ!Box-Steuerung | aus | WLAN-Schalter, MAC-Filter-Schalter, Pairing-Button, Buttons Neuverbinden und Neustart sowie „Alle FRITZ!-Geräte neu starten“ |
 | Gast-WLAN-Dienst (seit 1.9.1) | Automatisch | Nummer (1–4) des WLAN-Dienstes der Box, der das Gast-WLAN ist. „Automatisch“ erkennt ihn selbst; nur ändern, wenn Gast-Schalter oder QR-Code das falsche Netz zeigen, siehe [`gast_wlan_info`](#fritzbox_netzwerkgast_wlan_info) |
 | Täglich auf neue Version prüfen | an | Fragt einmal am Tag bei GitHub nach der neuesten Version und zeigt in der Karte einen Hinweis; es werden keine Daten über dich oder die Box übertragen |
-| Zugangsprofile der Kindersicherung steuern (experimentell) | aus | Schaltet die Dienste und die Profilauswahl im Popup frei, siehe [Kindersicherung](#kindersicherung-zugangsprofile-experimentell) |
+| Zugangsprofile der Kindersicherung steuern | aus | Schaltet die Dienste und die Profilauswahl im Popup frei, siehe [Kindersicherung](#kindersicherung-zugangsprofile) |
 | DNS-Einstellungen der Box ändern (experimentell) | aus | Erlaubt dem Dienst `set_dns_settings` das Schreiben; Lesen und die Vorschau gehen immer, siehe [DNS-Einstellungen](#dns-einstellungen-experimentell) |
 | Statische IP-Adresse setzen (experimentell) | aus | Erlaubt dem Dienst `set_static_ip` und dem Karten-Button das Schreiben; die Vorschau (`dry_run`) geht immer, siehe [Statische IP-Adresse](#statische-ip-adresse-experimentell) |
-| CPU und RAM der Box lesen (experimentell) | aus | Drei Sensoren aus der Weboberfläche der Box, siehe [CPU und RAM](#cpu-und-ram-der-box-experimentell) |
+| CPU und RAM der Box lesen | aus | Drei Sensoren aus der Weboberfläche der Box, siehe [CPU und RAM](#cpu-und-ram-der-box) |
 | Netzwerkgeräte als eigene Geräte anlegen | aus | Je ausgewähltem Gerät ein HA-Gerät, Auswahl per Muster, siehe [Netzwerkgeräte als HA-Geräte](#netzwerkgeräte-als-eigene-home-assistant-geräte) |
 | Meldungen an das Notification Center senden (seit 2.0.0) | an | Hauptschalter für die optionale Anbindung, siehe [Notification Center](#notification-center-optional) |
 | Gesendete Meldungsarten (seit 2.0.0) | alle | Welche Meldungsarten ans Notification Center gehen (Verbindung verloren, überwachtes Gerät offline, neues Gerät) |
 | Pairing-Dauer | 5 min | Wie lange der MAC-Filter beim Pairing ausgeschaltet bleibt (1–120 min), siehe [MAC-Filter und Pairing](#mac-filter-und-pairing) |
 | „Verloren“ nach (Tagen) (seit 2.0.2) | 7 | Ein Gerät, das offline ist und seit mehr als so vielen Tagen nicht mehr gesehen wurde, gilt als „verloren“ (Filter, Kennzeichen, Sensor). 0 = aus. Je Gerät im Popup mit „Offline-Status ignorieren“ abschaltbar, siehe [Verlorene Geräte](#verlorene-geräte-seit-202) |
-| Ungenutzte Verbindungen entfernen erlauben (experimentell, seit 2.0.2) | aus | Schaltet den Dienst `remove_unused_connections` und den Knopf „Ungenutzte IPs freigeben“ in der Karte frei, siehe [Ungenutzte IPs freigeben](#ungenutzte-ips-freigeben-experimentell-seit-202) |
+| Ungenutzte Verbindungen entfernen erlauben (seit 2.0.2) | aus | Schaltet den Dienst `remove_unused_connections` und den Knopf „Ungenutzte IPs freigeben“ in der Karte frei, siehe [Ungenutzte IPs freigeben](#ungenutzte-ips-freigeben-seit-202) |
 | Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell, seit 2.1.2) | aus | Eine FRITZ!Box, die per Kabel hinter einer anderen hängt, zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation (Router-Symbol). Ungeprüft; ohne die Option gilt die Switch-Erkennung wie in 2.1.0 |
 | WLAN-Qualität und Funkkanäle (experimentell, seit 2.3.0) | an | Reiter „WLAN“ der Karte und je Band ein Kanal-Sensor, siehe [Neu in 2.3.0](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle) |
-| Netzwerkgeräte als Device Tracker (Muster, experimentell, seit 2.2.0) | leer = alle | Wie bei „Netzwerkgeräte als eigene Geräte“: nur Geräte, die zum Muster passen (IP, MAC, Name, Host-Name, Etikett; `*` als Platzhalter, `!` schließt aus), bekommen einen Device Tracker. Bereits angelegte Tracker bleiben bestehen (Issue #42). |
+| Netzwerkgeräte als Device Tracker (Muster, seit 2.2.0) | leer = alle | Wie bei „Netzwerkgeräte als eigene Geräte“: nur Geräte, die zum Muster passen (IP, MAC, Name, Host-Name, Etikett; `*` als Platzhalter, `!` schließt aus), bekommen einen Device Tracker. Bereits angelegte Tracker bleiben bestehen (Issue #42). |
 
 **Warum zwei Intervalle?** Die komplette Geräteliste kommt mit einem einzigen Aufruf von
 der FRITZ!Box. Die Angabe, ob eine IP-Adresse fest zugewiesen ist, steht dort aber nicht
@@ -460,7 +460,7 @@ nächste Abschnitt.
 
 ## Neu in 2.3.0: WLAN-Qualität, eigene Switches, Funkkanäle
 
-Alles in diesem Abschnitt ist **experimentell** (siehe [EXPERIMENTELL.md](EXPERIMENTELL.md)).
+WLAN-Qualität und eigene Switches sind seit 2.3.2 geprüft; die Funkkanäle sind weiter **experimentell** (siehe [EXPERIMENTELL.md](EXPERIMENTELL.md)).
 
 **WLAN-Qualität (Reiter „WLAN“).** Jedes aktive WLAN-Gerät bekommt einen Wert von 0 bis 100 (sehr gut ab 80, gut ab 60, mäßig ab 40, darunter schwach) aus Signalstärke (65 %) und Datenrate (35 %). Meldet die Box keine Signalstärke, etwa bei Geräten an Repeatern, zählt nur die Datenrate. Dazu: Werte je Funkband, Hinweise (schwache Geräte, volle Station, langsamer Repeater-Uplink, Geräte auf 2,4 GHz) und je Station ein Schema (keine Raumkarte). Abschalten: Integrationsoption „WLAN-Qualität und Funkkanäle“ oder Kartenoption `show_wlan: false`.
 
@@ -474,7 +474,7 @@ Alles in diesem Abschnitt ist **experimentell** (siehe [EXPERIMENTELL.md](EXPERI
 
 ---
 
-**WLAN 6 GHz (seit 2.3.1, experimentell).** Mit der Option „FRITZ!Box-Steuerung“ gibt es einen Schalter „WLAN 6 GHz“, wenn die Box ein 6-GHz-Funkmodul meldet. In der Karte nur für Administratoren und mit Rückfrage. MAC-Filter und Pairing wirken wie bisher nur auf die Dienste für 2,4 und 5 GHz.
+**WLAN 6 GHz (seit 2.3.1).** Mit der Option „FRITZ!Box-Steuerung“ gibt es einen Schalter „WLAN 6 GHz“, wenn die Box ein 6-GHz-Funkmodul meldet. In der Karte nur für Administratoren und mit Rückfrage. MAC-Filter und Pairing wirken wie bisher nur auf die Dienste für 2,4 und 5 GHz.
 
 ---
 
@@ -482,7 +482,11 @@ Alles in diesem Abschnitt ist **experimentell** (siehe [EXPERIMENTELL.md](EXPERI
 
 Rückmeldungen und Wünsche: **https://feedback.meinesmartewelt.de/** (auch in der Karte unter *Einstellungen* und im Optionen-Dialog).
 
-Die Karte sendet **nichts von selbst**. Erst wenn du ✓, ✕, „Rückmeldung geben“ oder „Wunsch vorschlagen“ öffnest und dort auf „Senden“ klickst, gehen Art, Projektname, Version, Funktion, die Home-Assistant-Version und dein Text an diese Adresse. Das Fenster zeigt die Angaben vorher an. Gerätenamen, IP- oder MAC-Adressen werden nicht mitgeschickt; trage sie bitte auch nicht in den Text ein. Daneben fragt die Integration einmal am Tag bei GitHub nach der neuesten Version (abschaltbar).
+Die Karte sendet **nichts von selbst**. ✕, „Rückmeldung geben“ und „Wunsch vorschlagen“ öffnen die Seite in einem Fenster; sie wird erst nach diesem Klick geladen (dabei erfährt der Server deine IP-Adresse, wie bei jedem Seitenaufruf). In der Adresse stehen Art, Projektname, Version, Funktion und Home-Assistant-Version; dein Text und bis zu drei Bilder gehen erst mit „Absenden“ hinaus. Beim ✓ zeigt ein kleines Fenster vorher, was gesendet wird. Die Karte schickt keine Gerätenamen, IP- oder MAC-Adressen mit; trage sie bitte nicht ein und achte bei Bildschirmfotos darauf. Daneben fragt die Integration einmal am Tag bei GitHub nach der neuesten Version (abschaltbar).
+
+**Individuelle Hilfe:** [meine Tickets](https://meinesmartewelt.de/meine-tickets)
+
+**Meine smarte Welt** – Folgen unterstützt meine Arbeit: [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
 
 ---
 
@@ -573,7 +577,7 @@ ist der zweite WLAN-Dienst das Gastnetz und bleibt deshalb außen vor.
 
 ---
 
-## Kindersicherung: Zugangsprofile (experimentell)
+## Kindersicherung: Zugangsprofile
 
 Die AVM-Kindersicherung arbeitet mit **Zugangsprofilen** (Internet → Filter → Zugangsprofile) mit
 Zeitplänen, Zeitkontingenten und Filterlisten, die einzelnen Geräten zugewiesen werden. Die
@@ -581,7 +585,7 @@ Integration **wechselt zwischen vorhandenen Profilen** – anlegen und bearbeite
 weiterhin in der FRITZ!Box.
 
 **Einschalten:** Einstellungen → Geräte & Dienste → FRITZ!Box Netzwerk → Konfigurieren →
-„Zugangsprofile der Kindersicherung steuern (experimentell)“.
+„Zugangsprofile der Kindersicherung steuern“.
 
 **Bedienung in der Karte:** Im Detail-Popup eines Geräts erscheint die Zeile **Zugangsprofil**.
 „Anzeigen“ lädt das aktuelle Profil und die Profilliste (erst auf Klick, weil dafür eine
@@ -629,9 +633,9 @@ Fertig vorbereitet ist das **Skript-Blueprint** „Zugangsprofil zeitweise wechs
 
 ---
 
-## CPU und RAM der Box (experimentell)
+## CPU und RAM der Box
 
-Option „CPU und RAM der Box lesen (experimentell)“ (standardmäßig aus) legt drei Sensoren an:
+Option „CPU und RAM der Box lesen“ (standardmäßig aus) legt drei Sensoren an:
 **CPU-Auslastung**, **RAM-Auslastung** und **CPU-Temperatur**. Die Werte kommen nicht über TR-064,
 sondern aus der Weboberfläche der Box (Seite `ecoStat`, wie beim Energiemonitor). Das ist von AVM
 nicht dokumentiert und kann sich mit jedem FRITZ!OS ändern; wie die Messreihen zugeordnet werden,
@@ -1114,11 +1118,11 @@ In den Optionen legt „Verloren“ nach (Tagen) fest (Standard **7**, **0 = aus
 - **Sensor:** „Verlorene Geräte“ (Anzahl), nur angelegt, wenn die Funktion eingeschaltet ist. Je Gerät gibt es die Felder `lost`, `lost_days` und `lost_ignore`.
 - **Ungeprüft:** Die Funktion lief nur gegen Testdaten, nicht in einem laufenden Home Assistant über Wochen.
 
-### Ungenutzte IPs freigeben (experimentell, seit 2.0.2)
+### Ungenutzte IPs freigeben (seit 2.0.2)
 
 Der Knopf **„Ungenutzte IPs freigeben“** in der Werkzeugleiste der Karte löst in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ aus (Heimnetz → Netzwerk → Netzwerkverbindungen, ganz unten). Die Box gibt damit die IP-Adressen alter Einträge wieder frei; Geräte mit individuellen Einstellungen bleiben nach Angabe der Box erhalten, **entfernte Einträge lassen sich nicht wiederherstellen**.
 
-- Der Knopf erscheint nur, wenn **„Ungenutzte Verbindungen entfernen erlauben (experimentell)“** in den Optionen an ist (Standard: aus) und `show_cleanup` nicht abgeschaltet wurde. Ausgeführt wird erst beim **zweiten Klick** innerhalb von 6 Sekunden; danach zeigt der Knopf, wie viele Einträge verschwunden sind.
+- Der Knopf erscheint nur, wenn **„Ungenutzte Verbindungen entfernen erlauben“** in den Optionen an ist (Standard: aus) und `show_cleanup` nicht abgeschaltet wurde. Ausgeführt wird erst beim **zweiten Klick** innerhalb von 6 Sekunden; danach zeigt der Knopf, wie viele Einträge verschwunden sind.
 - Der Dienst `remove_unused_connections` macht dasselbe und bietet eine Vorschau (`dry_run`), siehe [Dienste](#fritzbox_netzwerkremove_unused_connections-experimentell).
 - **Teststand:** Die Anfrage der Weboberfläche (`PUT /api/v0/generic/landevice` mit `{"cleanup_landevices":"1"}`) wurde an einer FRITZ!Box 5690 Pro (FRITZ!OS 8.40) im Browser **beobachtet, aber abgefangen** – sie hat die Box nie erreicht. Ob das Aufräumen auf deiner Box so funktioniert, ist **ungeprüft**. Lehnt die Box die Anfrage ab, wird nichts geändert und der Fehler gemeldet.
 
@@ -1507,7 +1511,7 @@ Antwortfelder: `gefunden` (Treffer des Musters), `geaendert` (davon wirklich ge�
 ### `fritzbox_netzwerk.list_access_profiles`, `get_access_profile`, `set_access_profile` (experimentell)
 
 Zugangsprofile der Kindersicherung (Option nötig, siehe
-[Kindersicherung](#kindersicherung-zugangsprofile-experimentell)). Alle drei liefern eine Antwort.
+[Kindersicherung](#kindersicherung-zugangsprofile)). Alle drei liefern eine Antwort.
 
 ```yaml
 action: fritzbox_netzwerk.list_access_profiles
@@ -1546,7 +1550,7 @@ data:
 
 ### `fritzbox_netzwerk.remove_unused_connections` (experimentell)
 
-Löst in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ aus (seit 2.0.2). Nur für Administratoren; das Schreiben braucht die Option „Ungenutzte Verbindungen entfernen erlauben (experimentell)“. Mit `dry_run: true` (geht immer) wird nichts geändert; die Antwort nennt nur die Zahl der inaktiven Einträge der Geräteliste.
+Löst in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ aus (seit 2.0.2). Nur für Administratoren; das Schreiben braucht die Option „Ungenutzte Verbindungen entfernen erlauben“. Mit `dry_run: true` (geht immer) wird nichts geändert; die Antwort nennt nur die Zahl der inaktiven Einträge der Geräteliste.
 
 ```yaml
 action: fritzbox_netzwerk.remove_unused_connections
@@ -1908,9 +1912,9 @@ Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENT
 - **Kindersicherung nur als Profilwechsel (experimentell).** Profile anlegen oder bearbeiten
   (Zeitpläne, Zeitkontingente, Filterlisten) geht nur in der FRITZ!Box-Oberfläche; die
   Integration nutzt dafür undokumentierte Weboberflächen-Anfragen, siehe
-  [Kindersicherung](#kindersicherung-zugangsprofile-experimentell).
+  [Kindersicherung](#kindersicherung-zugangsprofile).
 - **CPU/RAM (experimentell)** stammen aus der Weboberfläche, nicht aus TR-064, und sind an keiner
-  Box geprüft, siehe [CPU und RAM](#cpu-und-ram-der-box-experimentell).
+  Box geprüft, siehe [CPU und RAM](#cpu-und-ram-der-box).
 - **DNS-Einstellungen ändern (experimentell, seit 1.8.0)** läuft über die undokumentierte REST-Schnittstelle der
   Weboberfläche. Das Schreiben ist an keiner echten Box geprüft (nur das Lesen der Antworten und des Quelltexts der
   Oberfläche), die Box kann eine Zwei-Faktor-Bestätigung verlangen, siehe
@@ -1932,11 +1936,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `4858ae5d6ba888d4c18dcff33a388c1a1fd0edaec313f0ffcbc107935250cd4c` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `d1e6fa0599841e5a45a8251e01ff6ad59c1b25561f1f0f308504aa7b08d1d10a` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `7db478c67dbffc76ca65c65e9a84bfdc9e044956ce21d3f0405dde6efb62ae27` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `51bbdaa7c1bae831b9f34fec0318e740d5388acf3698a409d16487498fc7ac57` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `d347e062f05a4b2073710f76b4a9e5958551fe066f466c217e220bcc69ff5064` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `27050c69cf1fd32466c9a5b31b28f454857d797ab5c94ba98002cae3102ae1a5` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `f9778d657e4340dfffda3781a811a8d63bf05ff9b9d4ce7dc2e17917d0fe26ee` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `cbc1fb58e5edb2c89d2938442a4df9beae1ca57c935b69b40a5fb06c15881ad0` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `7b95cf41ca3482a1ed758e02dd0e26d22ee25ecad2c9511ea677b1de047fdaf8` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `053357730a5a8b40143a4570e0f0f0af28fb6fe2687afb54114985d1c93b422e` |
 
 ## Entwicklung und Tests
 
@@ -1974,6 +1978,17 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.2 – Meine smarte Welt, Fehlerkorrekturen
+
+- **Neu:** Fehler melden und Rückmeldung im Fenster, mit Bild-Upload und Hinweis aufs Ticketsystem; Bereich „Meine smarte Welt“ in den Einstellungen der Karte.
+- **Verbessert:** Die Liste der experimentellen Funktionen ist aufgeklappt; Kennzeichnung auch bei MAC-Filter.
+- **Behoben:** Lange Gerätenamen drückten in der Mesh-Liste die Werte senkrecht zusammen.
+- **Behoben (nicht an echter Anlage geprüft):** Geräte-Fotos konnten mit „HTTP 400“ scheitern, wenn der Upload in Teilen ankam.
+- **Behoben:** FRITZ!Box 5690 Pro: Alle WLAN-Geräte erschienen als 6 GHz (#48).
+- **Behoben:** Ein per WLAN verbundenes Gerät konnte als Switch erscheinen.
+- **Verbessert:** Bei Tri-Band-Boxen stehen beide 5-GHz-Kanäle im Attribut `alle_kanaele` und im Reiter WLAN (#49).
+- **Geprüft:** 6-GHz-Schalter, Steuerung, Online-Monitor, WLAN-Qualität, eigene Switches und Ports, Tracker-Muster, Repeater-Rate, feste IP ändern, ungenutzte Verbindungen, Zugangsprofile, CPU/RAM/Temperatur, Mesh-Neustart.
 
 ### 2.3.1 – 6 GHz schalten, Kennzeichnung experimenteller Funktionen
 
@@ -2236,7 +2251,7 @@ synthetische Daten (`tests/`).
   Dienst (`list_access_profiles`, `get_access_profile`, `set_access_profile`), auch **zeitweise**
   (`minutes`, danach automatische Rückstellung, übersteht Neustarts). Option standardmäßig aus.
   Läuft über die Weboberfläche der Box (nicht TR-064) und ist an keiner Box geprüft, siehe
-  [Kindersicherung](#kindersicherung-zugangsprofile-experimentell).
+  [Kindersicherung](#kindersicherung-zugangsprofile).
 - `set_internet_access` hat jetzt ebenfalls `minutes` (Sperre mit Frist).
 - Skript-Blueprint „Zugangsprofil zeitweise wechseln“.
 

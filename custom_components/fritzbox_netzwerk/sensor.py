@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0bda537174ac74d537e9d3873b732be979bb582aa73396b7326bccb04c855430
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 36d35fe80ff044839342ee72fcb0ec87fccf460b65dce8c1ecc3705fd4e868b0
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -418,7 +418,7 @@ class FritzboxNetzwerkGeraeteSensor(FritzboxNetzwerkBase):
             "connection": data.get("connection"),
             # 2.3.0: WLAN-Qualitaet (experimentell) - Zustand und Funkkanaele fuer die Karte.
             "wlan_quality": (
-                {"channels": self.coordinator.wifi_channels}
+                {"channels": self.coordinator.wifi_channels, "channel_lists": self.coordinator.wifi_channel_lists}
                 if self.coordinator.wlan_quality_enabled
                 else None
             ),
@@ -854,6 +854,10 @@ class FritzboxNetzwerkChannelSensor(FritzboxNetzwerkBase):
     @property
     def native_value(self) -> int | None:
         return self.coordinator.wifi_channels.get(self._band)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, list[int]]:
+        return {"alle_kanaele": self.coordinator.wifi_channel_lists.get(self._band, [])}
 
     @property
     def available(self) -> bool:

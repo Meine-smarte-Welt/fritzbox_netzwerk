@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 357bd3abba536f679a9f8ea7f3905b93896c196e9dda2727953400ebbf5eb24a
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): a501324251c0ff77ce93a6e71665b2c943ee88252b9ee8ed40ba270200ebbf29
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -165,7 +165,7 @@ from .hosts import (
     upnp_error_code,
     validate_custom_oui_lines,
     wan_kind,
-    wlan_bands,
+    resolve_bands,
 )
 from .blueprints_install import install_blueprints
 from .mesh_topology import fetch_mesh
@@ -323,6 +323,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # 2.3.0: Signalwerte je Geraet und Funkkanal je Band.
         self._wifi_values: dict[str, dict[str, int]] = {}
         self._wifi_channels: dict[str, int] = {}
+        self._wifi_channel_lists: dict[str, list[int]] = {}
 
         # Mesh-Topologie (Idee 5 aus feature-ideen.md): wird nur abgefragt,
         # wenn im VORIGEN Zyklus ein Repeater in der Hostliste stand - ein
@@ -792,6 +793,11 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Aktueller Funkkanal je Band (``"2.4"``/``"5"``/``"6"``)."""
         return dict(self._wifi_channels)
 
+    @property
+    def wifi_channel_lists(self) -> dict[str, list[int]]:
+        """Alle Funkkanaele je Band (Tri-Band: zwei in 5 GHz)."""
+        return {band: list(values) for band, values in self._wifi_channel_lists.items()}
+
     def _fetch(
         self,
     ) -> tuple[
@@ -981,10 +987,10 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         beim ersten Mal gelesen. Jeder Fehler ist hier harmlos: es fehlt dann
         nur die Bandangabe, die Aktualisierung der Geraeteliste laeuft weiter.
         """
-        bands: dict[str, str] = {}
-        explicit: set[str] = set()
+        lists: list[tuple[str, int, list[dict[str, str]]]] = []
         values: dict[str, dict[str, int]] = {}
         channels: dict[str, int] = {}
+        all_channels: dict[str, list[int]] = {}
         fc = self.fritz_hosts.fc
         for index in range(1, WLAN_BAND_MAX_SERVICE + 1):
             if index in self._wlan_service_absent:
@@ -996,12 +1002,18 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self._wlan_service_band[index] = frequency_band(
                         info.get("NewX_AVM-DE_FrequencyBand")
                     )
-                if self.wlan_quality_enabled and self._wlan_service_band[index]:
-                    # Der Kanal wechselt (z. B. nach Stoerungen), daher jedes Mal lesen (#49).
+                current = 0
+                if self._wlan_service_band[index]:
+                    # Der Kanal wechselt (z. B. nach Stoerungen), daher jedes Mal lesen (#48, #49).
                     info = self.call_action(service, "GetInfo")
-                    channel = as_int(info.get("NewChannel"), 0)
-                    if channel > 0 and as_bool(info.get("NewEnable")):
-                        channels.setdefault(self._wlan_service_band[index], channel)
+                    if as_bool(info.get("NewEnable")):
+                        current = max(as_int(info.get("NewChannel"), 0), 0)
+                if current and self.wlan_quality_enabled:
+                    band = self._wlan_service_band[index]
+                    channels.setdefault(band, current)
+                    # Tri-Band-Boxen funken zweimal in 5 GHz (#49).
+                    if current not in all_channels.setdefault(band, []):
+                        all_channels[band].append(current)
                 path = list_path(
                     self.call_action(service, "X_AVM-DE_GetWLANDeviceListPath")
                 )
@@ -1017,14 +1029,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         continue
                     text = response.text
                 devices = parse_wlan_device_list(text)
-                # Eine Angabe eines Funkmoduls mit bekanntem Band hat Vorrang vor
-                # der aus der Kanalnummer geschaetzten (Gast-WLAN, Issue #48).
-                for key, band in wlan_bands(devices, self._wlan_service_band[index]).items():
-                    if self._wlan_service_band[index]:
-                        bands[key] = band
-                        explicit.add(key)
-                    elif key not in explicit:
-                        bands[key] = band
+                lists.append((self._wlan_service_band[index], current, devices))
                 if self.wlan_quality_enabled:
                     values.update(signal_values(devices))
             except FritzServiceError:
@@ -1040,7 +1045,8 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 _LOGGER.debug("WLAN-Band (%s) nicht ermittelbar: %s", service, err)
         self._wifi_values = values
         self._wifi_channels = channels
-        return bands
+        self._wifi_channel_lists = all_channels
+        return resolve_bands(lists)
 
     def _fetch_mesh_topology(self) -> dict[str, dict[str, Any]]:
         """"Verbunden ueber" und Verbindungsrate je Geraet (Idee 5 aus feature-ideen.md).

@@ -7,7 +7,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.3.1-blue)
+![Version](https://img.shields.io/badge/Version-2.3.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -28,8 +28,8 @@ Una integración de Home Assistant que muestra todos los dispositivos de la red 
 - [Eventos](#eventos)
 - [Mesh y repetidores](#mesh-y-repetidores)
 - [Filtro MAC y emparejamiento](#filtro-mac-y-emparejamiento)
-- [Control parental: perfiles de acceso (experimental)](#control-parental-perfiles-de-acceso-experimental)
-- [CPU y RAM de la caja (experimental)](#cpu-y-ram-de-la-caja-experimental)
+- [Control parental: perfiles de acceso](#control-parental-perfiles-de-acceso)
+- [CPU y RAM de la caja](#cpu-y-ram-de-la-caja)
 - [Ajustes DNS (experimental)](#ajustes-dns-experimental)
 - [Dirección IP estática (experimental)](#dirección-ip-estática-experimental)
 - [Centro de notificaciones (opcional)](#centro-de-notificaciones-opcional)
@@ -153,19 +153,19 @@ Mediante *Configurar* en la integración:
 | Registrar la banda Wi-Fi por dispositivo | activado | Lee los dispositivos conectados por red Wi-Fi para que la tarjeta muestre la banda |
 | Crear rastreadores de dispositivos | desactivado | Un `device_tracker` por dispositivo de red |
 | Crear repetidores como dispositivos propios | activado | Un dispositivo de Home Assistant por repetidor AVM, sensor mesh, botón «reiniciar todo» |
-| Control de la FRITZ!Box (experimental) | desactivado | Interruptor Wi-Fi, interruptor del filtro MAC, botón de emparejamiento, botones de reconexión/reinicio |
+| Control de la FRITZ!Box | desactivado | Interruptor Wi-Fi, interruptor del filtro MAC, botón de emparejamiento, botones de reconexión/reinicio |
 | Servicio Wi-Fi de invitados (desde 1.9.1) | Automático | Número (1–4) del servicio Wi-Fi de la caja que es la red de invitados. «Automático» lo detecta solo; cámbialo únicamente si el interruptor de invitados o el código QR muestran la red equivocada |
 | Comprobar a diario si hay una versión nueva | activado | Consulta GitHub una vez al día por la última versión; no se envían datos sobre ti ni sobre la caja |
-| Controlar los perfiles de acceso del control parental (experimental) | desactivado | Activa los servicios y la selección de perfil en la ventana de detalles |
+| Controlar los perfiles de acceso del control parental | desactivado | Activa los servicios y la selección de perfil en la ventana de detalles |
 | Cambiar los ajustes DNS de la caja (experimental) | desactivado | Permite que `set_dns_settings` escriba; la lectura y la vista previa siempre funcionan |
 | Establecer dirección IP estática (experimental) | desactivado | Permite que `set_static_ip` y el botón de la tarjeta escriban; la vista previa (`dry_run`) siempre funciona |
-| Leer CPU y RAM de la caja (experimental) | desactivado | Tres sensores de la interfaz web de la caja |
+| Leer CPU y RAM de la caja | desactivado | Tres sensores de la interfaz web de la caja |
 | Crear dispositivos de red como dispositivos propios | desactivado | Un dispositivo HA por dispositivo seleccionado, elegido por patrón |
 | Enviar mensajes al centro de notificaciones (desde 2.0.0) | activado | Interruptor principal de la conexión opcional, véase [Centro de notificaciones](#centro-de-notificaciones-opcional) |
 | Tipos de mensaje a enviar (desde 2.0.0) | todos | Qué tipos de mensaje van al centro de notificaciones (conexión perdida, dispositivo vigilado sin conexión, dispositivo nuevo) |
 | Duración del emparejamiento | 5 min | Cuánto tiempo permanece desactivado el filtro MAC durante el emparejamiento (1–120 min) |
 | «Perdido» tras (días) (desde 2.0.2) | 7 | Un dispositivo sin conexión y no visto desde hace más de estos días se considera «perdido» (filtro, marca, sensor). 0 = desactivado. Se puede desactivar por dispositivo en la ventana con «Ignorar estado sin conexión» |
-| Permitir eliminar conexiones no utilizadas (experimental, desde 2.0.2) | desactivado | Habilita el servicio `remove_unused_connections` y el botón «Liberar IP no utilizadas» de la tarjeta |
+| Permitir eliminar conexiones no utilizadas (desde 2.0.2) | desactivado | Habilita el servicio `remove_unused_connections` y el botón «Liberar IP no utilizadas» de la tarjeta |
 | Detectar FRITZ!Box en cascada como estación intermedia (experimental, desde 2.1.2) | desactivado | Una FRITZ!Box conectada por cable detrás de otra cuenta en el mapa mesh como estación intermedia con una sola conexión por cable (símbolo de router). Sin verificar; sin la opción, la detección de switches funciona como en 2.1.0 |
 | Device trackers para dispositivos de red (patrón, desde 2.2.0) | vacío = todos | Como en «Dispositivos de red como dispositivos»: solo los dispositivos que coinciden con el patrón (IP, MAC, nombre, nombre de host, etiqueta; `*` comodín, `!` excluye) reciben un device tracker. Los existentes se conservan (issue #42). |
 
@@ -230,7 +230,13 @@ La interfaz de la tarjeta sigue disponible en alemán, inglés y neerlandés.
 
 ## Comentarios y privacidad
 
-Comentarios y deseos: **https://feedback.meinesmartewelt.de/**. La tarjeta **no envía nada por sí sola**: solo tras abrir ✓, ✕ o uno de los botones de comentarios y pulsar enviar se transmiten el tipo, el nombre del proyecto, la versión, la función, la versión de Home Assistant y tu texto (se muestran antes). No se incluyen nombres de dispositivos ni direcciones IP o MAC; no los escribas tampoco. Además, la integración consulta GitHub una vez al día la última versión (se puede desactivar).
+Comentarios y deseos: **https://feedback.meinesmartewelt.de/**.
+
+La tarjeta **no envía nada por sí sola**. ✕ y los botones de comentarios abren esa página en una ventana; solo se carga tras tu clic (el servidor ve entonces tu dirección IP, como en cualquier visita). La dirección contiene el tipo, el proyecto, la versión, la función y la versión de Home Assistant; tu texto y hasta tres imágenes solo salen al enviar. Con ✓ una ventana muestra antes lo que se enviará. La tarjeta no incluye nombres de dispositivos ni direcciones IP o MAC; no los escribas y revisa tus capturas. Además, la integración consulta GitHub una vez al día la última versión (se puede desactivar).
+
+**Ayuda individual:** [mis tickets](https://meinesmartewelt.de/meine-tickets)
+
+**Meine smarte Welt** – seguirme apoya mi trabajo: [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
 
 ---
 
@@ -238,11 +244,11 @@ Comentarios y deseos: **https://feedback.meinesmartewelt.de/**. La tarjeta **no 
 
 Con *Control de la FRITZ!Box* activado obtienes `switch.<name>_mac_filter` (activado/desactivado de forma permanente) y `button.<name>_pairing_starten` (desactiva el filtro durante el tiempo configurado y lo **vuelve a activar automáticamente**). Los servicios `set_mac_filter` y `start_pairing` hacen lo mismo desde automatizaciones. Experimental.
 
-## Control parental: perfiles de acceso (experimental)
+## Control parental: perfiles de acceso
 
 La integración **cambia entre perfiles de acceso existentes** (Internet → Filtros → Perfiles de acceso); los sigues creando y editando en la FRITZ!Box. Activa la opción y usa la fila **Perfil de acceso** en la ventana de detalles o los servicios `list_access_profiles`, `get_access_profile`, `set_access_profile`. Con un número de minutos, el perfil se aplica solo ese tiempo y después se restablece el anterior. La fila puede ocultarse con `show_parental: false`. Usa la interfaz web no documentada, no TR-064.
 
-## CPU y RAM de la caja (experimental)
+## CPU y RAM de la caja
 
 La opción «Leer CPU y RAM de la caja (experimental)» (desactivada por defecto) crea tres sensores: carga de CPU, carga de RAM, temperatura de la CPU. Proceden de la página `ecoStat` de la interfaz web, no de TR-064; sin verificar en ninguna caja – compáralos con Sistema → Monitor de energía.
 
@@ -383,13 +389,13 @@ Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional 
 | `wake_on_lan` | Despertar un dispositivo |
 | `set_internet_access` (experimental) | Bloquear/permitir el acceso a Internet de un dispositivo |
 | `set_mac_filter`, `start_pairing` (experimental) | Filtro MAC Wi-Fi y emparejamiento temporal |
-| `reboot_mesh` (experimental) | Reiniciar repetidores y caja |
+| `reboot_mesh` | Reiniciar repetidores y caja |
 | `gast_wlan_info` | Datos del Wi-Fi de invitados (para el código QR); desde 1.9.0 se detecta el servicio de invitados y un `service` opcional (1-4) puede forzarlo; desde 1.9.1 la tarjeta transmite el número conocido y el ajuste «Servicio Wi-Fi de invitados» puede fijarlo |
 | `set_device_note` | Etiqueta, nota y marca «reservado» (solo se guarda en Home Assistant) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (desde 2.2.0) | Asignación mesh manual (solo en Home Assistant, administradores) |
-| `remove_unused_connections` (experimental, desde 2.0.2) | Ejecuta «Eliminar todas las conexiones no utilizadas» en la caja; `dry_run` muestra una vista previa. Para escribir hace falta la opción *Permitir eliminar conexiones no utilizadas*. `set_device_note` también admite `lost_ignore` |
+| `remove_unused_connections` (desde 2.0.2) | Ejecuta «Eliminar todas las conexiones no utilizadas» en la caja; `dry_run` muestra una vista previa. Para escribir hace falta la opción *Permitir eliminar conexiones no utilizadas*. `set_device_note` también admite `lost_ignore` |
 | `mark_devices_reserved` | Marcar muchos dispositivos como «reservados» por patrón de IP (solo en Home Assistant; `dry_run` muestra una vista previa) |
-| `list_access_profiles`, `get_access_profile`, `set_access_profile` (experimental) | Perfiles del control parental |
+| `list_access_profiles`, `get_access_profile`, `set_access_profile` | Perfiles del control parental |
 | `get_dns_settings`, `set_dns_settings` (experimental) | Ajustes DNS de la caja |
 | `set_static_ip` (experimental) | Dirección IPv4 fija para un dispositivo |
 | `install_blueprints`, `update_oui` | Instalar blueprints, actualizar la lista de fabricantes |
@@ -454,6 +460,17 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.3.2 – Meine smarte Welt, correcciones
+
+- **Nuevo:** comentarios en una ventana con imágenes y enlace al sistema de tickets; sección “Meine smarte Welt” en los ajustes.
+- **Mejorado:** la lista de funciones experimentales aparece desplegada; el filtro MAC también está marcado.
+- **Corregido:** los nombres largos aplastaban los valores en la lista mesh.
+- **Corregido (sin probar en una instalación real):** las fotos podían fallar con “HTTP 400”.
+- **Corregido:** FRITZ!Box 5690 Pro: todos los dispositivos Wi-Fi aparecían como 6 GHz (#48).
+- **Corregido:** un dispositivo conectado por Wi-Fi podía aparecer como switch.
+- **Mejorado:** en cajas tribanda se muestran los dos canales de 5 GHz (#49).
+- **Confirmado:** interruptor de 6 GHz, controles, monitor en línea, calidad Wi-Fi, switches y puertos propios, patrón de rastreadores, velocidad de repetidores, cambio de IP fija, conexiones sin usar, perfiles de acceso, CPU/RAM/temperatura, reinicio mesh.
 
 ### 2.3.1 – conmutar 6 GHz, marcas de funciones experimentales
 

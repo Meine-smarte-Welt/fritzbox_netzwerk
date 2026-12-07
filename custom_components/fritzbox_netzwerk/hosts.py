@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2be2715ac5f45f6c707eb22b031fc21977275fc946235a55435a3049d4dda16d
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 18553d163450e7d67818a24d93063adae653fc1d262e49a8527ca52ed233deb7
 """Aufbereitung der FRITZ!Box-Hostliste.
 
 Dieses Modul enthaelt bewusst KEINE Home-Assistant- und keine
@@ -725,6 +725,46 @@ def device_band(service_band: str, channel: Any) -> str:
     dieselben Nummern wie 2,4-GHz-Kanaele (Issue #48).
     """
     return service_band or band_from_channel(channel)
+
+
+def resolve_bands(
+    lists: list[tuple[str, int, list[dict[str, str]]]],
+) -> dict[str, str]:
+    """Band je WLAN-Geraet aus den Listen aller Funkmodule (``mac_key`` -> Band).
+
+    ``lists`` enthaelt je Dienst (Band, aktueller Kanal, Geraeteliste). Manche Boxen
+    liefern ueber jeden Dienst dieselbe Liste aller Geraete (Issue #48, 5690 Pro). Dann
+    darf nicht der zuletzt gelesene Dienst gewinnen, sondern es zaehlt der Kanal des Geraets:
+    passt er zum Kanal genau eines Bandes, ist es dieses. Sonst gilt das Band, wenn nur ein
+    Funkmodul das Geraet fuehrt; sonst entscheidet die Kanalnummer. Bleibt es mehrdeutig,
+    gibt es keine Angabe (die Mesh-Liste kann sie ergaenzen).
+    """
+    seen: dict[str, tuple[set[str], int]] = {}
+    for band, _channel, devices in lists:
+        for entry in devices or []:
+            key = mac_key(entry.get("AssociatedDeviceMACAddress"))
+            if not key:
+                continue
+            bands, channel = seen.get(key, (set(), 0))
+            if band:
+                bands.add(band)
+            seen[key] = (bands, channel or as_int(entry.get("AssociatedDeviceChannel"), 0))
+    result: dict[str, str] = {}
+    for key, (bands, channel) in seen.items():
+        matches = {band for band, current, _ in lists if band and channel and current == channel}
+        if len(matches) == 1:
+            found = next(iter(matches))
+        elif len(bands) == 1:
+            found = next(iter(bands))
+        else:
+            found = band_from_channel(channel)
+            if bands and found not in bands:
+                found = ""
+            if len(matches) > 1:
+                found = ""
+        if found:
+            result[key] = found
+    return result
 
 
 def list_path(result: dict[str, Any] | None) -> str:

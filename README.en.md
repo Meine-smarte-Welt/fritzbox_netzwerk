@@ -7,7 +7,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.3.1-blue)
+![Version](https://img.shields.io/badge/Version-2.3.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -30,8 +30,8 @@ A Home Assistant integration that puts every device in the FRITZ!Box home networ
 - [Mesh and repeaters](#mesh-and-repeaters)
 - [Mesh assignment and device photos](#mesh-assignment-and-device-photos-since-220)
 - [MAC filter and pairing](#mac-filter-and-pairing)
-- [Parental control: access profiles (experimental)](#parental-control-access-profiles-experimental)
-- [CPU and RAM of the box (experimental)](#cpu-and-ram-of-the-box-experimental)
+- [Parental control: access profiles](#parental-control-access-profiles)
+- [CPU and RAM of the box](#cpu-and-ram-of-the-box)
 - [DNS settings (experimental)](#dns-settings-experimental)
 - [Static IP address (experimental)](#static-ip-address-experimental)
 - [The dashboard card](#the-dashboard-card)
@@ -154,19 +154,19 @@ Via *Configure* on the integration:
 | Record Wi-Fi band per device | on | Reads the connected devices per Wi-Fi network so the card can show the band |
 | Create device trackers | off | One `device_tracker` per network device |
 | Create repeaters as own devices | on | One Home Assistant device per AVM repeater, mesh sensor, “restart all” button |
-| FRITZ!Box control (experimental) | off | Wi-Fi switch, MAC filter switch, pairing button, reconnect/restart buttons |
+| FRITZ!Box control | off | Wi-Fi switch, MAC filter switch, pairing button, reconnect/restart buttons |
 | Guest Wi-Fi service (since 1.9.1) | Automatic | Number (1–4) of the box's Wi-Fi service that is the guest network. “Automatic” detects it itself; only change it if the guest switch or QR code shows the wrong network |
 | Check daily for a new version | on | Asks GitHub once a day for the latest version; no data about you or the box is sent |
-| Control parental-control access profiles (experimental) | off | Enables the services and the profile selection in the popup |
+| Control parental-control access profiles | off | Enables the services and the profile selection in the popup |
 | Change DNS settings of the box (experimental) | off | Allows `set_dns_settings` to write; reading and the preview always work |
 | Set static IP address (experimental) | off | Allows `set_static_ip` and the card button to write; the preview (`dry_run`) always works |
-| Read CPU and RAM of the box (experimental) | off | Three sensors from the box web interface |
+| Read CPU and RAM of the box | off | Three sensors from the box web interface |
 | Create network devices as own devices | off | One HA device per selected device, selected by pattern |
 | Send messages to the Notification Center (since 2.0.0) | on | Master switch for the optional connection, see [Notification Center](#notification-center-optional) |
 | Message types to send (since 2.0.0) | all | Which message types go to the Notification Center (connection lost, monitored device offline, new device) |
 | Pairing duration | 5 min | How long the MAC filter stays off during pairing (1–120 min) |
 | Mark as “lost” after (days) (since 2.0.2) | 7 | A device that is offline and has not been seen for more than this many days counts as “lost” (filter, mark, sensor). 0 = off. Switch it off per device in the popup with “Ignore offline status” |
-| Allow removing unused connections (experimental, since 2.0.2) | off | Enables the `remove_unused_connections` service and the “Release unused IPs” button in the card |
+| Allow removing unused connections (since 2.0.2) | off | Enables the `remove_unused_connections` service and the “Release unused IPs” button in the card |
 | Detect cascaded FRITZ!Boxes as intermediate stations (experimental, since 2.1.2) | off | A FRITZ!Box connected by cable behind another one counts as an intermediate station in the mesh map with a single cable link (router icon). Unverified; without the option the switch detection works as in 2.1.0 |
 | Device trackers for network devices (pattern, since 2.2.0) | empty = all | Like “Network devices as devices”: only devices matching the pattern (IP, MAC, name, host name, label; `*` wildcard, `!` excludes) get a device tracker. Existing trackers stay (issue #42). |
 
@@ -229,7 +229,13 @@ Everything in this section is **experimental** (see [EXPERIMENTELL.md](EXPERIMEN
 
 ## Feedback and privacy
 
-Feedback and wishes: **https://feedback.meinesmartewelt.de/**. The card sends **nothing on its own**: only after you open ✓, ✕, *Give feedback* or *Request a feature* and press *Send*, it transmits the kind, project name, version, feature, Home Assistant version and your text (shown to you beforehand). No device names, IP or MAC addresses are included; please do not type them in. Apart from that the integration asks GitHub once a day for the latest version (can be turned off).
+Feedback and wishes: **https://feedback.meinesmartewelt.de/**.
+
+The card sends **nothing on its own**. ✕, *Give feedback* and *Request a feature* open that page in a popup; it is loaded only after your click (the server then sees your IP address, as with any page visit). The address carries the kind, project name, version, feature and Home Assistant version; your text and up to three images are sent only when you submit. For ✓ a small window shows what will be sent. The card includes no device names, IP or MAC addresses; please do not enter them and check your screenshots. Apart from that the integration asks GitHub once a day for the latest version (can be turned off).
+
+**Individual help:** [my tickets](https://meinesmartewelt.de/meine-tickets)
+
+**Meine smarte Welt** – following supports my work: [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
 
 ---
 
@@ -237,11 +243,11 @@ Feedback and wishes: **https://feedback.meinesmartewelt.de/**. The card sends **
 
 With *FRITZ!Box control* enabled you get `switch.<name>_mac_filter` (permanently on/off) and `button.<name>_pairing_starten` (switch the filter off for the set time, then **automatically back on**). Service `set_mac_filter` and `start_pairing` do the same from automations. Experimental.
 
-## Parental control: access profiles (experimental)
+## Parental control: access profiles
 
 The integration **switches between existing access profiles** (Internet → Filters → Access profiles); you still create and edit them in the FRITZ!Box. Enable the option, then use the row **Access profile** in the device popup or the services `list_access_profiles`, `get_access_profile`, `set_access_profile`. With a number of minutes the profile applies only that long, then the previous one is restored. The row can be hidden with `show_parental: false`. Uses the undocumented web interface, not TR-064.
 
-## CPU and RAM of the box (experimental)
+## CPU and RAM of the box
 
 The option “Read CPU and RAM of the box (experimental)” (off by default) creates three sensors: CPU load, RAM load, CPU temperature. They come from the web interface page `ecoStat`, not TR-064; not verified on any box – compare with System → Energy monitor.
 
@@ -399,13 +405,13 @@ If several boxes are set up, all services accept an optional field `config_entry
 | `wake_on_lan` | Wake a device |
 | `set_internet_access` (experimental) | Block/allow internet access of a device |
 | `set_mac_filter`, `start_pairing` (experimental) | Wi-Fi MAC filter and temporary pairing |
-| `reboot_mesh` (experimental) | Restart repeaters and box |
+| `reboot_mesh` | Restart repeaters and box |
 | `gast_wlan_info` | Guest Wi-Fi data (for the QR code); since 1.9.0 the guest service is detected and an optional `service` (1-4) can force it; since 1.9.1 the card passes the known number and the setting “Guest Wi-Fi service” can fix it |
 | `set_device_note` | Label, note and “reserved” marker (stored in Home Assistant only) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (since 2.2.0) | Manual mesh assignment (stored in Home Assistant only, administrators) |
-| `remove_unused_connections` (experimental, since 2.0.2) | Run “Remove all unused connections” in the box; `dry_run` previews. The option *Allow removing unused connections* is required to write. `set_device_note` also takes `lost_ignore` |
+| `remove_unused_connections` (since 2.0.2) | Run “Remove all unused connections” in the box; `dry_run` previews. The option *Allow removing unused connections* is required to write. `set_device_note` also takes `lost_ignore` |
 | `mark_devices_reserved` | Mark many devices as “reserved” by IP pattern (stored in Home Assistant only; `dry_run` previews) |
-| `list_access_profiles`, `get_access_profile`, `set_access_profile` (experimental) | Parental-control profiles |
+| `list_access_profiles`, `get_access_profile`, `set_access_profile` | Parental-control profiles |
 | `get_dns_settings`, `set_dns_settings` (experimental) | DNS settings of the box |
 | `set_static_ip` (experimental) | Fixed IPv4 address for a device |
 | `install_blueprints`, `update_oui` | Install blueprints, update the manufacturer list |
@@ -470,6 +476,17 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.3.2 – Meine smarte Welt, fixes
+
+- **New:** feedback in a popup with image upload and a link to the ticket system; “Meine smarte Welt” section in the card settings.
+- **Improved:** the list of experimental features is expanded; the MAC filter is labelled too.
+- **Fixed:** long device names squeezed the values in the mesh list into a vertical column.
+- **Fixed (not verified on a real installation):** device photos could fail with “HTTP 400” when the upload arrived in pieces.
+- **Fixed:** FRITZ!Box 5690 Pro: all Wi-Fi devices were shown as 6 GHz (#48).
+- **Fixed:** a device connected via Wi-Fi could appear as a switch.
+- **Improved:** on tri-band boxes both 5 GHz channels are shown in the attribute `alle_kanaele` and the WLAN tab (#49).
+- **Confirmed:** 6 GHz switch, controls, online monitor, Wi-Fi quality, own switches and ports, tracker pattern, repeater rate, changing a fixed IP, unused connections, access profiles, CPU/RAM/temperature, mesh restart.
 
 ### 2.3.1 – switch 6 GHz, labels for experimental features
 

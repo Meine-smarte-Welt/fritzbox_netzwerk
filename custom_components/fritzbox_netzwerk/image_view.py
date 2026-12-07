@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ec83b404f64352ca176cdef1333ad350cf1610b94ee194dd19f5cba18b6378d9
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0ecc55d3795e10d8b5c550206f2d3bf0d7d0178808ea0bcc61ccad9884e258f3
 """HTTP-Zugang fuer Geraetebilder (2.2.0): Abrufen, Hochladen, Entfernen.
 
 ``GET    /api/fritzbox_netzwerk/image/<entry_id>/<mac>``  - Bild (jeder angemeldete Nutzer)
@@ -64,9 +64,13 @@ class DeviceImageView(HomeAssistantView):
         length = request.content_length
         if length is not None and length > IMAGE_MAX_UPLOAD_BYTES:
             return web.Response(status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE, text="Bild zu gross")
-        data = await request.content.read(IMAGE_MAX_UPLOAD_BYTES + 1)
-        if len(data) > IMAGE_MAX_UPLOAD_BYTES:
-            return web.Response(status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE, text="Bild zu gross")
+        # read(n) liefert nur, was gerade angekommen ist - deshalb bis zum Ende einlesen.
+        buffer = bytearray()
+        async for chunk in request.content.iter_chunked(64 * 1024):
+            buffer.extend(chunk)
+            if len(buffer) > IMAGE_MAX_UPLOAD_BYTES:
+                return web.Response(status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE, text="Bild zu gross")
+        data = bytes(buffer)
         try:
             version = await coordinator.async_set_device_image(key, data)
         except ImageError as err:

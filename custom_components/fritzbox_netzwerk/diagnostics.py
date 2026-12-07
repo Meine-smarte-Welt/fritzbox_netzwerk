@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 3b1728c453144e4fc048b99ce19dad3de0d881530d0e27b3f53412e14ed31447
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1d161eedb84497a20fccc98a640863a40d2c267c195418cab7945c993950ae39
 """Diagnose-Export fuer fritzbox_netzwerk (Idee 15 aus feature-ideen.md).
 
 Liefert die Angaben, die zur Fehlersuche bei einer GitHub-Issue-Meldung am
@@ -137,6 +137,7 @@ async def async_get_config_entry_diagnostics(
                 "connection": data.get("connection"),
                 "wlan": data.get("wlan"),
                 "wlan_channels": coordinator.wifi_channels,
+                "wlan_channel_lists": coordinator.wifi_channel_lists,
                 "mesh": data.get("mesh"),
                 # Mesh-Karte: was die Box meldet (Knoten, Verbindungen, Uplinks - ohne Namen und
                 # Adressen) und wie die Karte die Repeater daraus einordnet.

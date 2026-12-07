@@ -67,25 +67,25 @@
           "track_wlan_band": "WLAN-Band je Gerät erfassen (2,4 / 5 / 6 GHz)",
           "enable_device_tracker": "Geräte-Tracker anlegen",
           "enable_repeaters": "Repeater als eigene Geräte anlegen",
-          "enable_controls": "FRITZ!Box-Steuerung (experimentell)",
+          "enable_controls": "FRITZ!Box-Steuerung",
           "guest_service": "Gast-WLAN-Dienst",
           "pairing_minutes": "Pairing-Dauer (Minuten)",
           "ip_ranges": "IP-Bereiche (Name=Muster, eine Zeile je Bereich)",
           "enable_host_devices": "Netzwerkgeräte als eigene Geräte anlegen",
           "host_device_filter": "Auswahl der Geräte (IP-Muster)",
-          "enable_system_stats": "CPU und RAM der Box lesen (experimentell)",
+          "enable_system_stats": "CPU und RAM der Box lesen",
           "enable_traffic": "Datenverbrauch je Gerät erfassen (experimentell)",
           "traffic_unit": "Einheit der Messwerte des Online-Monitors",
-          "enable_parental_control": "Zugangsprofile der Kindersicherung steuern (experimentell)",
+          "enable_parental_control": "Zugangsprofile der Kindersicherung steuern",
           "check_updates": "Täglich auf neue Version prüfen",
           "enable_dns_settings": "DNS-Einstellungen der Box ändern (experimentell)",
           "enable_static_ip": "Statische IP-Adresse setzen (experimentell)",
           "nc_enabled": "Meldungen an das Notification Center senden",
           "nc_types": "Gesendete Meldungsarten",
           "lost_after_days": "„Verloren“ nach (Tagen)",
-          "enable_cleanup": "Ungenutzte Verbindungen entfernen erlauben (experimentell)",
+          "enable_cleanup": "Ungenutzte Verbindungen entfernen erlauben",
           "enable_cascade_detection": "Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell)",
-          "device_tracker_filter": "Auswahl der Tracker (IP, MAC oder Name) (experimentell)",
+          "device_tracker_filter": "Auswahl der Tracker (IP, MAC oder Name)",
           "enable_wlan_quality": "WLAN-Qualität und Funkkanäle (experimentell)"
         },
         "data_description": {
@@ -395,7 +395,7 @@
       }
     },
     "reboot_mesh": {
-      "name": "Mesh neu starten (experimentell)",
+      "name": "Mesh neu starten",
       "description": "Startet alle FRITZ!-Geräte neu: zuerst die Repeater, dann die FRITZ!Box. Nicht erreichbare Repeater werden übersprungen. Das Heimnetz ist danach für einige Minuten offline.",
       "fields": {
         "config_entry": {
@@ -459,8 +459,8 @@
       }
     },
     "list_access_profiles": {
-      "name": "Zugangsprofile auflisten (experimentell)",
-      "description": "Listet die Zugangsprofile der Kindersicherung (ID und Name). Experimentell, Option nötig.",
+      "name": "Zugangsprofile auflisten",
+      "description": "Listet die Zugangsprofile der Kindersicherung (ID und Name). Option nötig.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box",
@@ -469,8 +469,8 @@
       }
     },
     "get_access_profile": {
-      "name": "Zugangsprofil lesen (experimentell)",
-      "description": "Liefert das aktuelle Zugangsprofil eines Geräts. Experimentell, Option nötig.",
+      "name": "Zugangsprofil lesen",
+      "description": "Liefert das aktuelle Zugangsprofil eines Geräts. Option nötig.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -483,8 +483,8 @@
       }
     },
     "set_access_profile": {
-      "name": "Zugangsprofil setzen (experimentell)",
-      "description": "Weist einem Gerät ein Zugangsprofil zu, optional nur für eine bestimmte Zeit. Experimentell, Option nötig.",
+      "name": "Zugangsprofil setzen",
+      "description": "Weist einem Gerät ein Zugangsprofil zu, optional nur für eine bestimmte Zeit. Option nötig.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -623,8 +623,8 @@
       }
     },
     "remove_unused_connections": {
-      "name": "Ungenutzte Verbindungen entfernen (experimentell)",
-      "description": "Löst in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ aus (Heimnetz → Netzwerk → Netzwerkverbindungen) und meldet, welche Einträge danach fehlen. Geräte mit individuellen Einstellungen bleiben bestehen, entfernte Einträge sind nicht wiederherstellbar. Nur für Administratoren. Experimentell, Option nötig (die Vorschau mit dry_run geht immer).",
+      "name": "Ungenutzte Verbindungen entfernen",
+      "description": "Löst in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ aus (Heimnetz → Netzwerk → Netzwerkverbindungen) und meldet, welche Einträge danach fehlen. Geräte mit individuellen Einstellungen bleiben bestehen, entfernte Einträge sind nicht wiederherstellbar. Nur für Administratoren. Option nötig (die Vorschau mit dry_run geht immer).",
       "fields": {
         "dry_run": {
           "name": "Nur Vorschau",
@@ -683,8 +683,8 @@
       }
     },
     "add_mesh_switch": {
-      "name": "Eigenen Switch anlegen (experimentell)",
-      "description": "Legt für die Mesh-Karte einen Switch ohne eigene IP-Adresse an, unter den sich Geräte hängen lassen. Nur in Home Assistant gespeichert. Nur für Administratoren. Experimentell.",
+      "name": "Eigenen Switch anlegen",
+      "description": "Legt für die Mesh-Karte einen Switch ohne eigene IP-Adresse an, unter den sich Geräte hängen lassen. Nur in Home Assistant gespeichert. Nur für Administratoren.",
       "fields": {
         "name": {
           "name": "Name",
@@ -697,7 +697,7 @@
       }
     },
     "remove_mesh_switch": {
-      "name": "Eigenen Switch entfernen (experimentell)",
+      "name": "Eigenen Switch entfernen",
       "description": "Entfernt einen selbst angelegten Switch samt seinen Zuordnungen. Nur für Administratoren.",
       "fields": {
         "switch_id": {
@@ -711,8 +711,8 @@
       }
     },
     "set_mesh_port": {
-      "name": "Port notieren (experimentell)",
-      "description": "Merkt sich, an welchem Port ein Gerät oder eine Station steckt, und zeigt das in der Mesh-Karte. Nur in Home Assistant gespeichert. Nur für Administratoren. Experimentell.",
+      "name": "Port notieren",
+      "description": "Merkt sich, an welchem Port ein Gerät oder eine Station steckt, und zeigt das in der Mesh-Karte. Nur in Home Assistant gespeichert. Nur für Administratoren.",
       "fields": {
         "child": {
           "name": "Gerät oder Station",
