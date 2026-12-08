@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 36d35fe80ff044839342ee72fcb0ec87fccf460b65dce8c1ecc3705fd4e868b0
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 64470f3b719e1972fd249777659d78630e246f00bf7a8440bc726d7871749b87
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -127,7 +127,7 @@ async def async_setup_entry(
     if coordinator.lost_after_days > 0:
         async_add_entities([FritzboxNetzwerkKennzahlSensor(coordinator, entry, "lost", "verloren")])
 
-    # Idee 21 (experimentell): CPU/RAM/Temperatur aus der Weboberflaeche - nur
+    # Idee 21: CPU/RAM/Temperatur aus der Weboberflaeche - nur
     # auf ausdruecklichen Wunsch (Option), siehe webui.py.
     if coordinator.system_stats_enabled:
         async_add_entities(
@@ -277,7 +277,7 @@ async def async_setup_entry(
     _add_link_rates()
     entry.async_on_unload(coordinator.async_add_listener(_add_link_rates))
 
-    # 2.3.0 (Issue #49, experimentell): aktueller Funkkanal je Band - entsteht, sobald die Box ihn meldet.
+    # 2.3.0 (Issue #49): aktueller Funkkanal je Band - entsteht, sobald die Box ihn meldet.
     channels_known: set[str] = set()
 
     @callback
@@ -416,7 +416,7 @@ class FritzboxNetzwerkGeraeteSensor(FritzboxNetzwerkBase):
             # Live-Down/Up (kann None sein) - die Karte zeigt es in der
             # optionalen Steuerungsleiste an.
             "connection": data.get("connection"),
-            # 2.3.0: WLAN-Qualitaet (experimentell) - Zustand und Funkkanaele fuer die Karte.
+            # 2.3.0: WLAN-Qualitaet - Zustand und Funkkanaele fuer die Karte.
             "wlan_quality": (
                 {"channels": self.coordinator.wifi_channels, "channel_lists": self.coordinator.wifi_channel_lists}
                 if self.coordinator.wlan_quality_enabled
@@ -643,7 +643,7 @@ class FritzboxNetzwerkRateSensor(FritzboxNetzwerkBase):
 
 
 class FritzboxNetzwerkSystemSensor(FritzboxNetzwerkBase):
-    """CPU-Auslastung, RAM-Auslastung oder Temperatur der Box (EXPERIMENTELL).
+    """CPU-Auslastung, RAM-Auslastung oder Temperatur der Box.
 
     Die Werte kommen NICHT aus TR-064, sondern aus der Weboberflaeche der Box
     (``data.lua``, Seite ``ecoStat``) - siehe ``webui.py``. Es sind Momentwerte
@@ -838,7 +838,7 @@ class FritzboxNetzwerkBandSensor(FritzboxNetzwerkBase):
 
 
 class FritzboxNetzwerkChannelSensor(FritzboxNetzwerkBase):
-    """Funkkanal, auf dem die FRITZ!Box in einem Band gerade sendet (Issue #49, experimentell)."""
+    """Funkkanal, auf dem die FRITZ!Box in einem Band gerade sendet (Issue #49)."""
 
     _attr_icon = "mdi:access-point"
     _attr_entity_category = EntityCategory.DIAGNOSTIC

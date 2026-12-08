@@ -7,7 +7,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.3.3-blue)
+![Version](https://img.shields.io/badge/Version-2.3.4-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -88,7 +88,7 @@ Meer in de video en handleiding (Duits): [meinesmartewelt.de – FRITZ!Box Netzw
 - **Meshgroep**: FRITZ!Box en repeaters als één eenheid, knop „Alle FRITZ!-apparaten herstarten”
 - **Meshtoewijzing met slepen (sinds 2.2.0):** apparaten, switches en gecascadeerde repeaters/FRITZ!Boxen in de meshkaart aan een ander station hangen – alleen in Home Assistant opgeslagen. **Apparaatfoto's (sinds 2.2.0):** foto per apparaat uploaden of met de telefooncamera maken; verkleind tot 320 px.
 - **Wifi-MAC-filter** aan/uit en tijdelijk vrijgeven („pairing”)
-- **Ouderlijk toezicht** (experimenteel): toegangsprofielen per apparaat wisselen, ook tijdelijk
+- **Ouderlijk toezicht**: toegangsprofielen per apparaat wisselen, ook tijdelijk
 - **DNS-instellingen** van de box (sinds 1.8.0): lezen en wijzigen
 - **Statisch IP-adres** per apparaat (experimenteel, sinds 1.8.0): toewijzen met controle op dubbele adressen, knop in het detailvenster
 - **Versieweergave en updatemelding** op de besturingspagina van de kaart
@@ -213,7 +213,7 @@ De FRITZ!Box en de AVM-repeaters vormen samen het mesh. De integratie behandelt 
 
 **Apparaatfoto's.** Het apparaatpopup heeft een sectie **„Foto”** (uploaden/verwijderen alleen voor beheerders). De browser verkleint de afbeelding tot maximaal 320 px (langste zijde) en stuurt een JPEG; de server codeert opnieuw en verwijdert EXIF/GPS. Op Android en iOS/iPadOS is er ook een knop **„Camera”** die de camera-app van het apparaat opent (`<input type="file" capture>`) – dat werkt via **http en https**, omdat de pagina zelf geen cameratoegang nodig heeft. Op desktop is er alleen **„Uploaden”**. Opslag: `<config>/fritzbox_netzwerk/images/<entry_id>/<mac>.jpg`.
 
-> **Teststatus:** logica getest met gesimuleerde gegevens en in jsdom. Slepen, foto's en camera zijn **niet getest** op een echte FRITZ!Box, in een echte browser of op een telefoon.
+> **Teststatus:** apparaatfoto's getest sinds 2.3.3, handmatige mesh-toewijzing sinds 2.3.4 (feedback uit de community). Camera en slepen via touch zijn niet apart bevestigd.
 
 ## Nieuw in 2.3.0: wifi-kwaliteit, eigen switches, radiokanalen
 
@@ -241,7 +241,7 @@ De kaart verstuurt **niets uit zichzelf**. ✕, *Feedback geven* en *Wens voorst
 
 ## MAC-filter en pairing
 
-Met *FRITZ!Box-besturing* ingeschakeld krijg je `switch.<name>_mac_filter` (permanent aan/uit) en `button.<name>_pairing_starten` (filter voor de ingestelde tijd uit, daarna **automatisch weer aan**). De services `set_mac_filter` en `start_pairing` doen hetzelfde vanuit automatiseringen. Experimenteel.
+Met *FRITZ!Box-besturing* ingeschakeld krijg je `switch.<name>_mac_filter` (permanent aan/uit) en `button.<name>_pairing_starten` (filter voor de ingestelde tijd uit, daarna **automatisch weer aan**). De services `set_mac_filter` en `start_pairing` doen hetzelfde vanuit automatiseringen.
 
 ## Ouderlijk toezicht: toegangsprofielen
 
@@ -249,7 +249,7 @@ De integratie **wisselt tussen bestaande toegangsprofielen** (Internet → Filte
 
 ## CPU en RAM van de box
 
-De optie „CPU en RAM van de box lezen (experimenteel)” (standaard uit) maakt drie sensoren aan: CPU-belasting, RAM-belasting, CPU-temperatuur. Ze komen uit de webinterfacepagina `ecoStat`, niet uit TR-064; op geen enkele box getest – vergelijk met Systeem → Energiemonitor.
+De optie „CPU en RAM van de box lezen” (standaard uit) maakt drie sensoren aan: CPU-belasting, RAM-belasting, CPU-temperatuur. Ze komen uit de webinterfacepagina `ecoStat`, niet uit TR-064; getest sinds 2.3.2 – vergelijk bij twijfel met Systeem → Energiemonitor.
 
 De waarden – ook de **temperatuur** – verschijnen bovendien in de kaart op de tab *Instellingen* in het uitklapbare onderdeel *FRITZ!Box*. Staat de optie uit, dan staat daar een hint in plaats van de waarden.
 
@@ -365,7 +365,7 @@ De kaart wordt met de integratie meegeleverd (`custom:fritzbox-netzwerk-card`). 
 
 **Nieuw in 2.0.2 – verloren apparaten:** *„Verloren” na (dagen)* in de opties (standaard 7, 0 = uit): een apparaat dat offline is en langer niet is gezien, geldt als verloren. De kaart krijgt een filter **Verloren** (`filter_verloren`), een markering achter de naam (`color_lost`) en een rij in de pop-up; per apparaat schakelt *Offline-status negeren* dit uit (ook `set_device_note` met `lost_ignore`). Apparaten zonder vastgelegde tijd „laatst online” zijn nooit verloren. Alleen met testgegevens getest.
 
-**Nieuw in 2.0.2 – ongebruikte IP's vrijgeven (experimenteel):** de knop in de werkbalk voert in de FRITZ!Box *Alle ongebruikte verbindingen verwijderen* uit (Thuisnetwerk → Netwerk → Netwerkverbindingen). Verschijnt alleen met de optie *Ongebruikte verbindingen verwijderen toestaan* en vraagt om twee klikken. Verwijderde items zijn niet te herstellen. **Teststatus:** het verzoek van de webinterface (`PUT /api/v0/generic/landevice`, `{"cleanup_landevices":"1"}`) is in de browser op een echte FRITZ!Box 5690 Pro (FRITZ!OS 8.40) waargenomen maar onderschept – het heeft de box nooit bereikt. Of het opruimen op een echte box werkt, is **niet getest**.
+**Nieuw in 2.0.2 – ongebruikte IP's vrijgeven:** de knop in de werkbalk voert in de FRITZ!Box *Alle ongebruikte verbindingen verwijderen* uit (Thuisnetwerk → Netwerk → Netwerkverbindingen). Verschijnt alleen met de optie *Ongebruikte verbindingen verwijderen toestaan* en vraagt om twee klikken. Verwijderde items zijn niet te herstellen. **Teststatus:** het verzoek van de webinterface (`PUT /api/v0/generic/landevice`, `{"cleanup_landevices":"1"}`) is in de browser op een echte FRITZ!Box 5690 Pro (FRITZ!OS 8.40) waargenomen. Getest sinds 2.3.2.
 
 **Ook in 2.0.2:** namen en types in de meshkaart worden niet meer afgekapt (bredere knopen, lange regels samengedrukt, tooltip met de volledige naam); de rij „Statisch IP – Instellen” in de pop-up verdwijnt als apparaat of box al een vast IP meldt.
 
@@ -445,7 +445,7 @@ Schrijfacties vereisen beheerdersrechten; invoer wordt in de backend gecontrolee
 Ongeteste functies met teststappen staan in [EXPERIMENTELL.md](EXPERIMENTELL.md) (Duits).
 
 - **Notification Center (sinds 2.0.0)** is alleen getest tegen een gesimuleerde gebeurtenisbus, niet tegen een echt Notification Center of echte hardware; de schakelaars bestaan alleen in het dialoogvenster Configureren, niet in de kaart, zie [Notification Center](#notification-center-optioneel).
-- **„Alle ongebruikte verbindingen verwijderen” (sinds 2.0.2, experimenteel):** TR-064 heeft daarvoor geen actie; de integratie gebruikt de REST-interface van de webinterface. Het verzoek is op een echte FRITZ!Box 5690 Pro waargenomen (niet verzonden); of het opruimen op een echte box werkt, is **niet getest**.
+- **„Alle ongebruikte verbindingen verwijderen” (sinds 2.0.2):** TR-064 heeft daarvoor geen actie; de integratie gebruikt de REST-interface van de webinterface. Het verzoek is op een echte FRITZ!Box 5690 Pro waargenomen; getest sinds 2.3.2.
 - **„Verloren” (sinds 2.0.2)** berust op de door de integratie zelf vastgelegde tijd „laatst online”; apparaten zonder die tijd zijn nooit verloren. Alleen met testgegevens getest.
 - **Statisch IP in de pop-up:** meldt het apparaat of de box al een vast IP, dan is de rij sinds 2.0.2 verborgen. Een functie om een bestaande reservering te wijzigen of op te heffen bestaat niet.
 - **Statisch IP is experimenteel** en gebruikt, net als de DNS-instellingen (getest sinds 2.3.3), de ongedocumenteerde webinterface van de box. Schrijven van een statisch IP is op geen enkele echte box getest; de REST-route voor het statische IP volgt de beschrijving van een extern project voor FRITZ!OS 8.25. Ze kunnen met elke FRITZ!OS-update breken.
@@ -480,6 +480,12 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.3.4 – radiokanaal, mesh-toewijzing en switchherkenning getest
+
+- **Getest (niet meer experimenteel):** kanaalsensoren per band, handmatige mesh-toewijzing, switchherkenning.
+- **Opgeruimd:** „experimenteel” verwijderd uit namen van acties, opties en kaarteditor, meldingen en README bij al geteste functies.
+- **Nog experimenteel:** 6 GHz-schakelaar, online-monitor, dataverbruik, internettoegang blokkeren, statisch IP, gecascadeerde FRITZ!Boxen, VPN-peers, hergebruikte websessie.
 
 ### 2.3.3 – oplossingen uit feedback en issues
 
@@ -627,7 +633,7 @@ Eerste stabiele versie van de 2.0-reeks. Bouwt voort op 1.9.1 en bevat alles uit
 
 - **Nieuw – Online-monitor:** de **grootste verbruikers** zijn aan te tikken en openen de popup van het apparaat.
 - **Nieuw – Mesh:** tikken op de FRITZ!Box of een repeater opent de popup. „N apparaten” klapt de apparatenlijst van het knooppunt uit en elk apparaat daarin opent zijn popup. Lange lijsten scrollen binnen het onderdeel, zodat het overzichtelijk blijft.
-- **Nieuw – Instellingen:** uitklapbare onderdelen **FRITZ!Box** (model, FRITZ!OS, IP-adres, looptijd, **temperatuur**, CPU- en RAM-belasting), **Internetverbinding** (status, extern IP, online-duur, snelheden, maximaal tempo) en **Thuisnetwerk** (aantallen apparaten, mesh-stand). Temperatuur, CPU en RAM verschijnen alleen met de optie „CPU en RAM van de box lezen (experimenteel)”; anders staat er een hint. De looptijd wordt via TR-064 (`DeviceInfo`) gelezen; niet getest op een echte box.
+- **Nieuw – Instellingen:** uitklapbare onderdelen **FRITZ!Box** (model, FRITZ!OS, IP-adres, looptijd, **temperatuur**, CPU- en RAM-belasting), **Internetverbinding** (status, extern IP, online-duur, snelheden, maximaal tempo) en **Thuisnetwerk** (aantallen apparaten, mesh-stand). Temperatuur, CPU en RAM verschijnen alleen met de optie „CPU en RAM van de box lezen”; anders staat er een hint. De looptijd wordt via TR-064 (`DeviceInfo`) gelezen; niet getest op een echte box.
 - **Nieuw – tab „Online-monitor”** (`mdi:chart-areaspline`): actuele down-/uploadsnelheid met verloop, belasting per prioriteit, grootste verbruikers, **verbindingsdetails** (gebruikersnaam en wachtwoord worden nooit overgenomen) en **online-tellers**. Verschijnt alleen met ingeschakelde dataverbruikregistratie.
 - **Nieuw – tab „Mesh”** (`mdi:router-network`): kaart zoals *Thuisnetwerk → Mesh* van de box met FRITZ!Box, repeaters en de verbonden apparaten inclusief verbindingssnelheid. Verschijnt alleen met minstens één repeater.
 - **Gewijzigd:** de tab „Besturing” heet nu **„Instellingen”** (tandwiel, altijd de laatste tab); de app-versie staat daar als uitklapbaar onderdeel.

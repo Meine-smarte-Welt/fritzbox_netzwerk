@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 68188613b7cf65c798f4da521d8fb0077e3dcab6e17597fceab0a87fa13c173d
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0862d9aadc58ed72e00e148066448fcad081df505e3759a22761ad154dc182bb
 """Einrichtungsdialog fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -512,7 +512,7 @@ class FritzboxNetzwerkOptionsFlow(OptionsFlowWithReload):
                     CONF_ENABLE_CASCADE,
                     default=options.get(CONF_ENABLE_CASCADE, DEFAULT_ENABLE_CASCADE),
                 ): bool,
-                # 2.3.0: WLAN-Qualitaet und Funkkanaele (experimentell), Standard an.
+                # 2.3.0: WLAN-Qualitaet und Funkkanaele, Standard an.
                 vol.Optional(
                     CONF_ENABLE_WLAN_QUALITY,
                     default=options.get(CONF_ENABLE_WLAN_QUALITY, DEFAULT_ENABLE_WLAN_QUALITY),

@@ -1,5 +1,5 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 63c37260b08e33a75116a5459844e0b9e5a63d94ece41d7de132935d0524c144
-"""WLAN-Qualitaet je Geraet und Funkkanaele (2.3.0, experimentell).
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e0c25ab0dad782da7d9f17c3f9b513b3db259104ad820c92ad57d5006f511566
+"""WLAN-Qualitaet je Geraet und Funkkanaele (2.3.0).
 
 Ohne Home-Assistant-Importe, mit einfachen Dictionaries pruefbar.
 

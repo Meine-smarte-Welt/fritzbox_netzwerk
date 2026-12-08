@@ -86,7 +86,7 @@
           "enable_cleanup": "Ungenutzte Verbindungen entfernen erlauben",
           "enable_cascade_detection": "Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell)",
           "device_tracker_filter": "Auswahl der Tracker (IP, MAC oder Name)",
-          "enable_wlan_quality": "WLAN-Qualität und Funkkanäle (experimentell)"
+          "enable_wlan_quality": "WLAN-Qualität und Funkkanäle"
         },
         "data_description": {
           "track_address_source": "Diese Angabe steht nicht in der Geräteliste und kostet einen zusätzlichen Aufruf pro Gerät. Sie ändert sich selten, deshalb läuft sie in einem eigenen, langsameren Takt.",
@@ -637,7 +637,7 @@
       }
     },
     "set_mesh_parent": {
-      "name": "Mesh-Zuordnung festlegen (experimentell)",
+      "name": "Mesh-Zuordnung festlegen",
       "description": "Hängt ein Gerät, einen Repeater oder einen Switch unter eine Station der Mesh-Gruppe (Box, Repeater, Switch). Nur in Home Assistant gespeichert, die FRITZ!Box wird nicht verändert. Nur für Administratoren. Ohne Ziel gilt wieder die automatische Erkennung.",
       "fields": {
         "child": {
@@ -655,7 +655,7 @@
       }
     },
     "set_mesh_hub": {
-      "name": "Zwischenstation festlegen (experimentell)",
+      "name": "Zwischenstation festlegen",
       "description": "Erklärt ein Gerät (z. B. eine kaskadierte FRITZ!Box oder einen Switch mit IP-Adresse) zur Station der Mesh-Karte, unter die sich Geräte hängen lassen – oder nimmt das wieder zurück. Nur in Home Assistant gespeichert. Nur für Administratoren.",
       "fields": {
         "mac": {
@@ -673,7 +673,7 @@
       }
     },
     "reset_mesh_topology": {
-      "name": "Manuelle Mesh-Zuordnung zurücksetzen (experimentell)",
+      "name": "Manuelle Mesh-Zuordnung zurücksetzen",
       "description": "Verwirft alle von Hand festgelegten Zuordnungen und Zwischenstationen; es gilt wieder die automatische Erkennung. Nur für Administratoren.",
       "fields": {
         "config_entry": {

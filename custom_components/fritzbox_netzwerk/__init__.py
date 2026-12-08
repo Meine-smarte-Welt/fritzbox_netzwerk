@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e7ef0b3b7886fd6f850cad45a1592998105ad5ea472cd271fb790b3a47b2d743
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9a6f885197d9ffd3023c307ae2d442a0e83cf5f338e2f79e9ed2dc3af7624076
 """Die Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -247,7 +247,7 @@ SET_DNS_SCHEMA = vol.Schema(
 )
 
 
-# Ungenutzte Verbindungen entfernen (seit 2.0.2, experimentell), siehe cleanup.py.
+# Ungenutzte Verbindungen entfernen (seit 2.0.2), siehe cleanup.py.
 REMOVE_UNUSED_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_DRY_RUN, default=False): cv.boolean,
@@ -820,26 +820,26 @@ def _async_register_services(hass: HomeAssistant) -> None:
         return {"eintraege": counts, "gesamt": sum(counts.values())}
 
     async def _handle_list_profiles(call: ServiceCall) -> dict[str, Any]:
-        """Listet die Zugangsprofile der Kindersicherung (experimentell)."""
+        """Listet die Zugangsprofile der Kindersicherung."""
         profiles = await _resolve_coordinator(call.data).async_list_access_profiles()
         return {"profile": profiles}
 
     async def _handle_get_profile(call: ServiceCall) -> dict[str, Any]:
-        """Liefert das aktuelle Zugangsprofil eines Geraets (experimentell)."""
+        """Liefert das aktuelle Zugangsprofil eines Geraets."""
         return await _resolve_coordinator(call.data).async_get_access_profile(call.data[ATTR_MAC])
 
     async def _handle_set_profile(call: ServiceCall) -> dict[str, Any]:
-        """Weist einem Geraet ein Zugangsprofil zu, optional mit Frist (experimentell)."""
+        """Weist einem Geraet ein Zugangsprofil zu, optional mit Frist."""
         return await _resolve_coordinator(call.data).async_set_access_profile(
             call.data[ATTR_MAC], call.data[ATTR_PROFILE], call.data.get(ATTR_MINUTES)
         )
 
     async def _handle_get_dns(call: ServiceCall) -> dict[str, Any]:
-        """Liest die DNS-Einstellungen der Box (nur lesend, experimentell)."""
+        """Liest die DNS-Einstellungen der Box (nur lesend)."""
         return await _resolve_coordinator(call.data).async_get_dns_settings()
 
     async def _handle_set_dns(call: ServiceCall) -> dict[str, Any]:
-        """Aendert DNS-Einstellungen der Box (experimentell, Option noetig)."""
+        """Aendert DNS-Einstellungen der Box (Option noetig)."""
         changes = {field: call.data[field] for field in CHANGE_FIELDS if field in call.data}
         return await _resolve_coordinator(call.data).async_set_dns_settings(
             changes, bool(call.data.get(ATTR_DRY_RUN, False))
@@ -852,7 +852,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         )
 
     async def _handle_remove_unused(call: ServiceCall) -> dict[str, Any]:
-        """Entfernt die ungenutzten Verbindungen der Box (experimentell, Option noetig)."""
+        """Entfernt die ungenutzten Verbindungen der Box (Option noetig)."""
         return await _resolve_coordinator(call.data).async_remove_unused_connections(
             bool(call.data.get(ATTR_DRY_RUN, False))
         )

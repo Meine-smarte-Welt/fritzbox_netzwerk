@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9a1c13cbbd2e05c7d8b2df7fb851ee0c423e13e018c392ec8d0cc563a10d9a25
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): b35d00932cf4fa443050283b9a3e09edbdf875cb049a04a3e7c42cddff071e2f
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -377,7 +377,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.oui_stats: dict[str, int] = {}
         self._oui_update_lock = asyncio.Lock()
 
-        # Idee 21 (experimentell): CPU/RAM aus der Weboberflaeche, eigener
+        # Idee 21: CPU/RAM aus der Weboberflaeche, eigener
         # langsamer Takt, Fehler fuehren nur zu fehlenden Werten.
         self._system_stats: dict[str, float | None] | None = None
         self._system_stats_scan: datetime | None = None
@@ -420,7 +420,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._latest_release: dict[str, str] | None = None
         self._version_checked: datetime | None = None
 
-        # Kindersicherung (Idee 22, experimentell): zeitlich begrenzter
+        # Kindersicherung (Idee 22): zeitlich begrenzter
         # Profilwechsel - MAC-Schluessel -> {profile: urspruengliches Profil,
         # until: Ende}. Dauerhaft gespeichert (ueberlebt einen Neustart).
         self._profile_revert: dict[str, dict[str, str]] = {}
@@ -827,7 +827,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @property
     def wlan_quality_enabled(self) -> bool:
-        """Ob WLAN-Qualitaet und Funkkanaele gelesen werden (experimentell)."""
+        """Ob WLAN-Qualitaet und Funkkanaele gelesen werden."""
         return bool(self.entry.options.get(CONF_ENABLE_WLAN_QUALITY, DEFAULT_ENABLE_WLAN_QUALITY))
 
     @property
@@ -896,7 +896,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @property
     def system_stats_enabled(self) -> bool:
-        """Ob CPU/RAM aus der Weboberflaeche gelesen werden sollen (experimentell)."""
+        """Ob CPU/RAM aus der Weboberflaeche gelesen werden sollen."""
         return bool(
             self.entry.options.get(CONF_ENABLE_SYSTEM_STATS, DEFAULT_ENABLE_SYSTEM_STATS)
         )
@@ -1017,7 +1017,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             stats = self._run_web(fetch_system_stats)
         except (ValueError, RequestException) as err:
             if self._system_stats_error != str(err):
-                _LOGGER.warning("CPU/RAM der Box nicht lesbar (experimentell): %s", err)
+                _LOGGER.warning("CPU/RAM der Box nicht lesbar: %s", err)
             self._system_stats_error = str(err)
             return self._system_stats
         self._system_stats_error = None
@@ -2579,7 +2579,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self.async_request_refresh()
         return result
 
-    # -- Ungenutzte Verbindungen entfernen (seit 2.0.2, experimentell) ------
+    # -- Ungenutzte Verbindungen entfernen (seit 2.0.2) --------------------
 
     async def async_remove_unused_connections(self, dry_run: bool = False) -> dict[str, Any]:
         """Loest "Alle ungenutzten Verbindungen entfernen" der Box aus.
@@ -2594,7 +2594,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not self.cleanup_enabled:
             raise HomeAssistantError(
                 "Das Entfernen ungenutzter Verbindungen ist aus - in den Optionen "
-                "'Ungenutzte Verbindungen entfernen erlauben (experimentell)' einschalten "
+                "'Ungenutzte Verbindungen entfernen erlauben' einschalten "
                 "(oder mit dry_run nur die Zahl der inaktiven Einträge abrufen)."
             )
         try:
@@ -2604,7 +2604,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self.async_request_refresh()
         return {"dry_run": False, "geschrieben": True, "inaktive_eintraege": inactive, **result}
 
-    # -- Kindersicherung: Zugangsprofile (Idee 22, experimentell) ---------
+    # -- Kindersicherung: Zugangsprofile (Idee 22) ------------------------
 
     @property
     def parental_enabled(self) -> bool:
@@ -2621,7 +2621,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not self.parental_enabled:
             raise HomeAssistantError(
                 "Die Zugangsprofil-Funktionen sind aus - in den Optionen "
-                "'Zugangsprofile der Kindersicherung steuern (experimentell)' einschalten."
+                "'Zugangsprofile der Kindersicherung steuern' einschalten."
             )
         try:
             return await self.hass.async_add_executor_job(self._run_web, func, *args)

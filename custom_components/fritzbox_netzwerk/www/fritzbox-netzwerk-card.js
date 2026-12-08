@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 963a18a838f86be8335c394ae2606dd84326227efe6cc8c25b3bb8a26d51c373
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0d397362fd3234fb9812fe65d49375bb80947037fd9ea5be8734685961a4e280
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.3.3";
+const FBN_VERSION = "2.3.4";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -88,7 +88,7 @@ const CONFIG_DEFAULTS = {
   // Reiter Online-Monitor (Raten, Verbindungsdetails, Zähler) und Mesh-Karte; je nur mit Daten sichtbar.
   show_online: true,
   show_meshmap: true,
-  // 2.3.0 (experimentell): Reiter WLAN-Qualität.
+  // 2.3.0: Reiter WLAN-Qualität.
   show_wlan: true,
   // Versionsanzeige (Accordion) samt Update-Hinweis in den Einstellungen (nur sichtbar, wenn
   // die Steuerungsleiste an ist).
@@ -546,7 +546,7 @@ const I18N = {
     "mm.show_devices": "Open device list", "mm.cloud_wlan": "{n} Wi-Fi", "mm.cloud_lan": "{n} LAN", "mm.cloud_other": "{n} other", "mm.min": "min. {v} Mbit/s", "mm.total": "{n} devices total", "mm.direct_total": "{d} direct · {t} total", "mm.hint2": "The clouds show the connected devices per station, split into Wi-Fi and LAN. Devices behind a switch appear in the LAN cloud of the station the switch is plugged into – the FRITZ!Box does not report switches individually.", "mm.open_tip": "Open details of {name}",
     "box.accordion": "FRITZ!Box", "box.model": "Model", "box.os": "FRITZ!OS", "box.ip": "IP address", "box.uptime": "Uptime",
     "box.temperature": "Temperature", "box.cpu": "CPU load", "box.ram": "RAM usage",
-    "box.system_off": "Temperature, CPU and RAM appear once you enable \"Read CPU and RAM of the box (experimental)\" under \"Configure\".",
+    "box.system_off": "Temperature, CPU and RAM appear once you enable \"Read CPU and RAM of the box\" under \"Configure\".",
     "box.system_error": "Temperature, CPU and RAM could not be read (details in the Home Assistant log).",
     "box.system_wait": "Temperature, CPU and RAM have not been read yet.",
     "net.accordion": "Internet connection", "net.state": "Status", "net.online": "Online", "net.offline": "Offline",
@@ -1496,12 +1496,9 @@ const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
-  { key: "wlan_channel", where: "wlan entities", since: "2.3.0", icon: "mdi:access-point", label: { de: "Funkkanal je Band", en: "Radio channel per band", nl: "Radiokanaal per band" } },
   { key: "wlan_6ghz", where: "settings", since: "2.3.1", icon: "mdi:wifi-plus", label: { de: "WLAN 6 GHz schalten", en: "Switch Wi-Fi 6 GHz", nl: "Wifi 6 GHz schakelen" } },
   { key: "online_monitor", where: "online", since: "2.0.0", icon: "mdi:speedometer", label: { de: "Online-Monitor", en: "Online monitor", nl: "Online-monitor" } },
-  { key: "mesh_assign", where: "mesh popup", since: "2.2.0", icon: "mdi:cursor-move", label: { de: "Mesh-Zuordnung von Hand", en: "Manual mesh assignment", nl: "Handmatige mesh-toewijzing" } },
   { key: "cascade", where: "mesh options", since: "2.1.1", icon: "mdi:router-network", label: { de: "Kaskadierte FRITZ!Boxen", en: "Cascaded FRITZ!Boxes", nl: "Gecascadeerde FRITZ!Boxen" } },
-  { key: "switch_detection", where: "mesh", since: "2.1.0", icon: "mdi:lan", label: { de: "Switch-Erkennung", en: "Switch detection", nl: "Switchherkenning" } },
   { key: "web_session", where: "background", since: "2.1.0", icon: "mdi:key-chain", label: { de: "Wiederverwendete Web-Sitzung", en: "Reused web session", nl: "Hergebruikte websessie" } },
   { key: "static_ip", where: "popup options", since: "1.8.0", icon: "mdi:pin", label: { de: "Feste IP festlegen", en: "Set fixed IP", nl: "Vast IP-adres instellen" } },
   { key: "vpn_peers", where: "popup list", since: "2.0.0", icon: "mdi:shield-lock", label: { de: "VPN-Gegenstellen", en: "VPN peers", nl: "VPN-peers" } },
@@ -6174,7 +6171,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     }
   }
 
-  /* -- WLAN-Qualität (2.3.0, experimentell) -------------------------- */
+  /* -- WLAN-Qualität (2.3.0) ----------------------------------------- */
 
   /** Stufe 4 (sehr gut) bis 1 (schwach). */
   _qualityLevel(score) {
@@ -7514,7 +7511,7 @@ const EDITOR_LABELS = {
   show_tabs: "Kategorien als Tabs anzeigen",
   show_online: "Reiter Online-Monitor anzeigen",
   show_meshmap: "Reiter Mesh (Karte) anzeigen",
-  show_wlan: "Reiter WLAN-Qualität anzeigen (experimentell)",
+  show_wlan: "Reiter WLAN-Qualität anzeigen",
   filter_alle: "Button „Alle“",
   filter_aktiv: "Button „Aktiv“",
   filter_inaktiv: "Button „Inaktiv“",
@@ -7631,7 +7628,7 @@ const EDITOR_TX = {
     show_online: "Show Online monitor tab",
     help_show_online: "Shows the Online monitor tab (rates, connection details, online counter). Needs data-usage capture to be enabled in the integration options.",
     show_meshmap: "Show Mesh (map) tab",
-    show_wlan: "Show Wi-Fi quality tab (experimental)",
+    show_wlan: "Show Wi-Fi quality tab",
     help_show_wlan: "Rates every Wi-Fi device from signal strength and data rate. Needs the integration option \"Wi-Fi quality and radio channels\".",
     help_show_meshmap: "Shows the mesh network as a map, like Home network → Mesh in the FRITZ!Box. Only appears if at least one repeater exists.",
     help_show_tabs: "Shows tabs for the Network, Online monitor, Mesh and Settings categories at the top. Each tab shows only its own elements: Network the filters, search and device list, Online monitor rates, connection details and counters, Mesh the map, Settings the download/upload display, Wi-Fi switches, reconnect/reboot and the app version. Online monitor and Mesh only appear when data exists; Settings only when the controls bar is enabled. Without tabs, both areas appear below each other as before.",
@@ -7728,7 +7725,7 @@ const EDITOR_TX = {
     show_online: "Tab Online-monitor tonen",
     help_show_online: "Toont de tab Online-monitor (snelheden, verbindingsdetails, online-teller). Vereist ingeschakelde gegevensverbruik-registratie in de integratie-opties.",
     show_meshmap: "Tab Mesh (kaart) tonen",
-    show_wlan: "Tab Wifi-kwaliteit tonen (experimenteel)",
+    show_wlan: "Tab Wifi-kwaliteit tonen",
     help_show_wlan: "Beoordeelt elk wifi-apparaat op signaalsterkte en datasnelheid. Vereist de integratie-optie \"Wifi-kwaliteit en radiokanalen\".",
     help_show_meshmap: "Toont het mesh-netwerk als kaart, zoals Thuisnetwerk → Mesh in de FRITZ!Box. Verschijnt alleen als er minstens één repeater is.",
     help_show_tabs: "Toont bovenaan tabs voor de categorieën Netwerk, Online-monitor, Mesh en Instellingen. Elke tab toont uitsluitend de eigen elementen: Netwerk de filters, het zoekveld en de apparatenlijst, Online-monitor snelheden, verbindingsdetails en tellers, Mesh de kaart, Instellingen de download/upload-weergave, de wifi-schakelaars, opnieuw verbinden/herstarten en de app-versie. Online-monitor en Mesh verschijnen alleen met gegevens; Instellingen alleen als de bedieningsbalk is ingeschakeld. Zonder tabs verschijnen beide gebieden onder elkaar zoals voorheen.",

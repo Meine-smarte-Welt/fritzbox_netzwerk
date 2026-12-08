@@ -1,7 +1,7 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 98e8ccf985e8b6724039e65ab42485b9d2793c70c4680111a30b875da7c371bb
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 458cfd5919c05122c8dc8c6586103d055068ba32240dbf6eb3423e7a76a6797f
 """DNS-Einstellungen der FRITZ!Box ueber die REST-Schnittstelle der Weboberflaeche.
 
-EXPERIMENTELL: Das ist NICHT TR-064. Die neue Weboberflaeche (FRITZ!OS 8,
+Das ist NICHT TR-064. Die neue Weboberflaeche (FRITZ!OS 8,
 ermittelt an einer FRITZ!Box 5690 Pro) liest und schreibt ihre Einstellungen ueber
 ``/api/v0/generic/<name>`` mit dem Kopf ``AUTHORIZATION: AVM-SID <sid>`` und
 JSON-Koerper. AVM dokumentiert diese Schnittstelle nicht; sie kann sich mit jeder

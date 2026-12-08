@@ -7,7 +7,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.3.3-blue)
+![Version](https://img.shields.io/badge/Version-2.3.4-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -30,7 +30,7 @@ Una integración de Home Assistant que muestra todos los dispositivos de la red 
 - [Filtro MAC y emparejamiento](#filtro-mac-y-emparejamiento)
 - [Control parental: perfiles de acceso](#control-parental-perfiles-de-acceso)
 - [CPU y RAM de la caja](#cpu-y-ram-de-la-caja)
-- [Ajustes DNS](#ajustes-dns-experimental)
+- [Ajustes DNS](#ajustes-dns)
 - [Dirección IP estática (experimental)](#dirección-ip-estática-experimental)
 - [Centro de notificaciones (opcional)](#centro-de-notificaciones-opcional)
 - [La tarjeta del panel](#la-tarjeta-del-panel)
@@ -85,7 +85,7 @@ Más en el vídeo y la guía (en alemán): [meinesmartewelt.de – FRITZ!Box Net
 - **Grupo Mesh**: FRITZ!Box y repetidores como una unidad, botón «Reiniciar todos los dispositivos FRITZ!»
 - **Asignación mesh con arrastrar y soltar (desde 2.2.0):** cuelga dispositivos, switches y repetidores/FRITZ!Box en cascada de otra estación en el mapa mesh – solo se guarda en Home Assistant. **Fotos de dispositivos (desde 2.2.0):** sube una foto por dispositivo o hazla con la cámara del móvil; se reduce a 320 px.
 - **Filtro MAC Wi-Fi** activado/desactivado y liberación temporal («emparejamiento»)
-- **Control parental** (experimental): cambiar perfiles de acceso por dispositivo, también de forma temporal
+- **Control parental**: cambiar perfiles de acceso por dispositivo, también de forma temporal
 - **Ajustes DNS** de la caja (desde 1.8.0): lectura y modificación
 - **Dirección IP estática** por dispositivo (experimental, desde 1.8.0): asignación con comprobación de direcciones duplicadas, botón en la ventana de detalles; la vía de escritura se rehízo en 2.0.0 (interfaz REST, comprobación por relectura)
 - **Reservas de la caja** (desde 2.0.0, sin probar en una caja): los dispositivos con «Asignar siempre la misma dirección IPv4 a este dispositivo de red» se leen de la caja y se cuentan como fijos
@@ -212,7 +212,7 @@ La FRITZ!Box y sus repetidores AVM forman el mesh. La integración los trata com
 
 **Fotos de dispositivos.** La ventana del dispositivo tiene la sección **«Foto»** (subir/quitar solo administradores). El navegador reduce la imagen a 320 px como máximo (lado largo) y envía un JPEG; el servidor la recodifica y elimina EXIF/GPS. En Android e iOS/iPadOS hay además un botón **«Cámara»** que abre la app de cámara del dispositivo (`<input type="file" capture>`) – funciona con **http y https**, porque la página no necesita acceso propio a la cámara. En el escritorio solo hay **«Subir»**. Ruta: `<config>/fritzbox_netzwerk/images/<entry_id>/<mac>.jpg`.
 
-> **Estado de las pruebas:** lógica probada con datos simulados y en jsdom. Arrastrar, fotos y cámara **no están probados** en una FRITZ!Box real, un navegador real ni un móvil.
+> **Estado de las pruebas:** fotos verificadas desde 2.3.3, asignación mesh manual desde 2.3.4 (comentarios de la comunidad). La cámara y el arrastre táctil no están confirmados por separado.
 
 ## Novedades de 2.3.0: calidad Wi-Fi, switches propios, canales de radio
 
@@ -242,7 +242,7 @@ La tarjeta **no envía nada por sí sola**. ✕ y los botones de comentarios abr
 
 ## Filtro MAC y emparejamiento
 
-Con *Control de la FRITZ!Box* activado obtienes `switch.<name>_mac_filter` (activado/desactivado de forma permanente) y `button.<name>_pairing_starten` (desactiva el filtro durante el tiempo configurado y lo **vuelve a activar automáticamente**). Los servicios `set_mac_filter` y `start_pairing` hacen lo mismo desde automatizaciones. Experimental.
+Con *Control de la FRITZ!Box* activado obtienes `switch.<name>_mac_filter` (activado/desactivado de forma permanente) y `button.<name>_pairing_starten` (desactiva el filtro durante el tiempo configurado y lo **vuelve a activar automáticamente**). Los servicios `set_mac_filter` y `start_pairing` hacen lo mismo desde automatizaciones.
 
 ## Control parental: perfiles de acceso
 
@@ -250,7 +250,7 @@ La integración **cambia entre perfiles de acceso existentes** (Internet → Fil
 
 ## CPU y RAM de la caja
 
-La opción «Leer CPU y RAM de la caja (experimental)» (desactivada por defecto) crea tres sensores: carga de CPU, carga de RAM, temperatura de la CPU. Proceden de la página `ecoStat` de la interfaz web, no de TR-064; sin verificar en ninguna caja – compáralos con Sistema → Monitor de energía.
+La opción «Leer CPU y RAM de la caja» (desactivada por defecto) crea tres sensores: carga de CPU, carga de RAM, temperatura de la CPU. Proceden de la página `ecoStat` de la interfaz web, no de TR-064; verificado desde 2.3.2 – en caso de duda, compáralos con Sistema → Monitor de energía.
 
 Los valores – también la **temperatura** – aparecen además en la tarjeta, en la pestaña *Ajustes*, dentro de la sección desplegable *FRITZ!Box*. Con la opción desactivada se muestra allí una indicación en lugar de los valores.
 
@@ -347,7 +347,7 @@ La tarjeta se entrega con la integración (`custom:fritzbox-netzwerk-card`). Tie
 
 **Novedad en 2.0.2 – dispositivos perdidos:** *«Perdido» tras (días)* en las opciones (por defecto 7, 0 = desactivado). La tarjeta recibe un filtro **Perdido** (`filter_verloren`), una marca tras el nombre (`color_lost`) y una fila en la ventana; *Ignorar estado sin conexión* lo desactiva por dispositivo (también `set_device_note` con `lost_ignore`). Probado solo con datos de prueba.
 
-**Novedad en 2.0.2 – liberar IP no utilizadas (experimental):** el botón de la barra de herramientas ejecuta en la FRITZ!Box *Eliminar todas las conexiones no utilizadas* (Red doméstica → Red → Conexiones de red). Solo aparece con la opción *Permitir eliminar conexiones no utilizadas* y pide dos clics. Las entradas eliminadas no se pueden recuperar. **Estado de las pruebas:** la petición de la interfaz web (`PUT /api/v0/generic/landevice`, `{"cleanup_landevices":"1"}`) se observó en el navegador en una FRITZ!Box 5690 Pro real (FRITZ!OS 8.40) pero se interceptó – nunca llegó a la caja. Que la limpieza funcione en una caja real **no está probado**.
+**Novedad en 2.0.2 – liberar IP no utilizadas:** el botón de la barra de herramientas ejecuta en la FRITZ!Box *Eliminar todas las conexiones no utilizadas* (Red doméstica → Red → Conexiones de red). Solo aparece con la opción *Permitir eliminar conexiones no utilizadas* y pide dos clics. Las entradas eliminadas no se pueden recuperar. **Estado de las pruebas:** la petición de la interfaz web (`PUT /api/v0/generic/landevice`, `{"cleanup_landevices":"1"}`) se observó en el navegador en una FRITZ!Box 5690 Pro real (FRITZ!OS 8.40). Verificado desde 2.3.2.
 
 **También en 2.0.2:** los nombres y tipos del mapa Mesh ya no se cortan; la fila «IP estática – Definir» se oculta si el dispositivo o la caja ya informa de una IP fija.
 
@@ -426,7 +426,7 @@ Las acciones de escritura requieren derechos de administrador; las entradas se v
 
 Las funciones sin verificar, con pasos de prueba, figuran en [EXPERIMENTELL.md](EXPERIMENTELL.md) (alemán).
 
-- **«Eliminar todas las conexiones no utilizadas» (desde 2.0.2, experimental):** TR-064 no tiene una acción para ello; la integración usa la interfaz REST de la interfaz web. La petición se observó (sin enviarla) en una FRITZ!Box 5690 Pro real; que la limpieza funcione en una caja real **no está probado**.
+- **«Eliminar todas las conexiones no utilizadas» (desde 2.0.2):** TR-064 no tiene una acción para ello; la integración usa la interfaz REST de la interfaz web. La petición se observó en una FRITZ!Box 5690 Pro real; verificado desde 2.3.2.
 - **«Perdido» (desde 2.0.2)** se basa en la hora «última conexión» que la propia integración registra; sin ella un dispositivo nunca está perdido. Probado solo con datos de prueba.
 - **IP estática en la ventana:** desde 2.0.2 se oculta si el dispositivo o la caja ya informa de una IP fija. No existe una función para cambiar o liberar una reserva existente.
 - **Centro de notificaciones (desde 2.0.0)** solo está probado contra un bus de eventos simulado, no contra un centro de notificaciones real ni hardware real; los interruptores existen solo en el diálogo Configurar, no en la tarjeta, véase [Centro de notificaciones](#centro-de-notificaciones-opcional).
@@ -462,6 +462,12 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.3.4 – canal de radio, asignación mesh y detección de switches verificados
+
+- **Verificado (ya no experimental):** sensores de canal por banda, asignación mesh manual, detección de switches.
+- **Limpieza:** se quitó «experimental» de nombres de acciones, opciones y editor de la tarjeta, mensajes y README en funciones ya verificadas.
+- **Siguen experimentales:** interruptor 6 GHz, monitor en línea, consumo de datos, bloqueo de Internet, IP estática, FRITZ!Box en cascada, equipos VPN, sesión web reutilizada.
 
 ### 2.3.3 – correcciones a partir de comentarios e issues
 
@@ -609,7 +615,7 @@ Primera versión estable de la serie 2.0. Se basa en 1.9.1 y contiene todo lo de
 
 - **Nuevo – Monitor en línea:** los **mayores consumidores** se pueden tocar y abren la ventana del dispositivo.
 - **Nuevo – Mesh:** tocar la FRITZ!Box o un repetidor abre su ventana. «N dispositivos» despliega la lista de dispositivos del nodo y cada dispositivo de la lista abre su ventana. Las listas largas se desplazan dentro de la sección y la vista sigue siendo clara.
-- **Nuevo – Ajustes:** secciones desplegables **FRITZ!Box** (modelo, FRITZ!OS, dirección IP, tiempo de actividad, **temperatura**, carga de CPU y RAM), **Conexión a Internet** (estado, IP externa, tiempo en línea, velocidades, velocidad máxima) y **Red doméstica** (número de dispositivos, estado del mesh). Temperatura, CPU y RAM solo aparecen con la opción «Leer CPU y RAM de la caja (experimental)»; si no, se muestra una indicación. El tiempo de actividad se lee mediante TR-064 (`DeviceInfo`); no probado en una caja real.
+- **Nuevo – Ajustes:** secciones desplegables **FRITZ!Box** (modelo, FRITZ!OS, dirección IP, tiempo de actividad, **temperatura**, carga de CPU y RAM), **Conexión a Internet** (estado, IP externa, tiempo en línea, velocidades, velocidad máxima) y **Red doméstica** (número de dispositivos, estado del mesh). Temperatura, CPU y RAM solo aparecen con la opción «Leer CPU y RAM de la caja»; si no, se muestra una indicación. El tiempo de actividad se lee mediante TR-064 (`DeviceInfo`); no probado en una caja real.
 - **Nuevo – pestaña «Monitor en línea»** (`mdi:chart-areaspline`): velocidad actual de descarga/subida con historial, carga por prioridad, mayores consumidores, **detalles de conexión** (nombre de usuario y contraseña nunca se toman) y **contadores en línea**. Solo aparece con el registro del consumo de datos activado.
 - **Nuevo – pestaña «Mesh»** (`mdi:router-network`): mapa como *Red doméstica → Mesh* de la caja con FRITZ!Box, repetidores y los dispositivos conectados, incluida la velocidad de enlace. Solo aparece con al menos un repetidor.
 - **Cambiado:** la pestaña «Control» se llama ahora **«Ajustes»** (rueda dentada, siempre la última pestaña); la versión de la app está allí como sección desplegable.

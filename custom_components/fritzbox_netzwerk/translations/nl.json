@@ -86,7 +86,7 @@
           "enable_cleanup": "Ongebruikte verbindingen verwijderen toestaan",
           "enable_cascade_detection": "Gecascadeerde FRITZ!Boxen als tussenstation herkennen (experimenteel)",
           "device_tracker_filter": "Selectie van trackers (IP, MAC of naam)",
-          "enable_wlan_quality": "Wifi-kwaliteit en radiokanalen (experimenteel)"
+          "enable_wlan_quality": "Wifi-kwaliteit en radiokanalen"
         },
         "data_description": {
           "track_address_source": "Deze waarde staat niet in de hostlijst en kost één extra verzoek per apparaat. Ze verandert zelden en loopt daarom op een eigen, langzamer schema.",
@@ -637,7 +637,7 @@
       }
     },
     "set_mesh_parent": {
-      "name": "Mesh-toewijzing instellen (experimenteel)",
+      "name": "Mesh-toewijzing instellen",
       "description": "Hangt een apparaat, repeater of switch onder een station van de meshgroep (box, repeater, switch). Alleen in Home Assistant opgeslagen; de FRITZ!Box wordt niet gewijzigd. Alleen voor beheerders. Zonder doel geldt weer de automatische herkenning.",
       "fields": {
         "child": {
@@ -655,7 +655,7 @@
       }
     },
     "set_mesh_hub": {
-      "name": "Tussenstation instellen (experimenteel)",
+      "name": "Tussenstation instellen",
       "description": "Verklaart een apparaat (bijv. een gecascadeerde FRITZ!Box of een switch met IP-adres) tot station van de meshkaart waaronder apparaten kunnen hangen, of maakt dat ongedaan. Alleen in Home Assistant opgeslagen. Alleen voor beheerders.",
       "fields": {
         "mac": {
@@ -673,7 +673,7 @@
       }
     },
     "reset_mesh_topology": {
-      "name": "Handmatige mesh-toewijzing resetten (experimenteel)",
+      "name": "Handmatige mesh-toewijzing resetten",
       "description": "Verwerpt alle handmatige toewijzingen en tussenstations; de automatische herkenning geldt weer. Alleen voor beheerders.",
       "fields": {
         "config_entry": {

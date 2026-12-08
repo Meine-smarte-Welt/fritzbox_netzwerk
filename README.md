@@ -13,7 +13,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.3-blue)
+![Version](https://img.shields.io/badge/Version-2.3.4-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -245,7 +245,7 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | „Verloren“ nach (Tagen) (seit 2.0.2) | 7 | Ein Gerät, das offline ist und seit mehr als so vielen Tagen nicht mehr gesehen wurde, gilt als „verloren“ (Filter, Kennzeichen, Sensor). 0 = aus. Je Gerät im Popup mit „Offline-Status ignorieren“ abschaltbar, siehe [Verlorene Geräte](#verlorene-geräte-seit-202) |
 | Ungenutzte Verbindungen entfernen erlauben (seit 2.0.2) | aus | Schaltet den Dienst `remove_unused_connections` und den Knopf „Ungenutzte IPs freigeben“ in der Karte frei, siehe [Ungenutzte IPs freigeben](#ungenutzte-ips-freigeben-seit-202) |
 | Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell, seit 2.1.2) | aus | Eine FRITZ!Box, die per Kabel hinter einer anderen hängt, zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation (Router-Symbol). Ungeprüft; ohne die Option gilt die Switch-Erkennung wie in 2.1.0 |
-| WLAN-Qualität und Funkkanäle (experimentell, seit 2.3.0) | an | Reiter „WLAN“ der Karte und je Band ein Kanal-Sensor, siehe [Neu in 2.3.0](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle) |
+| WLAN-Qualität und Funkkanäle (seit 2.3.0) | an | Reiter „WLAN“ der Karte und je Band ein Kanal-Sensor, siehe [Neu in 2.3.0](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle) |
 | Netzwerkgeräte als Device Tracker (Muster, seit 2.2.0) | leer = alle | Wie bei „Netzwerkgeräte als eigene Geräte“: nur Geräte, die zum Muster passen (IP, MAC, Name, Host-Name, Etikett; `*` als Platzhalter, `!` schließt aus), bekommen einen Device Tracker. Bereits angelegte Tracker bleiben bestehen (Issue #42). |
 
 **Warum zwei Intervalle?** Die komplette Geräteliste kommt mit einem einzigen Aufruf von
@@ -397,9 +397,8 @@ Sie gilt auch nach einem Neustart und überschreibt die automatische Erkennung.
   Manuell gesetzte Zuordnungen sind mit „manuell“ gekennzeichnet.
 - **Dienste:** `set_mesh_parent`, `set_mesh_hub` und `reset_mesh_topology` (nur Administratoren).
 
-> **Teststand:** Die Logik (Zuordnung, Zyklus-Sperre, Zurücksetzen) ist gegen simulierte
-> Daten und in einer simulierten Browserumgebung (jsdom) geprüft. An einer echten FRITZ!Box,
-> in einem echten Browser und per Touch ist das Ziehen **ungeprüft**.
+> **Teststand:** Seit 2.3.4 gilt die Zuordnung von Hand als geprüft (Rückmeldungen aus der
+> Community). Ob das Ziehen auch per Touch funktioniert, ist nicht gesondert bestätigt.
 
 ---
 
@@ -460,7 +459,7 @@ nächste Abschnitt.
 
 ## Neu in 2.3.0: WLAN-Qualität, eigene Switches, Funkkanäle
 
-WLAN-Qualität und eigene Switches sind seit 2.3.2 geprüft; die Funkkanäle sind weiter **experimentell** (siehe [EXPERIMENTELL.md](EXPERIMENTELL.md)).
+WLAN-Qualität und eigene Switches sind seit 2.3.2 geprüft, die Funkkanäle seit 2.3.4 (Teststand: [EXPERIMENTELL.md](EXPERIMENTELL.md)).
 
 **WLAN-Qualität (Reiter „WLAN“).** Jedes aktive WLAN-Gerät bekommt einen Wert von 0 bis 100 (sehr gut ab 80, gut ab 60, mäßig ab 40, darunter schwach) aus Signalstärke (65 %) und Datenrate (35 %). Meldet die Box keine Signalstärke, etwa bei Geräten an Repeatern, zählt nur die Datenrate. Dazu: Werte je Funkband, Hinweise (schwache Geräte, volle Station, langsamer Repeater-Uplink, Geräte auf 2,4 GHz) und je Station ein Schema (keine Raumkarte). Abschalten: Integrationsoption „WLAN-Qualität und Funkkanäle“ oder Kartenoption `show_wlan: false`.
 
@@ -639,7 +638,7 @@ Option „CPU und RAM der Box lesen“ (standardmäßig aus) legt drei Sensoren 
 **CPU-Auslastung**, **RAM-Auslastung** und **CPU-Temperatur**. Die Werte kommen nicht über TR-064,
 sondern aus der Weboberfläche der Box (Seite `ecoStat`, wie beim Energiemonitor). Das ist von AVM
 nicht dokumentiert und kann sich mit jedem FRITZ!OS ändern; wie die Messreihen zugeordnet werden,
-beruht auf Beobachtungen aus der Community und ist an keiner Box geprüft – bitte die Werte mit
+beruht auf Beobachtungen aus der Community (seit 2.3.2 geprüft) – im Zweifel die Werte mit
 System → Energiemonitor vergleichen. Abruf alle 5 Minuten; schlägt er fehl, fehlen nur diese Werte
 (eine Warnung im Protokoll, der Grund steht im Diagnose-Export).
 
@@ -1068,7 +1067,7 @@ Reiterleiste im Stil von *FRITZ!Box Anrufe*:
 | **Netzwerk** (`mdi:lan`) | Filterleiste, Suchfeld, Zusammenfassung, Geräteliste |
 | **Online-Monitor** (`mdi:chart-areaspline`) | Aktuelle Down-/Upload-Rate mit Verlauf, Auslastung nach Priorität, größte Verbraucher, Verbindungsdetails, Online-Zähler (heute/gestern/Woche/Monat/gesamt). Die **größten Verbraucher** sind antippbar und öffnen das Popup des Geräts. Nur mit eingeschalteter Datenverbrauchs-Erfassung (Editor: *Reiter Online-Monitor anzeigen*) |
 | **Mesh** (`mdi:router-network`) | Karte wie *Heimnetz → Mesh* der Box: FRITZ!Box, Repeater (auch kaskadiert) und – als Wolken je Station, getrennt nach WLAN und LAN – die verbundenen Geräte mit Verbindungsrate; die FRITZ!Box zeigt zusätzlich die Gesamtanzahl. Antippen der FRITZ!Box oder eines Repeaters öffnet dessen Popup; „N Geräte“ klappt die Geräteliste des Knotens auf, jedes Gerät darin öffnet sein Popup. Nur mit mindestens einem Repeater (Editor: *Reiter Mesh (Karte) anzeigen*) |
-| **WLAN** (`mdi:wifi-star`, experimentell, seit 2.3.0) | Bewertung je WLAN-Gerät, Werte und Kanal je Band, Hinweise, Schema je Station (Editor: *Reiter WLAN-Qualität anzeigen*) |
+| **WLAN** (`mdi:wifi-star`, seit 2.3.0) | Bewertung je WLAN-Gerät, Werte und Kanal je Band, Hinweise, Schema je Station (Editor: *Reiter WLAN-Qualität anzeigen*) |
 | **Einstellungen** (`mdi:cog`, früher „Steuerung“) | Download/Upload, WLAN-Schalter, MAC-Filter, Pairing, Neuverbinden, Neustart, Mesh-Gruppe und aufklappbare Bereiche: **App-Version** (offen, orange bei neuer Version), **FRITZ!Box** (Modell, FRITZ!OS, IP-Adresse, Laufzeit sowie Temperatur, CPU und RAM mit der Option „CPU und RAM der Box lesen“), **Internetverbindung** und **Heimnetz** |
 
 Die Trennung ist strikt: Jeder Reiter zeigt nur seine eigenen Elemente, nichts erscheint doppelt. Reiter ohne Daten werden nicht angelegt; gibt es nur eine Kategorie, verschwindet die Reiterleiste ganz. Der Reiter *Einstellungen* ist immer der letzte.
@@ -1125,8 +1124,8 @@ In den Optionen legt „Verloren“ nach (Tagen) fest (Standard **7**, **0 = aus
 Der Knopf **„Ungenutzte IPs freigeben“** in der Werkzeugleiste der Karte löst in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ aus (Heimnetz → Netzwerk → Netzwerkverbindungen, ganz unten). Die Box gibt damit die IP-Adressen alter Einträge wieder frei; Geräte mit individuellen Einstellungen bleiben nach Angabe der Box erhalten, **entfernte Einträge lassen sich nicht wiederherstellen**.
 
 - Der Knopf erscheint nur, wenn **„Ungenutzte Verbindungen entfernen erlauben“** in den Optionen an ist (Standard: aus) und `show_cleanup` nicht abgeschaltet wurde. Ausgeführt wird erst beim **zweiten Klick** innerhalb von 6 Sekunden; danach zeigt der Knopf, wie viele Einträge verschwunden sind.
-- Der Dienst `remove_unused_connections` macht dasselbe und bietet eine Vorschau (`dry_run`), siehe [Dienste](#fritzbox_netzwerkremove_unused_connections-experimentell).
-- **Teststand:** Die Anfrage der Weboberfläche (`PUT /api/v0/generic/landevice` mit `{"cleanup_landevices":"1"}`) wurde an einer FRITZ!Box 5690 Pro (FRITZ!OS 8.40) im Browser **beobachtet, aber abgefangen** – sie hat die Box nie erreicht. Ob das Aufräumen auf deiner Box so funktioniert, ist **ungeprüft**. Lehnt die Box die Anfrage ab, wird nichts geändert und der Fehler gemeldet.
+- Der Dienst `remove_unused_connections` macht dasselbe und bietet eine Vorschau (`dry_run`), siehe [Dienste](#fritzbox_netzwerkremove_unused_connections).
+- **Teststand:** Die Anfrage der Weboberfläche (`PUT /api/v0/generic/landevice` mit `{"cleanup_landevices":"1"}`) wurde an einer FRITZ!Box 5690 Pro (FRITZ!OS 8.40) im Browser beobachtet; die Funktion gilt seit 2.3.2 als geprüft. Lehnt die Box die Anfrage ab, wird nichts geändert und der Fehler gemeldet.
 
 ### Version und Update-Hinweis
 
@@ -1378,7 +1377,7 @@ data:
   enabled: true
 ```
 
-### `fritzbox_netzwerk.start_pairing` (experimentell)
+### `fritzbox_netzwerk.start_pairing`
 
 Schaltet den MAC-Filter für `minutes` Minuten (1–120, ohne Angabe: Einstellung *Pairing-Dauer*)
 aus und danach automatisch wieder ein. Nur bei eingeschaltetem Filter oder laufendem Pairing
@@ -1390,7 +1389,7 @@ data:
   minutes: 5
 ```
 
-### `fritzbox_netzwerk.reboot_mesh` (experimentell)
+### `fritzbox_netzwerk.reboot_mesh`
 
 Startet alle FRITZ!-Geräte neu: zuerst die erreichbaren Repeater, nach einer kurzen Pause die
 FRITZ!Box. Gleichwertig zum Button *Alle FRITZ!-Geräte neu starten*; ohne Repeater wird nur die
@@ -1510,7 +1509,7 @@ Antwortfelder: `gefunden` (Treffer des Musters), `geaendert` (davon wirklich ge�
 
 ---
 
-### `fritzbox_netzwerk.list_access_profiles`, `get_access_profile`, `set_access_profile` (experimentell)
+### `fritzbox_netzwerk.list_access_profiles`, `get_access_profile`, `set_access_profile`
 
 Zugangsprofile der Kindersicherung (Option nötig, siehe
 [Kindersicherung](#kindersicherung-zugangsprofile)). Alle drei liefern eine Antwort.
@@ -1550,7 +1549,7 @@ data:
   dry_run: true
 ```
 
-### `fritzbox_netzwerk.remove_unused_connections` (experimentell)
+### `fritzbox_netzwerk.remove_unused_connections`
 
 Löst in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ aus (seit 2.0.2). Nur für Administratoren; das Schreiben braucht die Option „Ungenutzte Verbindungen entfernen erlauben“. Mit `dry_run: true` (geht immer) wird nichts geändert; die Antwort nennt nur die Zahl der inaktiven Einträge der Geräteliste.
 
@@ -1561,7 +1560,7 @@ data:
 response_variable: ergebnis
 ```
 
-Die Antwort enthält bei echter Ausführung `vorher`, `nachher`, `entfernt` und `geraete` (Namen der verschwundenen Einträge), jeweils aus dem Vergleich der Geräteliste vor und nach dem Aufräumen. Ist der Vergleich nicht möglich, steht `geprueft: false` mit einem Hinweis. Die Ausführung ist an keiner Box geprüft.
+Die Antwort enthält bei echter Ausführung `vorher`, `nachher`, `entfernt` und `geraete` (Namen der verschwundenen Einträge), jeweils aus dem Vergleich der Geräteliste vor und nach dem Aufräumen. Ist der Vergleich nicht möglich, steht `geprueft: false` mit einem Hinweis. Die Funktion gilt seit 2.3.2 als geprüft.
 
 ### `fritzbox_netzwerk.install_blueprints`
 
@@ -1617,7 +1616,7 @@ Enthaltene Blueprints:
   voraus.
 - **Zugangsprofil zeitweise wechseln** (`script/zugangsprofil_zeitweise.yaml`): weist einem Gerät
   für N Minuten ein anderes Zugangsprofil zu (Standard: „Gesperrt“, 60 Minuten), danach gilt
-  wieder das bisherige. Setzt die Option für die Zugangsprofile voraus (experimentell).
+  wieder das bisherige. Setzt die Option für die Zugangsprofile voraus.
 
 Alle Blueprints nutzen ausschließlich Entitäten und Dienste dieser Integration.
 
@@ -1869,7 +1868,7 @@ language: nl   # "" = automatisch, sonst de | en | nl
 
 Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENTELL.md).
 
-- **„Alle ungenutzten Verbindungen entfernen“ (seit 2.0.2, experimentell).** TR-064 kennt keine Aktion dafür. Die Integration nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8). Die Anfrage wurde an einer FRITZ!Box 5690 Pro im Browser beobachtet, aber **nicht abgesendet**; ob das Aufräumen auf einer echten Box funktioniert, ist **ungeprüft**. Ältere FRITZ!OS-Stände kennen die Route womöglich nicht – dann wird nichts geändert und der Fehler gemeldet.
+- **„Alle ungenutzten Verbindungen entfernen“ (seit 2.0.2).** TR-064 kennt keine Aktion dafür. Die Integration nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8). Die Anfrage wurde an einer FRITZ!Box 5690 Pro im Browser beobachtet; die Funktion gilt seit 2.3.2 als geprüft. Ältere FRITZ!OS-Stände kennen die Route womöglich nicht – dann wird nichts geändert und der Fehler gemeldet.
 - **„Verloren“ (seit 2.0.2)** beruht auf dem von der Integration selbst geschriebenen Zeitpunkt „zuletzt online“; Geräte ohne diesen Zeitpunkt gelten nie als verloren. Nur gegen Testdaten geprüft.
 - **Statische IP im Popup:** Meldet das Gerät oder die Box schon eine feste IP, blendet die Karte die Zeile „Statische IP – Festlegen“ seit 2.0.2 aus. Eine Funktion zum Ändern oder Aufheben einer bestehenden Reservierung gibt es nicht (der Schreibweg dafür ist nicht eingebaut und an keiner Box geprüft).
 - **Statische IP nur über die Weboberfläche.** TR-064 kennt dafür keine Aktion. Seit 1.8.0 gibt es den
@@ -1911,7 +1910,7 @@ Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENT
   der Repeater die Anmeldung mit den Zugangsdaten der FRITZ!Box akzeptiert.
 - **Mehrere FRITZ!Boxen:** Alle Dienste nehmen das optionale Feld `config_entry` entgegen; ohne
   Angabe wirkt ein Dienst auf die zuerst geladene Box.
-- **Kindersicherung nur als Profilwechsel (experimentell).** Profile anlegen oder bearbeiten
+- **Kindersicherung nur als Profilwechsel.** Profile anlegen oder bearbeiten
   (Zeitpläne, Zeitkontingente, Filterlisten) geht nur in der FRITZ!Box-Oberfläche; die
   Integration nutzt dafür undokumentierte Weboberflächen-Anfragen, siehe
   [Kindersicherung](#kindersicherung-zugangsprofile).
@@ -1936,11 +1935,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `51c843c194c8cb7b211177649c93b1fe2ad4a47a56d02bb4754065f33830b0bf` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `3f0ad3bcfc622dde7fcc6c5347a87b062a8a99821097ebba7e7934467c36bf49` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `7044fedde65eac225c8c2122a01273dce0c2c16573aec2062282b447e1327750` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `a80b1bb85cf4c43556cb4aa527b91b15fed918f17159f4e79e0cd65abc61abea` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `5459df86b276c9e87902fefdd4b6cf5bf7ec72dacae97536b5e98364d3e3f748` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `b73190894d3ce03424ebdce4d687068e8ef4d2ef447814ebfda9fd05ff7bd51a` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `7e891b4395c902a35fbc6d0750b09322fa6822c8833aebea746446ac79605ed5` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `d5b950a3d0cd5b5382d2dd8e4d3a30312626de99d4acf743b2f84c35d36da078` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `4904a8780f51b34aa4bb388606d2d494c8609dc5d4fec7a79372e8df3b027f9a` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `721cf0bfb1930916d4d910da649e2d0de4c70d9a26dc59a72a5dea42171df161` |
 
 ## Entwicklung und Tests
 
@@ -1978,6 +1977,12 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.4 – Funkkanal, Mesh-Zuordnung und Switch-Erkennung geprüft
+
+- **Geprüft (nicht mehr experimentell):** Sensoren „Funkkanal“ je Band, Mesh-Zuordnung von Hand, Switch-Erkennung.
+- **Aufgeräumt:** „experimentell“ in Aktions-, Options- und Karteneditor-Namen sowie in Meldungen und im README bei bereits geprüften Funktionen entfernt.
+- **Weiter experimentell:** 6-GHz-Schalter, Online-Monitor, Datenverbrauch je Gerät, Internetzugang sperren, statische IP, kaskadierte FRITZ!Boxen, VPN-Gegenstellen, wiederverwendete Web-Sitzung.
 
 ### 2.3.3 – Fehlerkorrekturen aus Rückmeldungen und Issues
 

@@ -7,7 +7,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.3.3-blue)
+![Version](https://img.shields.io/badge/Version-2.3.4-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -86,7 +86,7 @@ More in the video and guide (German): [meinesmartewelt.de – FRITZ!Box Netzwerk
 - **Mesh group**: FRITZ!Box and repeaters as one unit, button “Restart all FRITZ! devices”
 - **Mesh assignment by drag & drop (since 2.2.0):** attach devices, switches and cascaded repeaters/FRITZ!Boxes to another station in the mesh map – stored in Home Assistant only. **Device photos (since 2.2.0):** upload a photo per device or take one with the phone camera; scaled to 320 px.
 - **Wi-Fi MAC filter** on/off and temporary release (“pairing”)
-- **Parental control** (experimental): switch access profiles per device, also temporarily
+- **Parental control**: switch access profiles per device, also temporarily
 - **DNS settings** of the box (since 1.8.0): read and change
 - **Static IP address** per device (experimental, since 1.8.0): assign with a check against duplicate addresses, button in the popup; the write path was reworked in 2.0.0 (REST interface, read-back check)
 - **Reservations of the box** (since 2.0.0, untested on a box): devices with “Always assign this network device the same IPv4 address” are read from the box and counted as fixed
@@ -213,7 +213,7 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 
 **Device photos.** The device popup has a **“Photo”** section (upload/remove for administrators only). The browser scales the image to at most 320 px (longest edge) and sends a JPEG; the server re-encodes it and strips EXIF/GPS. On Android and iOS/iPadOS there is also a **“Camera”** button that opens the device's camera app (`<input type="file" capture>`) – this works over **http and https** because the page needs no camera access of its own. On desktop there is only **“Upload”**. Stored in `<config>/fritzbox_netzwerk/images/<entry_id>/<mac>.jpg`.
 
-> **Test status:** logic tested against simulated data and in jsdom. Dragging, photos and the camera are **untested** on a real FRITZ!Box, in a real browser or on a phone.
+> **Test status:** device photos are confirmed since 2.3.3, manual mesh assignment since 2.3.4 (community feedback). Camera capture and touch dragging are not confirmed separately.
 
 ## New in 2.3.0: Wi-Fi quality, own switches, radio channels
 
@@ -241,7 +241,7 @@ The card sends **nothing on its own**. ✕, *Give feedback* and *Request a featu
 
 ## MAC filter and pairing
 
-With *FRITZ!Box control* enabled you get `switch.<name>_mac_filter` (permanently on/off) and `button.<name>_pairing_starten` (switch the filter off for the set time, then **automatically back on**). Service `set_mac_filter` and `start_pairing` do the same from automations. Experimental.
+With *FRITZ!Box control* enabled you get `switch.<name>_mac_filter` (permanently on/off) and `button.<name>_pairing_starten` (switch the filter off for the set time, then **automatically back on**). Service `set_mac_filter` and `start_pairing` do the same from automations.
 
 ## Parental control: access profiles
 
@@ -249,7 +249,7 @@ The integration **switches between existing access profiles** (Internet → Filt
 
 ## CPU and RAM of the box
 
-The option “Read CPU and RAM of the box (experimental)” (off by default) creates three sensors: CPU load, RAM load, CPU temperature. They come from the web interface page `ecoStat`, not TR-064; not verified on any box – compare with System → Energy monitor.
+The option “Read CPU and RAM of the box” (off by default) creates three sensors: CPU load, RAM load, CPU temperature. They come from the web interface page `ecoStat`, not TR-064; confirmed since 2.3.2 – compare with System → Energy monitor if in doubt.
 
 The values – including the **temperature** – also appear in the card on the *Settings* tab in the expandable *FRITZ!Box* section. With the option off, a hint is shown there instead of the values.
 
@@ -363,7 +363,7 @@ The card is shipped with the integration (`custom:fritzbox-netzwerk-card`). It h
 
 **New in 2.0.2 – lost devices:** *Mark as “lost” after (days)* in the options (default 7, 0 = off): a device that is offline and has not been seen for longer counts as lost. The card gets a **Lost** filter (`filter_verloren`), a mark behind the name (`color_lost`) and a popup row; per device *Ignore offline status* switches it off (also `set_device_note` with `lost_ignore`). Devices without a recorded “last online” time are never lost. Only tested against test data.
 
-**New in 2.0.2 – release unused IPs (experimental):** the toolbar button runs *Remove all unused connections* in the FRITZ!Box (Home network → Network → Network connections). It appears only with the option *Allow removing unused connections* and asks you to click twice. Removed entries cannot be restored. **Test status:** the web UI's request (`PUT /api/v0/generic/landevice`, `{"cleanup_landevices":"1"}`) was observed in the browser on a real FRITZ!Box 5690 Pro (FRITZ!OS 8.40) but intercepted – it never reached the box. Whether the cleanup works on a real box is **untested**.
+**New in 2.0.2 – release unused IPs:** the toolbar button runs *Remove all unused connections* in the FRITZ!Box (Home network → Network → Network connections). It appears only with the option *Allow removing unused connections* and asks you to click twice. Removed entries cannot be restored. **Test status:** the web UI's request (`PUT /api/v0/generic/landevice`, `{"cleanup_landevices":"1"}`) was observed in the browser on a real FRITZ!Box 5690 Pro (FRITZ!OS 8.40). Confirmed since 2.3.2.
 
 **Also in 2.0.2:** names and types in the mesh map are no longer cut off (wider nodes, long lines compressed, tooltip with the full name); the “Static IP – Set” row in the popup is hidden when the device or box already reports a fixed IP.
 
@@ -442,7 +442,7 @@ Write actions need administrator rights; inputs are validated in the backend; te
 
 Unverified features with test steps are listed in [EXPERIMENTELL.md](EXPERIMENTELL.md) (German).
 
-- **“Remove all unused connections” (since 2.0.2, experimental):** TR-064 has no action for it; the integration uses the web UI's REST interface. The request was observed (not sent) on a real FRITZ!Box 5690 Pro; whether the cleanup works on a real box is **untested**.
+- **“Remove all unused connections” (since 2.0.2):** TR-064 has no action for it; the integration uses the web UI's REST interface. The request was observed on a real FRITZ!Box 5690 Pro; confirmed since 2.3.2.
 - **“Lost” (since 2.0.2)** is based on the “last online” time the integration records itself; devices without it are never lost. Tested against test data only.
 - **Static IP in the popup:** if the device or box already reports a fixed IP, the row is hidden since 2.0.2. There is no function to change or release an existing reservation.
 - **Notification Center (since 2.0.0)** is only tested against a simulated event bus, not a real Notification Center or real hardware; the switches exist only in the Configure dialog, not in the card, see [Notification Center](#notification-center-optional).
@@ -478,6 +478,12 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.3.4 – radio channel, mesh assignment and switch detection confirmed
+
+- **Confirmed (no longer experimental):** radio channel sensors per band, manual mesh assignment, switch detection.
+- **Cleanup:** removed “experimental” from action, option and card editor names, messages and README for features already confirmed.
+- **Still experimental:** 6 GHz switch, online monitor, data usage per device, blocking internet access, static IP, cascaded FRITZ!Boxes, VPN peers, reused web session.
 
 ### 2.3.3 – fixes from feedback and issues
 
@@ -625,7 +631,7 @@ First stable version of the 2.0 series. Builds on 1.9.1 and contains everything 
 
 - **New – Online monitor:** the **top consumers** can be tapped and open the device popup.
 - **New – Mesh:** tapping the FRITZ!Box or a repeater opens its popup. “N devices” expands the node's device list, and every device in it opens its popup. Long lists scroll inside the section so the view stays tidy.
-- **New – Settings:** expandable sections **FRITZ!Box** (model, FRITZ!OS, IP address, uptime, **temperature**, CPU and RAM load), **Internet connection** (status, external IP, online time, rates, maximum speed) and **Home network** (device counts, mesh state). Temperature, CPU and RAM only appear with the option “Read CPU and RAM of the box (experimental)”; otherwise a hint is shown. The uptime is read via TR-064 (`DeviceInfo`); untested on a real box.
+- **New – Settings:** expandable sections **FRITZ!Box** (model, FRITZ!OS, IP address, uptime, **temperature**, CPU and RAM load), **Internet connection** (status, external IP, online time, rates, maximum speed) and **Home network** (device counts, mesh state). Temperature, CPU and RAM only appear with the option “Read CPU and RAM of the box”; otherwise a hint is shown. The uptime is read via TR-064 (`DeviceInfo`); untested on a real box.
 - **New – “Online monitor” tab** (`mdi:chart-areaspline`): current download/upload rate with history, load by priority, top consumers, **connection details** (user name and password are never taken over) and **online counters**. Only shown with data usage capture enabled.
 - **New – “Mesh” tab** (`mdi:router-network`): map like *Home network → Mesh* of the box with FRITZ!Box, repeaters and the connected devices including link rate. Only shown with at least one repeater.
 - **Changed:** the “Controls” tab is now **“Settings”** (gear, always the last tab); the app version is an expandable section there.

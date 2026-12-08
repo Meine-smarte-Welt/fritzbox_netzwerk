@@ -86,7 +86,7 @@
           "enable_cleanup": "Allow removing unused connections",
           "enable_cascade_detection": "Detect cascaded FRITZ!Boxes as intermediate stations (experimental)",
           "device_tracker_filter": "Tracker selection (IP, MAC or name)",
-          "enable_wlan_quality": "Wi-Fi quality and radio channels (experimental)"
+          "enable_wlan_quality": "Wi-Fi quality and radio channels"
         },
         "data_description": {
           "track_address_source": "This value is not part of the host list and costs one extra request per device. It rarely changes, so it runs on its own slower schedule.",
@@ -637,7 +637,7 @@
       }
     },
     "set_mesh_parent": {
-      "name": "Set mesh assignment (experimental)",
+      "name": "Set mesh assignment",
       "description": "Attaches a device, repeater or switch under a station of the mesh group (box, repeater, switch). Stored in Home Assistant only; the FRITZ!Box is not changed. Administrators only. Without a target the automatic detection applies again.",
       "fields": {
         "child": {
@@ -655,7 +655,7 @@
       }
     },
     "set_mesh_hub": {
-      "name": "Set intermediate station (experimental)",
+      "name": "Set intermediate station",
       "description": "Declares a device (e.g. a cascaded FRITZ!Box or a switch with an IP address) a station of the mesh map that devices can be attached to, or reverts it. Stored in Home Assistant only. Administrators only.",
       "fields": {
         "mac": {
@@ -673,7 +673,7 @@
       }
     },
     "reset_mesh_topology": {
-      "name": "Reset manual mesh assignment (experimental)",
+      "name": "Reset manual mesh assignment",
       "description": "Discards all manual assignments and intermediate stations; the automatic detection applies again. Administrators only.",
       "fields": {
         "config_entry": {

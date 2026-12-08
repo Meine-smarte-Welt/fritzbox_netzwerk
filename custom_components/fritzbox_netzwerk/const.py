@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 03c4fabfec73f35314975242932fe236ee73d41ae5e819048d175b2a4e8fec79
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 652707b08e05d5d7572a00794c6f957d619593d3487ca8aed5826253318fede9
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.3.3"
+VERSION: Final = "2.3.4"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -56,13 +56,13 @@ CONF_ENABLE_TRAFFIC: Final = "enable_traffic"
 CONF_TRAFFIC_UNIT: Final = "traffic_unit"
 CONF_CHECK_UPDATES: Final = "check_updates"
 CONF_HOST_DEVICE_FILTER: Final = "host_device_filter"
-# DNS-Einstellungen der Box aendern (experimentell, REST-Schnittstelle der
+# DNS-Einstellungen der Box aendern (REST-Schnittstelle der
 # Weboberflaeche - siehe dns_settings.py). Lesen ist immer moeglich.
 CONF_ENABLE_DNS_SETTINGS: Final = "enable_dns_settings"
 # Feste IPv4-Adresse je Geraet setzen (experimentell, siehe static_ip.py).
 CONF_ENABLE_STATIC_IP: Final = "enable_static_ip"
 # Ungenutzte Verbindungen aus der Geraeteliste der Box entfernen (seit 2.0.2,
-# experimentell, siehe cleanup.py). Standardmaessig aus.
+# siehe cleanup.py). Standardmaessig aus.
 CONF_ENABLE_CLEANUP: Final = "enable_cleanup"
 # Seit 2.1.2 (Issue #41): Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell, Standard aus).
 CONF_ENABLE_CASCADE: Final = "enable_cascade_detection"
@@ -87,12 +87,12 @@ DEFAULT_ENABLE_REPEATERS: Final = True
 DEFAULT_PAIRING_MINUTES: Final = 5  # Minuten
 DEFAULT_IP_RANGES: Final = ""
 DEFAULT_ENABLE_HOST_DEVICES: Final = False
-# Idee 21 (experimentell, inoffizielle Weboberflaeche - siehe webui.py)
+# Idee 21 (inoffizielle Weboberflaeche - siehe webui.py)
 DEFAULT_ENABLE_SYSTEM_STATS: Final = False
 DEFAULT_ENABLE_TRAFFIC: Final = False
 # Einheit der Rohwerte des Online-Monitors: "bytes" (Byte/s, Annahme) oder "bits".
 DEFAULT_TRAFFIC_UNIT: Final = "bytes"
-# Idee 22 (experimentell): Zugangsprofile der Kindersicherung ueber die Weboberflaeche
+# Idee 22: Zugangsprofile der Kindersicherung ueber die Weboberflaeche
 DEFAULT_ENABLE_PARENTAL: Final = False
 DEFAULT_CHECK_UPDATES: Final = True
 DEFAULT_ENABLE_DNS_SETTINGS: Final = False
@@ -243,7 +243,7 @@ URL_BRAND: Final = f"/{DOMAIN}_brand"
 
 # --- 2.3.0 -----------------------------------------------------------------
 
-# WLAN-Qualitaet und Funkkanaele (experimentell, Standard an).
+# WLAN-Qualitaet und Funkkanaele (Standard an).
 CONF_ENABLE_WLAN_QUALITY: Final = "enable_wlan_quality"
 DEFAULT_ENABLE_WLAN_QUALITY: Final = True
 
@@ -260,10 +260,7 @@ ATTR_SWITCH_ID: Final = "switch_id"
 EXPERIMENTAL_FEATURES: Final = {
     "wlan_6ghz": "2.3.1",
     "online_monitor": "2.0.0",
-    "wlan_channel": "2.3.0",
-    "mesh_assign": "2.2.0",
     "cascade": "2.1.1",
-    "switch_detection": "2.1.0",
     "web_session": "2.1.0",
     "static_ip": "1.8.0",
     "vpn_peers": "2.0.0",

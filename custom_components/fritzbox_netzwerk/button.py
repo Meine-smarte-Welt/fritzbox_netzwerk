@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ab80194dddfe55a8ca8345117e4aad40c3924a0f45b1aaa2e073da75f386b3c7
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 047cd0e73e810394f82a488832fd8b7608e16599c7ac3c2bca5a59c6c7bde5ea
 """Aktions-Buttons der Integration fritzbox_netzwerk.
 
 Erzeugt - wenn in den Optionen aktiviert - Buttons zum Neu-Verbinden der
@@ -54,7 +54,7 @@ async def async_setup_entry(
 ) -> None:
     """Legt die Aktions-Buttons an - nur wenn die Steuerung aktiv ist."""
     # Aktualisiert nur die lokale Herstellerliste und fasst die FRITZ!Box nicht
-    # an - deshalb unabhaengig von der (experimentellen) Steuerung verfuegbar.
+    # an - deshalb unabhaengig von der Steuerung verfuegbar.
     async_add_entities(
         [FritzboxNetzwerkOuiUpdateButton(entry), FritzboxNetzwerkBlueprintsButton(entry)]
     )

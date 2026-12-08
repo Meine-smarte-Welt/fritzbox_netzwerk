@@ -1,7 +1,7 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9fff8b2f2f196b8f84bcb616c6d9dc0a051f19e4afa64988838ba1a1bb117611
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): c58fe1f9f8b69e2c9c304e13a1d0c8ab18d6defce0bfba54673537cab536e1c2
 """Inoffizieller Zugriff auf die FRITZ!Box-Weboberfläche (nur lesend).
 
-ACHTUNG - EXPERIMENTELL: Dieses Modul spricht NICHT TR-064, sondern die
+ACHTUNG: Dieses Modul spricht NICHT TR-064, sondern die
 Weboberfläche der Box (``login_sid.lua`` und ``data.lua``). Beides ist von AVM
 nicht für Dritte dokumentiert und kann sich mit jeder FRITZ!OS-Version ändern.
 Der Anmeldeablauf (``login_sid.lua``) ist von AVM beschrieben; die Auswertung
@@ -295,7 +295,7 @@ def fetch_system_stats(session: Any, base: str, user: str, password: str) -> dic
 
 
 # ---------------------------------------------------------------------------
-# Kindersicherung: Zugangsprofile (EXPERIMENTELL)
+# Kindersicherung: Zugangsprofile
 #
 # Quelle der Anfragen: frei einsehbare Community-Skripte (FritzBoxShell von
 # jhubig - ``SETPROFILE``/``LISTDEVICES``, FHEM-Forum, ioBroker-Forum). Weder
