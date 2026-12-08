@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 652707b08e05d5d7572a00794c6f957d619593d3487ca8aed5826253318fede9
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): a098c92e5765103e3379585d9904cf6b1cbc4195d64e0cdc9b8a379619bbf1b6
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.3.4"
+VERSION: Final = "2.3.5"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -248,6 +248,9 @@ CONF_ENABLE_WLAN_QUALITY: Final = "enable_wlan_quality"
 DEFAULT_ENABLE_WLAN_QUALITY: Final = True
 
 FEEDBACK_URL: Final = "https://feedback.meinesmartewelt.de/"
+# 2.3.5: Hinweis in Einrichtung und Optionen (nur Links, nichts wird gesendet).
+YOUTUBE_SUB_URL: Final = "https://www.youtube.com/@meinesmartewelt?sub_confirmation=1"
+SUPPORT_URL: Final = "https://meinesmartewelt.de/linktree"
 
 SERVICE_ADD_MESH_SWITCH: Final = "add_mesh_switch"
 SERVICE_REMOVE_MESH_SWITCH: Final = "remove_mesh_switch"
@@ -258,8 +261,6 @@ ATTR_SWITCH_ID: Final = "switch_id"
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
 EXPERIMENTAL_FEATURES: Final = {
-    "wlan_6ghz": "2.3.1",
-    "online_monitor": "2.0.0",
     "cascade": "2.1.1",
     "web_session": "2.1.0",
     "static_ip": "1.8.0",

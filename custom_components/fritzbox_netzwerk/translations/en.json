@@ -15,6 +15,7 @@
     "step": {
       "user": {
         "title": "Connect FRITZ!Box",
+        "description": "Do you like the integration? [Subscribe on YouTube]({youtube_url}) · [Support]({support_url})",
         "data": {
           "host": "Address",
           "username": "Username",
@@ -115,7 +116,7 @@
           "device_tracker_filter": "Empty = one tracker for every device. Otherwise only for matching devices: patterns with * and ?, separated by comma, semicolon or space; a leading ! excludes. Examples: 192.168.178.2*  ·  AA:BB:CC:*  ·  phone*,!phone-guest. Trackers that already exist stay and can be deleted in Home Assistant.",
           "enable_wlan_quality": "Rates every Wi-Fi device from signal strength and data rate (the card's “Wi-Fi” tab) and adds a sensor per band with the current channel. Reads the box's Wi-Fi device lists for this, at most every 5 minutes. Unverified: only tested against simulated data."
         },
-        "description": "Version **{version}**{update_info}\n\nGive feedback or suggest a feature: {feedback_url}"
+        "description": "Version **{version}**{update_info}\n\nGive feedback or suggest a feature: {feedback_url}\n\nDo you like the integration? [Subscribe on YouTube]({youtube_url}) · [Support]({support_url})"
       }
     }
   },

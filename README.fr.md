@@ -3,11 +3,18 @@
 | 🇩🇪 [Deutsch](README.md) | 🇬🇧 [English](README.en.md) | 🇳🇱 [Nederlands](README.nl.md) | 🇫🇷 **Français** | 🇪🇸 [Español](README.es.md) |
 |:---:|:---:|:---:|:---:|:---:|
 
+[![S'abonner sur YouTube](https://img.shields.io/badge/YouTube-S%27abonner-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1)
+[![Facebook](https://img.shields.io/badge/Facebook-Suivre-1877F2?logo=facebook&logoColor=white)](https://www.facebook.com/meinesmartewelt)
+[![Instagram](https://img.shields.io/badge/Instagram-Suivre-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/meinesmartewelt)
+[![TikTok](https://img.shields.io/badge/TikTok-Suivre-000000?logo=tiktok&logoColor=white)](https://www.tiktok.com/@meinesmartewelt)
+[![Blog](https://img.shields.io/badge/Blog-Lire-3b6642)](https://meinesmartewelt.de)
+[![Soutenir](https://img.shields.io/badge/Soutenir-Linktree-ed8c2a)](https://meinesmartewelt.de/linktree)
+
 # FRITZ!Box Netzwerk
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.3.4-blue)
+![Version](https://img.shields.io/badge/Version-2.3.5-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -236,7 +243,7 @@ La carte n'envoie **rien d'elle-même**. ✕ et les boutons de retour ouvrent ce
 
 **Aide individuelle :** [mes tickets](https://meinesmartewelt.de/meine-tickets)
 
-**Meine smarte Welt** – me suivre soutient mon travail : [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
+**Meine smarte Welt** – me suivre soutient mon travail : [YouTube](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de) · [Soutenir](https://meinesmartewelt.de/linktree)
 
 ---
 
@@ -462,6 +469,13 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.3.5 – fonctions vérifiées, abonnement et soutien
+
+- **Vérifié (plus expérimental) :** interrupteur Wi-Fi 6 GHz et moniteur en ligne (retours sur la 2.3.4).
+- **Nouveau :** liens d'abonnement et Linktree dans la configuration et les options ; lien de soutien dans les paramètres de la carte ; boutons dans le README.
+- **Modifié :** les liens YouTube ouvrent la confirmation d'abonnement.
+- **Toujours expérimental :** consommation de données, blocage Internet, IP statique, FRITZ!Box en cascade, pairs VPN, session web réutilisée.
 
 ### 2.3.4 – canal radio, affectation mesh et détection des switches vérifiés
 

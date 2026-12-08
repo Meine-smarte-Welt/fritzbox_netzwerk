@@ -15,6 +15,7 @@
     "step": {
       "user": {
         "title": "FRITZ!Box verbinden",
+        "description": "Gefällt dir die Integration? [YouTube abonnieren]({youtube_url}) · [Unterstützen]({support_url})",
         "data": {
           "host": "Adresse",
           "username": "Benutzername",
@@ -115,7 +116,7 @@
           "device_tracker_filter": "Leer = ein Tracker für jedes Gerät. Sonst nur für passende Geräte: Muster mit * und ?, getrennt durch Komma, Semikolon oder Leerzeichen; ein vorangestelltes ! schließt aus. Beispiele: 192.168.178.2*  ·  AA:BB:CC:*  ·  handy*,!handy-gast. Bereits angelegte Tracker bleiben bestehen und lassen sich in Home Assistant löschen.",
           "enable_wlan_quality": "Bewertet jedes WLAN-Gerät aus Signalstärke und Datenrate (Reiter „WLAN“ der Karte) und legt je Funkband einen Sensor mit dem aktuellen Kanal an. Liest dafür die WLAN-Gerätelisten der Box, höchstens alle 5 Minuten. Ungeprüft: nur gegen nachgebaute Daten getestet."
         },
-        "description": "Version **{version}**{update_info}\n\nRückmeldung geben oder Wunsch vorschlagen: {feedback_url}"
+        "description": "Version **{version}**{update_info}\n\nRückmeldung geben oder Wunsch vorschlagen: {feedback_url}\n\nGefällt dir die Integration? [YouTube abonnieren]({youtube_url}) · [Unterstützen]({support_url})"
       }
     }
   },

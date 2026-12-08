@@ -3,6 +3,13 @@
 | 🇩🇪 **Deutsch** | 🇬🇧 [English](README.en.md) | 🇳🇱 [Nederlands](README.nl.md) | 🇫🇷 [Français](README.fr.md) | 🇪🇸 [Español](README.es.md) |
 |:---:|:---:|:---:|:---:|:---:|
 
+[![YouTube abonnieren](https://img.shields.io/badge/YouTube-Abonnieren-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1)
+[![Facebook](https://img.shields.io/badge/Facebook-Folgen-1877F2?logo=facebook&logoColor=white)](https://www.facebook.com/meinesmartewelt)
+[![Instagram](https://img.shields.io/badge/Instagram-Folgen-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/meinesmartewelt)
+[![TikTok](https://img.shields.io/badge/TikTok-Folgen-000000?logo=tiktok&logoColor=white)](https://www.tiktok.com/@meinesmartewelt)
+[![Blog](https://img.shields.io/badge/Blog-Lesen-3b6642)](https://meinesmartewelt.de)
+[![Unterstützen](https://img.shields.io/badge/Unterst%C3%BCtzen-Linktree-ed8c2a)](https://meinesmartewelt.de/linktree)
+
 # FRITZ!Box Netzwerk
 
 Eine Home-Assistant-Integration, die alle Geräte im FRITZ!Box-Heimnetz als sortierbare
@@ -13,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.4-blue)
+![Version](https://img.shields.io/badge/Version-2.3.5-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -485,7 +492,7 @@ Die Karte sendet **nichts von selbst**. ✕, „Rückmeldung geben“ und „Wun
 
 **Individuelle Hilfe:** [meine Tickets](https://meinesmartewelt.de/meine-tickets)
 
-**Meine smarte Welt** – Folgen unterstützt meine Arbeit: [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
+**Meine smarte Welt** – Folgen unterstützt meine Arbeit: [YouTube](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de) · [Unterstützen](https://meinesmartewelt.de/linktree)
 
 ---
 
@@ -1936,10 +1943,10 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 | Datei | SHA-256 |
 | --- | --- |
 | `custom_components/fritzbox_netzwerk/manifest.json` | `b73190894d3ce03424ebdce4d687068e8ef4d2ef447814ebfda9fd05ff7bd51a` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `7e891b4395c902a35fbc6d0750b09322fa6822c8833aebea746446ac79605ed5` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `d5b950a3d0cd5b5382d2dd8e4d3a30312626de99d4acf743b2f84c35d36da078` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `4904a8780f51b34aa4bb388606d2d494c8609dc5d4fec7a79372e8df3b027f9a` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `721cf0bfb1930916d4d910da649e2d0de4c70d9a26dc59a72a5dea42171df161` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `89a6ff118a3c9ff4b31232b8a2128ae0cd42b7ac14d3e504a5e8c21109b3646f` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `fef651fa67a39f6cdf34fcca97b452e6b3f63583a42a02dce68ae82fe52aca17` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `58c03add43feb9a08d95ef484c8bbac07ddbb6a89978e5c89ae15365ac63e527` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `d565e2c0eebb20b3db1f948631de49bb4ec0dec8fa04ba1cb9fd6598564f2544` |
 
 ## Entwicklung und Tests
 
@@ -1977,6 +1984,13 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.5 – Geprüfte Funktionen, Abo und Unterstützen
+
+- **Geprüft (nicht mehr experimentell):** Schalter „WLAN 6 GHz“ und Online-Monitor (Rückmeldungen zu 2.3.4).
+- **Neu:** Hinweis mit Abo-Link und Linktree in Einrichtung und Optionen; Link „Unterstützen“ in den Einstellungen der Karte; Buttons in der README.
+- **Geändert:** YouTube-Links öffnen die Abo-Bestätigung.
+- **Weiter experimentell:** Datenverbrauch je Gerät, Internetzugang sperren, statische IP, kaskadierte FRITZ!Boxen, VPN-Gegenstellen, wiederverwendete Web-Sitzung.
 
 ### 2.3.4 – Funkkanal, Mesh-Zuordnung und Switch-Erkennung geprüft
 

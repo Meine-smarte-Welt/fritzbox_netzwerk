@@ -3,11 +3,18 @@
 | 🇩🇪 [Deutsch](README.md) | 🇬🇧 [English](README.en.md) | 🇳🇱 **Nederlands** | 🇫🇷 [Français](README.fr.md) | 🇪🇸 [Español](README.es.md) |
 |:---:|:---:|:---:|:---:|:---:|
 
+[![Abonneer op YouTube](https://img.shields.io/badge/YouTube-Abonneren-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1)
+[![Facebook](https://img.shields.io/badge/Facebook-Volgen-1877F2?logo=facebook&logoColor=white)](https://www.facebook.com/meinesmartewelt)
+[![Instagram](https://img.shields.io/badge/Instagram-Volgen-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/meinesmartewelt)
+[![TikTok](https://img.shields.io/badge/TikTok-Volgen-000000?logo=tiktok&logoColor=white)](https://www.tiktok.com/@meinesmartewelt)
+[![Blog](https://img.shields.io/badge/Blog-Lezen-3b6642)](https://meinesmartewelt.de)
+[![Steunen](https://img.shields.io/badge/Steunen-Linktree-ed8c2a)](https://meinesmartewelt.de/linktree)
+
 # FRITZ!Box Netzwerk
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.3.4-blue)
+![Version](https://img.shields.io/badge/Version-2.3.5-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -235,7 +242,7 @@ De kaart verstuurt **niets uit zichzelf**. ✕, *Feedback geven* en *Wens voorst
 
 **Persoonlijke hulp:** [mijn tickets](https://meinesmartewelt.de/meine-tickets)
 
-**Meine smarte Welt** – volgen steunt mijn werk: [YouTube](https://www.youtube.com/@meinesmartewelt) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de)
+**Meine smarte Welt** – volgen steunt mijn werk: [YouTube](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de) · [Steunen](https://meinesmartewelt.de/linktree)
 
 ---
 
@@ -480,6 +487,13 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.3.5 – geteste functies, abonneren en steunen
+
+- **Getest (niet meer experimenteel):** schakelaar „Wifi 6 GHz” en online-monitor (feedback op 2.3.4).
+- **Nieuw:** abonneer- en Linktree-link bij het instellen en in de opties; link „Steunen” in de kaartinstellingen; knoppen in de README.
+- **Gewijzigd:** YouTube-links openen de abonneerbevestiging.
+- **Nog experimenteel:** dataverbruik per apparaat, internettoegang blokkeren, statisch IP, gecascadeerde FRITZ!Boxen, VPN-peers, hergebruikte websessie.
 
 ### 2.3.4 – radiokanaal, mesh-toewijzing en switchherkenning getest
 

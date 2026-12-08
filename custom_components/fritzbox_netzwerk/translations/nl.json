@@ -15,6 +15,7 @@
     "step": {
       "user": {
         "title": "FRITZ!Box verbinden",
+        "description": "Bevalt de integratie? [Abonneer op YouTube]({youtube_url}) · [Steunen]({support_url})",
         "data": {
           "host": "Adres",
           "username": "Gebruikersnaam",
@@ -115,7 +116,7 @@
           "device_tracker_filter": "Leeg = een tracker voor elk apparaat. Anders alleen voor passende apparaten: patronen met * en ?, gescheiden door komma, puntkomma of spatie; een voorafgaand ! sluit uit. Voorbeelden: 192.168.178.2*  ·  AA:BB:CC:*  ·  telefoon*,!telefoon-gast. Al aangemaakte trackers blijven bestaan en kunnen in Home Assistant worden verwijderd.",
           "enable_wlan_quality": "Beoordeelt elk wifi-apparaat op signaalsterkte en datasnelheid (tabblad „Wifi“ van de kaart) en maakt per band een sensor met het huidige kanaal. Leest daarvoor de wifi-apparaatlijsten van de box, hooguit elke 5 minuten. Niet geverifieerd: alleen met nagebootste gegevens getest."
         },
-        "description": "Versie **{version}**{update_info}\n\nFeedback geven of een wens voorstellen: {feedback_url}"
+        "description": "Versie **{version}**{update_info}\n\nFeedback geven of een wens voorstellen: {feedback_url}\n\nBevalt de integratie? [Abonneer op YouTube]({youtube_url}) · [Steunen]({support_url})"
       }
     }
   },

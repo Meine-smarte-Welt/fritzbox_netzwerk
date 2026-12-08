@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0d397362fd3234fb9812fe65d49375bb80947037fd9ea5be8734685961a4e280
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6b28ae1371c3788746be0669b4512232b6b9cfe1a35f5df35766021992af7328
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.3.4";
+const FBN_VERSION = "2.3.5";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -1337,9 +1337,10 @@ function buildCsv(header, rows, delimiter) {
    Aus msw-rueckmeldung.js (4.5.1) übernommen; ergänzt sind nur die niederländischen Texte. */
 const MSW_ZIEL = 'https://feedback.meinesmartewelt.de/';
 const MSW_TICKETS = 'https://meinesmartewelt.de/meine-tickets';
+const MSW_UNTERSTUETZEN = 'https://meinesmartewelt.de/linktree';
 // Symbole aus Home Assistant (Material Design Icons). Für TikTok gibt es dort keines, deshalb die Note.
 const MSW_KANAELE = [
-  ['YouTube', 'mdi:youtube', 'https://www.youtube.com/@meinesmartewelt'],
+  ['YouTube', 'mdi:youtube', 'https://www.youtube.com/@meinesmartewelt?sub_confirmation=1'],
   ['Facebook', 'mdi:facebook', 'https://www.facebook.com/meinesmartewelt'],
   ['Instagram', 'mdi:instagram', 'https://www.instagram.com/meinesmartewelt'],
   ['TikTok', 'mdi:music-note', 'https://www.tiktok.com/@meinesmartewelt'],
@@ -1351,19 +1352,19 @@ const MSW_TEXTE = {
     gesendet: 'Das wird an meinesmartewelt.de gesendet:',
     senden: 'Senden', abbrechen: 'Abbrechen', schliessen: 'Schließen', danke: 'Danke, angekommen.',
     weg: 'Senden nicht möglich.', formular: 'Im Browser öffnen', rueck: 'Rückmeldung geben', wunsch: 'Wunsch vorschlagen',
-    hilfe: 'Individuelle Hilfe: meine Tickets', folgen: 'Folgen unterstützt meine Arbeit.'},
+    hilfe: 'Individuelle Hilfe: meine Tickets', folgen: 'Folgen unterstützt meine Arbeit.', unterstuetzen: 'Unterstützen'},
   en: {neu: 'New', experimentell: 'Experimental', ok: 'Works for me', fehler: 'Report a problem',
     okTitel: 'Report this feature as tested?', fehlerTitel: 'What happened?', wunschTitel: 'Your wish', meldungTitel: 'Your feedback',
     gesendet: 'This will be sent to meinesmartewelt.de:',
     senden: 'Send', abbrechen: 'Cancel', schliessen: 'Close', danke: 'Thank you, received.',
     weg: 'Could not send.', formular: 'Open in browser', rueck: 'Give feedback', wunsch: 'Request a feature',
-    hilfe: 'Individual help: my tickets', folgen: 'Following supports my work.'},
+    hilfe: 'Individual help: my tickets', folgen: 'Following supports my work.', unterstuetzen: 'Support'},
   nl: {neu: 'Nieuw', experimentell: 'Experimenteel', ok: 'Werkt bij mij', fehler: 'Probleem melden',
     okTitel: 'Functie als getest melden?', fehlerTitel: 'Probleem melden', wunschTitel: 'Jouw wens', meldungTitel: 'Jouw feedback',
     gesendet: 'Dit wordt naar meinesmartewelt.de gestuurd:',
     senden: 'Versturen', abbrechen: 'Annuleren', schliessen: 'Sluiten', danke: 'Bedankt, ontvangen.',
     weg: 'Versturen niet mogelijk.', formular: 'In browser openen', rueck: 'Feedback geven', wunsch: 'Wens voorstellen',
-    hilfe: 'Persoonlijke hulp: mijn tickets', folgen: 'Volgen steunt mijn werk.'}};
+    hilfe: 'Persoonlijke hulp: mijn tickets', folgen: 'Volgen steunt mijn werk.', unterstuetzen: 'Steunen'}};
 const mswText = hass => MSW_TEXTE[['de', 'nl'].find(l => String(hass?.language || '').startsWith(l)) || 'en'];
 
 const MSW_STIL = `
@@ -1479,7 +1480,8 @@ function mswKanal(info) {
   const bereich = mswEl('details', {class: 'msw-welt', open: ''}, mswEl('summary', {}, 'Meine smarte Welt'),
     mswEl('p', {}, t.folgen),
     mswEl('div', {class: 'msw-reihe'}, ...MSW_KANAELE.map(([name, symbol, ziel]) => mswLink(ziel, mswSymbol(symbol), name))),
-    mswEl('div', {class: 'msw-reihe'}, mswLink(MSW_TICKETS, mswSymbol('mdi:lifebuoy'), t.hilfe)));
+    mswEl('div', {class: 'msw-reihe'}, mswLink(MSW_TICKETS, mswSymbol('mdi:lifebuoy'), t.hilfe),
+      mswLink(MSW_UNTERSTUETZEN, mswSymbol('mdi:heart-outline'), t.unterstuetzen)));
   bereich.addEventListener('click', e => e.stopPropagation());
   return bereich;
 }
@@ -1496,8 +1498,6 @@ const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
-  { key: "wlan_6ghz", where: "settings", since: "2.3.1", icon: "mdi:wifi-plus", label: { de: "WLAN 6 GHz schalten", en: "Switch Wi-Fi 6 GHz", nl: "Wifi 6 GHz schakelen" } },
-  { key: "online_monitor", where: "online", since: "2.0.0", icon: "mdi:speedometer", label: { de: "Online-Monitor", en: "Online monitor", nl: "Online-monitor" } },
   { key: "cascade", where: "mesh options", since: "2.1.1", icon: "mdi:router-network", label: { de: "Kaskadierte FRITZ!Boxen", en: "Cascaded FRITZ!Boxes", nl: "Gecascadeerde FRITZ!Boxen" } },
   { key: "web_session", where: "background", since: "2.1.0", icon: "mdi:key-chain", label: { de: "Wiederverwendete Web-Sitzung", en: "Reused web session", nl: "Hergebruikte websessie" } },
   { key: "static_ip", where: "popup options", since: "1.8.0", icon: "mdi:pin", label: { de: "Feste IP festlegen", en: "Set fixed IP", nl: "Vast IP-adres instellen" } },

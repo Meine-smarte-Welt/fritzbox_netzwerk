@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0862d9aadc58ed72e00e148066448fcad081df505e3759a22761ad154dc182bb
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ce6f57ce9fe066906c0f34c56e2b0469bd9ebab37b3d9ce329477b534af9b112
 """Einrichtungsdialog fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -41,6 +41,8 @@ from .const import (
     CONF_ENABLE_WLAN_QUALITY,
     DEFAULT_ENABLE_WLAN_QUALITY,
     FEEDBACK_URL,
+    SUPPORT_URL,
+    YOUTUBE_SUB_URL,
     VERSION,
     CONF_ENABLE_CLEANUP,
     CONF_ENABLE_STATIC_IP,
@@ -120,6 +122,9 @@ RESULT_CANNOT_CONNECT = "cannot_connect"
 RESULT_NO_HOSTS_SERVICE = "no_hosts_service"
 
 
+SUPPORT_PLACEHOLDERS = {"youtube_url": YOUTUBE_SUB_URL, "support_url": SUPPORT_URL}
+
+
 class FritzboxNetzwerkConfigFlow(ConfigFlow, domain=DOMAIN):
     """Fuehrt durch die Einrichtung."""
 
@@ -187,7 +192,11 @@ class FritzboxNetzwerkConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Erster und einziger Einrichtungsschritt."""
         if user_input is None:
-            return self.async_show_form(step_id="user", data_schema=DATA_SCHEMA_USER)
+            return self.async_show_form(
+                step_id="user",
+                data_schema=DATA_SCHEMA_USER,
+                description_placeholders=SUPPORT_PLACEHOLDERS,
+            )
 
         self._host = user_input[CONF_HOST].strip()
         self._port = user_input.get(CONF_PORT, DEFAULT_PORT)
@@ -202,6 +211,7 @@ class FritzboxNetzwerkConfigFlow(ConfigFlow, domain=DOMAIN):
                 step_id="user",
                 data_schema=DATA_SCHEMA_USER,
                 errors={"base": result},
+                description_placeholders=SUPPORT_PLACEHOLDERS,
             )
 
         await self.async_set_unique_id(self._serial_number or self._host)
@@ -560,5 +570,6 @@ class FritzboxNetzwerkOptionsFlow(OptionsFlowWithReload):
                 "version": VERSION,
                 "update_info": update_info,
                 "feedback_url": FEEDBACK_URL,
+                **SUPPORT_PLACEHOLDERS,
             },
         )
