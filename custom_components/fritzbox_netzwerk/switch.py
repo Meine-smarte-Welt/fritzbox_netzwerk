@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): aaf516c6629d4a431e540f615fb2fee9c800004f2f8d76fed83b0bb90d110c20
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): dbb8352a9825567a63f0ad1427f16a9b297d3a3cdfdde15344d8759a7d263f85
 """WLAN-Schalter der Integration fritzbox_netzwerk.
 
 Erzeugt - wenn in den Optionen aktiviert - je vorhandenem WLAN-Band einen
@@ -57,15 +57,27 @@ async def async_setup_entry(
 
     coordinator = entry.runtime_data
     wlan = (coordinator.data or {}).get("wlan") or {}
-    entities: list[Any] = [
-        FritzboxNetzwerkWlanSwitch(coordinator, entry, index)
-        for index in (1, 2, 3, 4)
-        if f"wlan{index}" in wlan
-    ]
+    entities: list[Any] = []
     # Der MAC-Filter erscheint nur, wenn die Box ihn ueber TR-064 meldet.
     if "mac_filter" in wlan:
         entities.append(FritzboxNetzwerkMacFilterSwitch(coordinator, entry))
     async_add_entities(entities)
+
+    # #48: Ein Funkmodul, das beim Start noch nicht lesbar war (z. B. 6 GHz), bekommt seinen
+    # Schalter beim naechsten Abruf statt erst nach einem Neustart.
+    known_bands: set[int] = set()
+
+    @callback
+    def _add_wlan_switches() -> None:
+        states = (coordinator.data or {}).get("wlan") or {}
+        new = [i for i in (1, 2, 3, 4) if i not in known_bands and f"wlan{i}" in states]
+        if not new:
+            return
+        known_bands.update(new)
+        async_add_entities([FritzboxNetzwerkWlanSwitch(coordinator, entry, i) for i in new])
+
+    _add_wlan_switches()
+    entry.async_on_unload(coordinator.async_add_listener(_add_wlan_switches))
 
     # Auto-WoL je Geraet (Idee 12): eigene, standardmaessig deaktivierte
     # Entitaeten, die unabhaengig vom gemeinsamen Koordinator-Zyklus gepollt

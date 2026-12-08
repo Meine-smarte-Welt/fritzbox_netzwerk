@@ -7,7 +7,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.3.2-blue)
+![Version](https://img.shields.io/badge/Version-2.3.3-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -31,7 +31,7 @@ Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk a
 - [MAC-filter en pairing](#mac-filter-en-pairing)
 - [Ouderlijk toezicht: toegangsprofielen](#ouderlijk-toezicht-toegangsprofielen)
 - [CPU en RAM van de box](#cpu-en-ram-van-de-box)
-- [DNS-instellingen (experimenteel)](#dns-instellingen-experimenteel)
+- [DNS-instellingen](#dns-instellingen)
 - [Statisch IP-adres (experimenteel)](#statisch-ip-adres-experimenteel)
 - [De dashboardkaart](#de-dashboardkaart)
 - [Services](#services)
@@ -89,7 +89,7 @@ Meer in de video en handleiding (Duits): [meinesmartewelt.de – FRITZ!Box Netzw
 - **Meshtoewijzing met slepen (sinds 2.2.0):** apparaten, switches en gecascadeerde repeaters/FRITZ!Boxen in de meshkaart aan een ander station hangen – alleen in Home Assistant opgeslagen. **Apparaatfoto's (sinds 2.2.0):** foto per apparaat uploaden of met de telefooncamera maken; verkleind tot 320 px.
 - **Wifi-MAC-filter** aan/uit en tijdelijk vrijgeven („pairing”)
 - **Ouderlijk toezicht** (experimenteel): toegangsprofielen per apparaat wisselen, ook tijdelijk
-- **DNS-instellingen** van de box (experimenteel, sinds 1.8.0): lezen en wijzigen
+- **DNS-instellingen** van de box (sinds 1.8.0): lezen en wijzigen
 - **Statisch IP-adres** per apparaat (experimenteel, sinds 1.8.0): toewijzen met controle op dubbele adressen, knop in het detailvenster
 - **Versieweergave en updatemelding** op de besturingspagina van de kaart
 - Volledig instelbaar via de interface incl. **vrij te kiezen kleuren**, drie talen (de, en, nl)
@@ -158,7 +158,7 @@ Via *Configureren* bij de integratie:
 | Gast-wifi-service (sinds 1.9.1) | Automatisch | Nummer (1–4) van de wifi-service van de box die het gastnetwerk is. „Automatisch” herkent hem zelf; alleen wijzigen als gastschakelaar of QR-code het verkeerde netwerk tonen |
 | Dagelijks op nieuwe versie controleren | aan | Vraagt eenmaal per dag bij GitHub naar de nieuwste versie; er worden geen gegevens over jou of de box verzonden |
 | Toegangsprofielen van ouderlijk toezicht besturen | uit | Schakelt de services en de profielkeuze in het detailvenster in |
-| DNS-instellingen van de box wijzigen (experimenteel) | uit | Staat `set_dns_settings` toe te schrijven; lezen en voorvertoning werken altijd |
+| DNS-instellingen van de box wijzigen | uit | Staat `set_dns_settings` toe te schrijven; lezen en voorvertoning werken altijd |
 | Statisch IP-adres instellen (experimenteel) | uit | Staat `set_static_ip` en de kaartknop toe te schrijven; de voorvertoning (`dry_run`) werkt altijd |
 | CPU en RAM van de box lezen | uit | Drie sensoren uit de webinterface van de box |
 | Netwerkapparaten als eigen apparaten aanmaken | uit | Eén HA-apparaat per geselecteerd apparaat, selectie via patroon |
@@ -217,7 +217,7 @@ De FRITZ!Box en de AVM-repeaters vormen samen het mesh. De integratie behandelt 
 
 ## Nieuw in 2.3.0: wifi-kwaliteit, eigen switches, radiokanalen
 
-Alles in dit onderdeel is **experimenteel** (zie [EXPERIMENTELL.md](EXPERIMENTELL.md), Duits).
+De teststatus van elke functie staat in [EXPERIMENTELL.md](EXPERIMENTELL.md) (Duits).
 
 - **Wifi-kwaliteit (tab „Wifi“):** een score van 0 tot 100 per actief wifi-apparaat op signaalsterkte en datasnelheid (alleen datasnelheid als de box geen signaal meldt), waarden per band, tips en een schema per station. Integratie-optie *Wifi-kwaliteit en radiokanalen* (standaard aan), kaartoptie `show_wlan`.
 - **Radiokanalen (#49):** per band een diagnosesensor met het huidige kanaal. Geen storingsbronnen en geen knop om te verversen.
@@ -273,7 +273,7 @@ Optie “Dataverbruik per apparaat vastleggen (experimenteel)” (standaard uit)
 
 ---
 
-## DNS-instellingen (experimenteel)
+## DNS-instellingen
 
 Sinds 1.8.0 leest de integratie de DNS-instellingen van de FRITZ!Box en kan ze – alleen na het inschakelen van de optie – wijzigen.
 
@@ -289,6 +289,8 @@ Sinds 1.8.0 leest de integratie de DNS-instellingen van de FRITZ!Box en kan ze �
 - `dry_run: true` toont wat er zou veranderen en werkt ook zonder de optie.
 
 **Teststatus (eerlijk):** de opbouw van de antwoorden `dnscfg` en `ipv6`, de aanmelding en de schrijfwijze zijn op een FRITZ!Box 5690 Pro alleen **gelezen**. **Schrijven is op geen enkele echte box getest.** De REST-interface (`/api/v0/generic/…`) is niet gedocumenteerd door AVM, geen TR-064 en kan met FRITZ!OS veranderen. Verkeerde DNS-servers kunnen de naamresolutie in het hele thuisnetwerk verstoren – noteer eerst de waarden.
+
+Sinds 2.3.3 gelden de DNS-instellingen als getest (feedback uit de community).
 
 ## Statisch IP-adres (experimenteel)
 
@@ -406,7 +408,7 @@ Zijn er meerdere boxen ingesteld, dan accepteren alle services een optioneel vel
 | `set_device_name` | Een apparaat in de box hernoemen |
 | `wake_on_lan` | Een apparaat wekken |
 | `set_internet_access` (experimenteel) | Internettoegang van een apparaat blokkeren/toestaan |
-| `set_mac_filter`, `start_pairing` (experimenteel) | Wifi-MAC-filter en tijdelijke pairing |
+| `set_mac_filter`, `start_pairing` | Wifi-MAC-filter en tijdelijke pairing |
 | `reboot_mesh` | Repeaters en box herstarten |
 | `gast_wlan_info` | Gast-wifigegevens (voor de QR-code); sinds 1.9.0 wordt de gastservice herkend en kan een optionele `service` (1-4) die afdwingen; sinds 1.9.1 geeft de kaart het bekende nummer door en kan de instelling „Gast-wifi-service” het vastleggen |
 | `set_device_note` | Label, notitie en „gereserveerd”-markering (alleen in Home Assistant opgeslagen) |
@@ -414,7 +416,7 @@ Zijn er meerdere boxen ingesteld, dan accepteren alle services een optioneel vel
 | `remove_unused_connections` (sinds 2.0.2) | „Alle ongebruikte verbindingen verwijderen” in de box uitvoeren; `dry_run` toont een voorbeeld. Voor schrijven is de optie *Ongebruikte verbindingen verwijderen toestaan* nodig. `set_device_note` kent ook `lost_ignore` |
 | `mark_devices_reserved` | Veel apparaten tegelijk als „gereserveerd” markeren via IP-patroon (alleen in Home Assistant opgeslagen; `dry_run` toont een voorbeeld) |
 | `list_access_profiles`, `get_access_profile`, `set_access_profile` | Profielen van ouderlijk toezicht |
-| `get_dns_settings`, `set_dns_settings` (experimenteel) | DNS-instellingen van de box |
+| `get_dns_settings`, `set_dns_settings` | DNS-instellingen van de box |
 | `set_static_ip` (experimenteel) | Vast IPv4-adres voor een apparaat |
 | `install_blueprints`, `update_oui` | Blueprints installeren, fabrikantenlijst bijwerken |
 
@@ -446,7 +448,7 @@ Ongeteste functies met teststappen staan in [EXPERIMENTELL.md](EXPERIMENTELL.md)
 - **„Alle ongebruikte verbindingen verwijderen” (sinds 2.0.2, experimenteel):** TR-064 heeft daarvoor geen actie; de integratie gebruikt de REST-interface van de webinterface. Het verzoek is op een echte FRITZ!Box 5690 Pro waargenomen (niet verzonden); of het opruimen op een echte box werkt, is **niet getest**.
 - **„Verloren” (sinds 2.0.2)** berust op de door de integratie zelf vastgelegde tijd „laatst online”; apparaten zonder die tijd zijn nooit verloren. Alleen met testgegevens getest.
 - **Statisch IP in de pop-up:** meldt het apparaat of de box al een vast IP, dan is de rij sinds 2.0.2 verborgen. Een functie om een bestaande reservering te wijzigen of op te heffen bestaat niet.
-- **Statisch IP en DNS schrijven zijn experimenteel** en gebruiken de ongedocumenteerde webinterface van de box. Schrijven is op geen enkele echte box getest; de REST-route voor het statische IP volgt de beschrijving van een extern project voor FRITZ!OS 8.25. Ze kunnen met elke FRITZ!OS-update breken.
+- **Statisch IP is experimenteel** en gebruikt, net als de DNS-instellingen (getest sinds 2.3.3), de ongedocumenteerde webinterface van de box. Schrijven van een statisch IP is op geen enkele echte box getest; de REST-route voor het statische IP volgt de beschrijving van een extern project voor FRITZ!OS 8.25. Ze kunnen met elke FRITZ!OS-update breken.
 - **DHCP-reserveringen maar deels herkend.** De box meldt reserveringen *binnen* het DHCP-bereik niet via TR-064. Sinds 2.0.0 leest de integratie ze extra uit de webinterface (`query.lua`, anders `netDev`); of jouw FRITZ!OS de markering levert, is ongetest. Zo niet, dan blijven zulke apparaten „dynamisch” – de diagnose-download (`reservations`) toont welke weg werkte. Alternatief: handmatig of in bulk markeren (`mark_devices_reserved`).
 - **Meshtoewijzing en foto's (sinds 2.2.0)** zijn alleen getest met gesimuleerde gegevens en in jsdom, niet op een echte FRITZ!Box, browser of telefoon. Automatische switch-/cascadeherkenning blijft een heuristiek; de handmatige toewijzing vervangt haar waar die fout zit.
 - **Mesh maar gedeeltelijk:** geen signaalsterkte in dBm.
@@ -478,6 +480,15 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.3.3 – oplossingen uit feedback en issues
+
+- **Opgelost (#46):** na een mesh-toewijzing, notitie of foto hield de kaart de oude stand; de sectie mesh-toewijzing verschijnt nu ook zonder meshkaart.
+- **Opgelost (niet op een echte box getest, #48):** een 6 GHz-schakelaar die bij de start niet werd herkend, verschijnt bij de volgende uitlezing.
+- **Opgelost (niet op een echte box getest):** radiokanaal: een band die bij de eerste uitlezing ontbreekt, wordt niet meer leeg onthouden.
+- **Nieuw (experimenteel):** levert de webinterface geen waarden, dan toont de online-monitor totale snelheden en, als de box dat meldt, het totale volume.
+- **Nieuw:** na verzonden feedback verdwijnt het label „Experimenteel” op die plek (per gebruiker en versie).
+- **Getest:** apparaatfoto's, externe IPv6, MAC-filter/pairing, DNS-instellingen. **Weer experimenteel:** 6 GHz-schakelaar en online-monitor.
 
 ### 2.3.2 – Meine smarte Welt, oplossingen
 

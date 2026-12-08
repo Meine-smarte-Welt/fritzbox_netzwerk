@@ -78,7 +78,7 @@
           "traffic_unit": "Unit of the online monitor values",
           "enable_parental_control": "Control parental-control access profiles",
           "check_updates": "Check for a new version daily",
-          "enable_dns_settings": "Change DNS settings of the box (experimental)",
+          "enable_dns_settings": "Change DNS settings of the box",
           "enable_static_ip": "Set static IP address (experimental)",
           "nc_enabled": "Send messages to the Notification Center",
           "nc_types": "Message types to send",
@@ -367,7 +367,7 @@
       }
     },
     "set_mac_filter": {
-      "name": "Set MAC filter (experimental)",
+      "name": "Set MAC filter",
       "description": "Turns the Wi-Fi MAC filter (restrict access to known Wi-Fi devices) on or off permanently. Ends a running pairing.",
       "fields": {
         "enabled": {
@@ -381,7 +381,7 @@
       }
     },
     "start_pairing": {
-      "name": "Start pairing (experimental)",
+      "name": "Start pairing",
       "description": "Turns the MAC filter off for a few minutes so a new device can join the Wi-Fi, then turns it back on automatically. Only works while the filter is on.",
       "fields": {
         "minutes": {
@@ -519,8 +519,8 @@
       }
     },
     "get_dns_settings": {
-      "name": "Get DNS settings (experimental)",
-      "description": "Returns the DNS settings of the box (internet IPv4/IPv6, local DNS in the home network, DNS over TLS). Read-only, experimental.",
+      "name": "Get DNS settings",
+      "description": "Returns the DNS settings of the box (internet IPv4/IPv6, local DNS in the home network, DNS over TLS). Read-only.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box",
@@ -529,8 +529,8 @@
       }
     },
     "set_dns_settings": {
-      "name": "Change DNS settings (experimental)",
-      "description": "Changes DNS servers of the box. Only the given fields change; the box is read first, checked afterwards and restored on mismatch. Experimental, option required (preview with dry_run always works). The box may ask for a confirmation.",
+      "name": "Change DNS settings",
+      "description": "Changes DNS servers of the box. Only the given fields change; the box is read first, checked afterwards and restored on mismatch. Option required (preview with dry_run always works). The box may ask for a confirmation.",
       "fields": {
         "internet_ipv4_custom": {
           "name": "Internet IPv4: custom DNS servers",

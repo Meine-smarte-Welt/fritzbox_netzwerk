@@ -13,7 +13,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.2-blue)
+![Version](https://img.shields.io/badge/Version-2.3.3-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -39,7 +39,7 @@ passenden Home-Assistant-Gerätenamen
 - [MAC-Filter und Pairing](#mac-filter-und-pairing)
 - [Kindersicherung: Zugangsprofile](#kindersicherung-zugangsprofile)
 - [CPU und RAM der Box](#cpu-und-ram-der-box)
-- [DNS-Einstellungen (experimentell)](#dns-einstellungen-experimentell)
+- [DNS-Einstellungen](#dns-einstellungen)
 - [Statische IP-Adresse (experimentell)](#statische-ip-adresse-experimentell)
 - [Netzwerkgeräte als eigene Home-Assistant-Geräte](#netzwerkgeräte-als-eigene-home-assistant-geräte)
 - [Notification Center (optional)](#notification-center-optional)
@@ -235,7 +235,7 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | Gast-WLAN-Dienst (seit 1.9.1) | Automatisch | Nummer (1–4) des WLAN-Dienstes der Box, der das Gast-WLAN ist. „Automatisch“ erkennt ihn selbst; nur ändern, wenn Gast-Schalter oder QR-Code das falsche Netz zeigen, siehe [`gast_wlan_info`](#fritzbox_netzwerkgast_wlan_info) |
 | Täglich auf neue Version prüfen | an | Fragt einmal am Tag bei GitHub nach der neuesten Version und zeigt in der Karte einen Hinweis; es werden keine Daten über dich oder die Box übertragen |
 | Zugangsprofile der Kindersicherung steuern | aus | Schaltet die Dienste und die Profilauswahl im Popup frei, siehe [Kindersicherung](#kindersicherung-zugangsprofile) |
-| DNS-Einstellungen der Box ändern (experimentell) | aus | Erlaubt dem Dienst `set_dns_settings` das Schreiben; Lesen und die Vorschau gehen immer, siehe [DNS-Einstellungen](#dns-einstellungen-experimentell) |
+| DNS-Einstellungen der Box ändern | aus | Erlaubt dem Dienst `set_dns_settings` das Schreiben; Lesen und die Vorschau gehen immer, siehe [DNS-Einstellungen](#dns-einstellungen) |
 | Statische IP-Adresse setzen (experimentell) | aus | Erlaubt dem Dienst `set_static_ip` und dem Karten-Button das Schreiben; die Vorschau (`dry_run`) geht immer, siehe [Statische IP-Adresse](#statische-ip-adresse-experimentell) |
 | CPU und RAM der Box lesen | aus | Drei Sensoren aus der Weboberfläche der Box, siehe [CPU und RAM](#cpu-und-ram-der-box) |
 | Netzwerkgeräte als eigene Geräte anlegen | aus | Je ausgewähltem Gerät ein HA-Gerät, Auswahl per Muster, siehe [Netzwerkgeräte als HA-Geräte](#netzwerkgeräte-als-eigene-home-assistant-geräte) |
@@ -702,10 +702,10 @@ selbst im Drittprojekt ungeprüft, die Feldnamen des Ausweichwegs sind angenomme
 Adresse weiter, bis das Gerät neu verbunden wurde – der Dienst weist darauf hin. Klappt es bei dir nicht, bitte
 ein Issue mit Fehlertext und Diagnose-Download öffnen.
 
-## DNS-Einstellungen (experimentell)
+## DNS-Einstellungen
 
 Seit 1.8.0 liest die Integration die DNS-Einstellungen der FRITZ!Box und kann sie – nur nach
-Einschalten der Option „DNS-Einstellungen der Box ändern (experimentell)“ – auch ändern. Das
+Einschalten der Option „DNS-Einstellungen der Box ändern“ – auch ändern. Das
 betrifft diese Stellen der Weboberfläche:
 
 | Stelle in der FRITZ!Box | Felder des Dienstes `set_dns_settings` |
@@ -751,6 +751,8 @@ gewünschten Felder ändert. Die automatischen Tests laufen gegen eine simuliert
 ersten Schreibtest deshalb mit einem unkritischen Wert, z. B. bei ausgeschalteten eigenen
 DNS-Servern nur `internet_ipv4_dns2` setzen und wieder leeren, und prüfe das Ergebnis in der
 Oberfläche.
+
+Seit 2.3.3 gelten die DNS-Einstellungen als geprüft (Rückmeldung aus der Community).
 
 ---
 
@@ -1365,7 +1367,7 @@ Der Dienst nutzt TR-064 (`X_AVM-DE_HostFilter`). Ob er verfügbar ist, hängt vo
 und Modell ab – deshalb ist er als experimentell gekennzeichnet. Im Detail-Popup gibt es
 denselben Schalter auch per Klick.
 
-### `fritzbox_netzwerk.set_mac_filter` (experimentell)
+### `fritzbox_netzwerk.set_mac_filter`
 
 Schaltet den WLAN-MAC-Filter („Zugang auf bekannte WLAN-Geräte beschränken“) ein oder aus.
 Beendet ein laufendes Pairing. Voraussetzung: *FRITZ!Box-Steuerung* ist aktiviert.
@@ -1525,11 +1527,11 @@ data:
   minutes: 60
 ```
 
-### `fritzbox_netzwerk.get_dns_settings`, `set_dns_settings` (experimentell)
+### `fritzbox_netzwerk.get_dns_settings`, `set_dns_settings`
 
-Lesen und Ändern der DNS-Einstellungen, siehe [DNS-Einstellungen](#dns-einstellungen-experimentell).
+Lesen und Ändern der DNS-Einstellungen, siehe [DNS-Einstellungen](#dns-einstellungen).
 `get_dns_settings` liefert immer eine Antwort und ändert nichts. `set_dns_settings` braucht die
-Option „DNS-Einstellungen der Box ändern (experimentell)“ (die Vorschau `dry_run` nicht) und liefert
+Option „DNS-Einstellungen der Box ändern“ (die Vorschau `dry_run` nicht) und liefert
 eine Antwort mit `geschrieben`, `aenderungen` (`vorher`/`nachher` je Feld) und – nach dem Schreiben –
 `ergebnis`. Nicht angegebene Felder bleiben unverändert; ein leerer Text löscht bei Internet-DNS und
 zweitem Server den Eintrag.
@@ -1903,9 +1905,9 @@ Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENT
 - **DNS-Filterlisten (FRITZ!OS ab 8.40) fehlen.** In der TR-064-Beschreibung von AVM habe ich
   keinen Dienst für den DNS-Filter gefunden, und die Box führt laut Berichten keine
   Statistik über geblockte Anfragen. Eine Pi-hole-artige Ansicht hat dafür keine Datenbasis.
-- **MAC-Filter/Pairing ist experimentell** und nur mit laufendem Home Assistant abgesichert:
+- **MAC-Filter/Pairing** ist nur mit laufendem Home Assistant abgesichert:
   Das automatische Wiedereinschalten übernimmt die Integration, nicht die FRITZ!Box.
-- **Repeater-Neustart und „Alle neu starten“ sind experimentell.** Sie hängen davon ab, dass
+- **Repeater-Neustart und „Alle neu starten“** hängen davon ab, dass
   der Repeater die Anmeldung mit den Zugangsdaten der FRITZ!Box akzeptiert.
 - **Mehrere FRITZ!Boxen:** Alle Dienste nehmen das optionale Feld `config_entry` entgegen; ohne
   Angabe wirkt ein Dienst auf die zuerst geladene Box.
@@ -1913,12 +1915,10 @@ Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENT
   (Zeitpläne, Zeitkontingente, Filterlisten) geht nur in der FRITZ!Box-Oberfläche; die
   Integration nutzt dafür undokumentierte Weboberflächen-Anfragen, siehe
   [Kindersicherung](#kindersicherung-zugangsprofile).
-- **CPU/RAM (experimentell)** stammen aus der Weboberfläche, nicht aus TR-064, und sind an keiner
-  Box geprüft, siehe [CPU und RAM](#cpu-und-ram-der-box).
-- **DNS-Einstellungen ändern (experimentell, seit 1.8.0)** läuft über die undokumentierte REST-Schnittstelle der
-  Weboberfläche. Das Schreiben ist an keiner echten Box geprüft (nur das Lesen der Antworten und des Quelltexts der
-  Oberfläche), die Box kann eine Zwei-Faktor-Bestätigung verlangen, siehe
-  [DNS-Einstellungen](#dns-einstellungen-experimentell). Eine Karten-Oberfläche dafür gibt es noch nicht, nur Dienste.
+- **CPU/RAM** stammen aus der Weboberfläche, nicht aus TR-064, siehe [CPU und RAM](#cpu-und-ram-der-box).
+- **DNS-Einstellungen ändern (seit 1.8.0, seit 2.3.3 geprüft)** läuft über die undokumentierte REST-Schnittstelle der
+  Weboberfläche; die Box kann eine Zwei-Faktor-Bestätigung verlangen, siehe
+  [DNS-Einstellungen](#dns-einstellungen). Eine Karten-Oberfläche dafür gibt es noch nicht, nur Dienste.
 - **Statische IP (experimentell, seit 1.8.0)** nutzt die Weboberfläche (seit 2.0.0 REST-Route, mit Rücklesen und
   Ausweichweg); an keiner Box geprüft, siehe [Statische IP-Adresse](#statische-ip-adresse-experimentell).
 - **Reservierungen innerhalb des DHCP-Bereichs** liest die Integration seit 2.0.0 zusätzlich aus der Weboberfläche;
@@ -1936,11 +1936,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `27050c69cf1fd32466c9a5b31b28f454857d797ab5c94ba98002cae3102ae1a5` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `f9778d657e4340dfffda3781a811a8d63bf05ff9b9d4ce7dc2e17917d0fe26ee` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `cbc1fb58e5edb2c89d2938442a4df9beae1ca57c935b69b40a5fb06c15881ad0` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `7b95cf41ca3482a1ed758e02dd0e26d22ee25ecad2c9511ea677b1de047fdaf8` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `053357730a5a8b40143a4570e0f0f0af28fb6fe2687afb54114985d1c93b422e` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `51c843c194c8cb7b211177649c93b1fe2ad4a47a56d02bb4754065f33830b0bf` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `3f0ad3bcfc622dde7fcc6c5347a87b062a8a99821097ebba7e7934467c36bf49` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `7044fedde65eac225c8c2122a01273dce0c2c16573aec2062282b447e1327750` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `a80b1bb85cf4c43556cb4aa527b91b15fed918f17159f4e79e0cd65abc61abea` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `5459df86b276c9e87902fefdd4b6cf5bf7ec72dacae97536b5e98364d3e3f748` |
 
 ## Entwicklung und Tests
 
@@ -1978,6 +1978,15 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.3 – Fehlerkorrekturen aus Rückmeldungen und Issues
+
+- **Behoben (#46):** Nach dem Festlegen einer Mesh-Zuordnung, Notiz oder eines Fotos behielt die Karte den alten Stand; der Abschnitt „Mesh-Zuordnung“ erscheint jetzt auch ohne Mesh-Karte, und bei schon erkannten Zwischenstationen steht ein Hinweis.
+- **Behoben (nicht an echter Box geprüft, #48):** Ein 6-GHz-Schalter, der beim Start nicht erkannt wurde, erscheint beim nächsten Abruf.
+- **Behoben (nicht an echter Box geprüft):** Funkkanal: ein beim ersten Abruf fehlendes Band wird nicht mehr dauerhaft leer gemerkt.
+- **Neu (experimentell):** Liefert die Weboberfläche keine Werte (z. B. ältere FRITZ!OS-Versionen), zeigt der Online-Monitor Gesamtraten und, wenn die Box es meldet, das Gesamtvolumen.
+- **Neu:** Nach gesendeter Rückmeldung verschwindet das Zeichen „Experimentell“ an der Bedienstelle (je Benutzer und Version).
+- **Geprüft:** Geräte-Fotos, externe IPv6, MAC-Filter/Pairing, DNS-Einstellungen. **Wieder experimentell:** 6-GHz-Schalter und Online-Monitor.
 
 ### 2.3.2 – Meine smarte Welt, Fehlerkorrekturen
 

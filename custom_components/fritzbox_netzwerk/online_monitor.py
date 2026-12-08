@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): aa3059c0463148588630bcfe40d813ad2c3aa3ebff97b337ca40bc6d92d6acb9
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 943b712d96f2926683eed60849a411011472b26e974e3d009ad6838ea269a275
 """Aufbereitung der Online-Monitor-Daten fuer die Karte (seit 2.0.0).
 
 Drei Ansichten, jeweils aus einer Antwort der Weboberflaeche der Box:
@@ -139,6 +139,35 @@ def parse_overview(payload: Any, factor: float = 1.0) -> dict[str, Any] | None:
         "categories": categories,
         "top": top[:TOP_DEVICES],
     }
+
+
+def fallback_overview(history: list[tuple[Any, Any]]) -> dict[str, Any] | None:
+    """Uebersicht aus den Gesamtraten ``(down, up)`` in Byte/s (TR-064), ohne Geraetewerte."""
+    pairs = [(d, u) for d, u in ((_num(a), _num(b)) for a, b in history or []) if d is not None and u is not None]
+    if not pairs:
+        return None
+    down = [round(d, 1) for d, _ in pairs[-SERIES_POINTS:]]
+    up = [round(u, 1) for _, u in pairs[-SERIES_POINTS:]]
+    return {
+        "updated": None,
+        "down": down[-1],
+        "up": up[-1],
+        "series_down": down,
+        "series_up": up,
+        "categories": [],
+        "top": [],
+    }
+
+
+def totals_from_addon(info: Any) -> dict[str, int]:
+    """Gesamtvolumen in Byte aus ``GetAddonInfos`` (nur die 64-Bit-Felder; 32 Bit liefe ueber)."""
+    if not isinstance(info, dict):
+        return {}
+    down = _num(info.get("NewX_AVM_DE_TotalBytesReceived64"))
+    up = _num(info.get("NewX_AVM_DE_TotalBytesSent64"))
+    if down is None or up is None or down < 0 or up < 0:
+        return {}
+    return {"down": int(down), "up": int(up)}
 
 
 def parse_connections(payload: Any) -> list[dict[str, Any]]:

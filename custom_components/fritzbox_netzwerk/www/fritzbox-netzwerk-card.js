@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e53cc6b3afdf43dea2d867a83a62106eaace2e26658ace16af6f5a3ea1f0adf7
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 963a18a838f86be8335c394ae2606dd84326227efe6cc8c25b3bb8a26d51c373
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.3.2";
+const FBN_VERSION = "2.3.3";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -274,7 +274,7 @@ const I18N = {
     "sw.port": "Port",
     "sw.remove": "Entfernen",
     "sw.remove_confirm": "„{name}“ samt Zuordnungen entfernen?",
-    "ctl.wlan_6": "WLAN 6 GHz", "ctl.wlan_6_confirm": "6 GHz wirklich schalten?", "exp.where": "Zu finden: {where}", "exp.w.wlan": "Reiter WLAN", "exp.w.mesh": "Reiter Mesh", "exp.w.settings": "Reiter Einstellungen", "exp.w.popup": "Geräte-Popup", "exp.w.list": "Geräteliste", "exp.w.online": "Reiter Online-Monitor", "exp.w.options": "Integration → Konfigurieren", "exp.w.actions": "Aktionen in Home Assistant", "exp.w.entities": "Sensoren in Home Assistant", "exp.w.background": "läuft im Hintergrund", "exp.g.wlan": "WLAN", "exp.g.mesh": "Mesh", "exp.g.devices": "Geräte", "exp.g.box": "FRITZ!Box und Internet", "exp.ctl": "Steuerung", "mm.notes": "Hinweise zur Karte", "exp.call_title": "Hilf mit: Funktioniert das bei dir?", "exp.call": "{n} Funktionen sind noch experimentell. Fahr mit der Maus über das orange „Experimentell“ (am Handy antippen) und wähle ✓ (funktioniert) oder ✕ (Fehler). Gesendet wird erst nach „Senden“.", "exp.rate": "Bewerten: funktioniert oder Fehler", "exp.title": "Experimentelle Funktionen",
+    "ctl.wlan_6": "WLAN 6 GHz", "ctl.wlan_6_confirm": "6 GHz wirklich schalten?", "exp.where": "Zu finden: {where}", "exp.w.wlan": "Reiter WLAN", "exp.w.mesh": "Reiter Mesh", "exp.w.settings": "Reiter Einstellungen", "exp.w.popup": "Geräte-Popup", "exp.w.list": "Geräteliste", "exp.w.online": "Reiter Online-Monitor", "exp.w.options": "Integration → Konfigurieren", "exp.w.actions": "Aktionen in Home Assistant", "exp.w.entities": "Sensoren in Home Assistant", "exp.w.background": "läuft im Hintergrund", "exp.g.wlan": "WLAN", "exp.g.mesh": "Mesh", "exp.g.devices": "Geräte", "exp.g.box": "FRITZ!Box und Internet", "exp.ctl": "Steuerung", "mm.notes": "Hinweise zur Karte", "exp.call_title": "Hilf mit: Funktioniert das bei dir?", "exp.call": "{n} Funktionen sind noch experimentell. Fahr mit der Maus über das orange „Experimentell“ (am Handy antippen) und wähle ✓ (funktioniert) oder ✕ (Fehler). Gesendet wird erst nach „Senden“.", "exp.rate": "Bewerten: funktioniert oder Fehler", "exp.given": "Rückmeldung gegeben", "exp.title": "Experimentelle Funktionen",
     
     "fb.title": "Rückmeldung & Wunsch",
     "col.name": "Gerät", "col.ip": "IP-Adresse", "col.mac": "MAC-Adresse",
@@ -357,7 +357,7 @@ const I18N = {
     "act.blocked": "Gesperrt", "act.unblocked": "Freigegeben",
     "act.failed": "Fehlgeschlagen", "act.wol_sent": "Signal gesendet",
     "mm.edit": "Zuordnung bearbeiten", "mm.edit_done": "Fertig", "mm.reset_all": "Alle zurücksetzen", "mm.reset_confirm": "Alle manuellen Zuordnungen und Zwischenstationen zurücksetzen? Die FRITZ!Box wird dabei nicht verändert.", "mm.reset_done": "Manuelle Zuordnungen zurückgesetzt", "mm.edit_hint": "Ziehe eine Station oder ein Gerät auf eine andere Station, um es dort einzuhängen (am Smartphone: kurz gedrückt halten, dann ziehen). Die Zuordnung wird nur in Home Assistant gespeichert, die FRITZ!Box bleibt unverändert.", "mm.pinned": "manuell", "mm.assigned": "Zuordnung gespeichert",
-    "assign.title": "Mesh-Zuordnung", "assign.parent": "Hängt an Station", "assign.auto": "Automatisch (laut FRITZ!Box)", "assign.hub": "Als Zwischenstation behandeln (Switch / kaskadierte FRITZ!Box)", "assign.hub_hint": "Geräte können dann darunter eingehängt werden. Nur in Home Assistant gespeichert.", "assign.saved": "Gespeichert",
+    "assign.is_hub": "Ist bereits Zwischenstation (laut FRITZ!Box). Geräte in der Mesh-Karte darauf ziehen oder beim Gerät „Hängt an Station“ wählen.", "om.fallback": "Nur Gesamtwerte der Internetverbindung: Diese FRITZ!Box liefert hier keine Werte je Gerät.", "assign.title": "Mesh-Zuordnung", "assign.parent": "Hängt an Station", "assign.auto": "Automatisch (laut FRITZ!Box)", "assign.hub": "Als Zwischenstation behandeln (Switch / kaskadierte FRITZ!Box)", "assign.hub_hint": "Geräte können dann darunter eingehängt werden. Nur in Home Assistant gespeichert.", "assign.saved": "Gespeichert",
     "photo.title": "Foto", "photo.camera": "Kamera", "photo.upload": "Hochladen", "photo.remove": "Entfernen", "photo.hint": "Wird auf 320 px verkleinert und in Home Assistant gespeichert.", "photo.uploading": "Wird hochgeladen …", "photo.saved": "Foto gespeichert", "photo.removed": "Foto entfernt", "photo.failed": "Foto konnte nicht gespeichert werden", "photo.remove_confirm": "Foto dieses Geräts entfernen?",
     "act.wol_wait": "…", "copy.aria": "{label} kopieren",
     "popup.gone": "Dieses Gerät ist nicht mehr in der Liste.",
@@ -431,7 +431,7 @@ const I18N = {
     "sw.port": "Port",
     "sw.remove": "Remove",
     "sw.remove_confirm": "Remove “{name}” and its assignments?",
-    "ctl.wlan_6": "Wi-Fi 6 GHz", "ctl.wlan_6_confirm": "Really switch 6 GHz?", "exp.where": "Found in: {where}", "exp.w.wlan": "WLAN tab", "exp.w.mesh": "Mesh tab", "exp.w.settings": "Settings tab", "exp.w.popup": "device popup", "exp.w.list": "device list", "exp.w.online": "Online monitor tab", "exp.w.options": "integration → Configure", "exp.w.actions": "actions in Home Assistant", "exp.w.entities": "sensors in Home Assistant", "exp.w.background": "runs in the background", "exp.g.wlan": "Wi-Fi", "exp.g.mesh": "Mesh", "exp.g.devices": "Devices", "exp.g.box": "FRITZ!Box and internet", "exp.ctl": "Controls", "mm.notes": "Notes on the map", "exp.call_title": "Help out: does it work for you?", "exp.call": "{n} features are still experimental. Hover over the orange “Experimental” (tap on a phone) and choose ✓ (works) or ✕ (problem). Nothing is sent before you press “Send”.", "exp.rate": "Rate: works or problem", "exp.title": "Experimental features",
+    "ctl.wlan_6": "Wi-Fi 6 GHz", "ctl.wlan_6_confirm": "Really switch 6 GHz?", "exp.where": "Found in: {where}", "exp.w.wlan": "WLAN tab", "exp.w.mesh": "Mesh tab", "exp.w.settings": "Settings tab", "exp.w.popup": "device popup", "exp.w.list": "device list", "exp.w.online": "Online monitor tab", "exp.w.options": "integration → Configure", "exp.w.actions": "actions in Home Assistant", "exp.w.entities": "sensors in Home Assistant", "exp.w.background": "runs in the background", "exp.g.wlan": "Wi-Fi", "exp.g.mesh": "Mesh", "exp.g.devices": "Devices", "exp.g.box": "FRITZ!Box and internet", "exp.ctl": "Controls", "mm.notes": "Notes on the map", "exp.call_title": "Help out: does it work for you?", "exp.call": "{n} features are still experimental. Hover over the orange “Experimental” (tap on a phone) and choose ✓ (works) or ✕ (problem). Nothing is sent before you press “Send”.", "exp.rate": "Rate: works or problem", "exp.given": "Feedback given", "exp.title": "Experimental features",
     
     "fb.title": "Feedback & wishes",
     "col.name": "Device", "col.ip": "IP address", "col.mac": "MAC address",
@@ -514,7 +514,7 @@ const I18N = {
     "act.blocked": "Blocked", "act.unblocked": "Allowed",
     "act.failed": "Failed", "act.wol_sent": "Signal sent",
     "mm.edit": "Edit assignment", "mm.edit_done": "Done", "mm.reset_all": "Reset all", "mm.reset_confirm": "Reset all manual assignments and intermediate stations? The FRITZ!Box is not changed.", "mm.reset_done": "Manual assignments reset", "mm.edit_hint": "Drag a station or device onto another station to attach it there (on a phone: press and hold briefly, then drag). The assignment is stored in Home Assistant only; the FRITZ!Box stays unchanged.", "mm.pinned": "manual", "mm.assigned": "Assignment saved",
-    "assign.title": "Mesh assignment", "assign.parent": "Attached to station", "assign.auto": "Automatic (as reported by the FRITZ!Box)", "assign.hub": "Treat as intermediate station (switch / cascaded FRITZ!Box)", "assign.hub_hint": "Devices can then be attached below it. Stored in Home Assistant only.", "assign.saved": "Saved",
+    "assign.is_hub": "Already an intermediate station (as reported by the FRITZ!Box). Drag devices onto it in the mesh map or pick it under “Attached to station” on the device.", "om.fallback": "Totals of the internet connection only: this FRITZ!Box provides no per-device values here.", "assign.title": "Mesh assignment", "assign.parent": "Attached to station", "assign.auto": "Automatic (as reported by the FRITZ!Box)", "assign.hub": "Treat as intermediate station (switch / cascaded FRITZ!Box)", "assign.hub_hint": "Devices can then be attached below it. Stored in Home Assistant only.", "assign.saved": "Saved",
     "photo.title": "Photo", "photo.camera": "Camera", "photo.upload": "Upload", "photo.remove": "Remove", "photo.hint": "Scaled down to 320 px and stored in Home Assistant.", "photo.uploading": "Uploading …", "photo.saved": "Photo saved", "photo.removed": "Photo removed", "photo.failed": "Could not save the photo", "photo.remove_confirm": "Remove this device's photo?",
     "act.wol_wait": "…", "copy.aria": "Copy {label}",
     "popup.gone": "This device is no longer in the list.",
@@ -588,7 +588,7 @@ const I18N = {
     "sw.port": "Poort",
     "sw.remove": "Verwijderen",
     "sw.remove_confirm": "„{name}“ met toewijzingen verwijderen?",
-    "ctl.wlan_6": "Wifi 6 GHz", "ctl.wlan_6_confirm": "6 GHz echt schakelen?", "exp.where": "Te vinden: {where}", "exp.w.wlan": "tabblad WLAN", "exp.w.mesh": "tabblad Mesh", "exp.w.settings": "tabblad Instellingen", "exp.w.popup": "apparaatpopup", "exp.w.list": "apparatenlijst", "exp.w.online": "tabblad Online-monitor", "exp.w.options": "integratie → Configureren", "exp.w.actions": "acties in Home Assistant", "exp.w.entities": "sensoren in Home Assistant", "exp.w.background": "draait op de achtergrond", "exp.g.wlan": "Wifi", "exp.g.mesh": "Mesh", "exp.g.devices": "Apparaten", "exp.g.box": "FRITZ!Box en internet", "exp.ctl": "Bediening", "mm.notes": "Toelichting bij de kaart", "exp.call_title": "Help mee: werkt het bij jou?", "exp.call": "{n} functies zijn nog experimenteel. Beweeg over het oranje „Experimenteel” (tik op de telefoon) en kies ✓ (werkt) of ✕ (probleem). Er wordt pas na „Versturen” iets verzonden.", "exp.rate": "Beoordelen: werkt of probleem", "exp.title": "Experimentele functies",
+    "ctl.wlan_6": "Wifi 6 GHz", "ctl.wlan_6_confirm": "6 GHz echt schakelen?", "exp.where": "Te vinden: {where}", "exp.w.wlan": "tabblad WLAN", "exp.w.mesh": "tabblad Mesh", "exp.w.settings": "tabblad Instellingen", "exp.w.popup": "apparaatpopup", "exp.w.list": "apparatenlijst", "exp.w.online": "tabblad Online-monitor", "exp.w.options": "integratie → Configureren", "exp.w.actions": "acties in Home Assistant", "exp.w.entities": "sensoren in Home Assistant", "exp.w.background": "draait op de achtergrond", "exp.g.wlan": "Wifi", "exp.g.mesh": "Mesh", "exp.g.devices": "Apparaten", "exp.g.box": "FRITZ!Box en internet", "exp.ctl": "Bediening", "mm.notes": "Toelichting bij de kaart", "exp.call_title": "Help mee: werkt het bij jou?", "exp.call": "{n} functies zijn nog experimenteel. Beweeg over het oranje „Experimenteel” (tik op de telefoon) en kies ✓ (werkt) of ✕ (probleem). Er wordt pas na „Versturen” iets verzonden.", "exp.rate": "Beoordelen: werkt of probleem", "exp.given": "Feedback gegeven", "exp.title": "Experimentele functies",
     
     "fb.title": "Feedback & wensen",
     "col.name": "Apparaat", "col.ip": "IP-adres", "col.mac": "MAC-adres",
@@ -671,7 +671,7 @@ const I18N = {
     "act.blocked": "Geblokkeerd", "act.unblocked": "Toegestaan",
     "act.failed": "Mislukt", "act.wol_sent": "Signaal verzonden",
     "mm.edit": "Toewijzing bewerken", "mm.edit_done": "Klaar", "mm.reset_all": "Alles resetten", "mm.reset_confirm": "Alle handmatige toewijzingen en tussenstations resetten? De FRITZ!Box wordt niet gewijzigd.", "mm.reset_done": "Handmatige toewijzingen gereset", "mm.edit_hint": "Sleep een station of apparaat naar een ander station om het daar aan te hangen (op een telefoon: kort ingedrukt houden en dan slepen). De toewijzing wordt alleen in Home Assistant opgeslagen; de FRITZ!Box blijft ongewijzigd.", "mm.pinned": "handmatig", "mm.assigned": "Toewijzing opgeslagen",
-    "assign.title": "Mesh-toewijzing", "assign.parent": "Hangt aan station", "assign.auto": "Automatisch (volgens de FRITZ!Box)", "assign.hub": "Als tussenstation behandelen (switch / gecascadeerde FRITZ!Box)", "assign.hub_hint": "Apparaten kunnen er dan onder worden gehangen. Alleen in Home Assistant opgeslagen.", "assign.saved": "Opgeslagen",
+    "assign.is_hub": "Is al een tussenstation (volgens de FRITZ!Box). Sleep apparaten er in de mesh-kaart op of kies het bij het apparaat onder „Hangt aan station”.", "om.fallback": "Alleen totalen van de internetverbinding: deze FRITZ!Box levert hier geen waarden per apparaat.", "assign.title": "Mesh-toewijzing", "assign.parent": "Hangt aan station", "assign.auto": "Automatisch (volgens de FRITZ!Box)", "assign.hub": "Als tussenstation behandelen (switch / gecascadeerde FRITZ!Box)", "assign.hub_hint": "Apparaten kunnen er dan onder worden gehangen. Alleen in Home Assistant opgeslagen.", "assign.saved": "Opgeslagen",
     "photo.title": "Foto", "photo.camera": "Camera", "photo.upload": "Uploaden", "photo.remove": "Verwijderen", "photo.hint": "Wordt verkleind tot 320 px en in Home Assistant opgeslagen.", "photo.uploading": "Wordt geüpload …", "photo.saved": "Foto opgeslagen", "photo.removed": "Foto verwijderd", "photo.failed": "Foto kon niet worden opgeslagen", "photo.remove_confirm": "Foto van dit apparaat verwijderen?",
     "act.wol_wait": "…", "copy.aria": "{label} kopiëren",
     "popup.gone": "Dit apparaat staat niet meer in de lijst.",
@@ -1418,12 +1418,18 @@ function mswFenster(huelle, info, art) {
   const t = mswText(info.hass), adresse = mswAdresse(info, art);
   const dialog = mswEl('dialog', {class: 'msw-dialog msw-fenster', 'aria-label': t[art + 'Titel']});
   const zu = () => { dialog.close(); dialog.remove(); };
+  // 0.11: Die Seite läuft ohne Skripte; erst das Absenden lädt den Rahmen ein zweites Mal.
+  let ladungen = 0;
+  dialog.addEventListener('close', () => info.onClosed?.());
   dialog.append(
     mswEl('div', {class: 'msw-kopf'}, mswEl('span', {}, t[art + 'Titel']),
       mswEl('div', {class: 'msw-reihe', style: 'margin:0'}, mswEl('button', {type: 'button', onclick: zu}, t.schliessen))),
     mswEl('iframe', {src: adresse, title: t[art + 'Titel'], referrerpolicy: 'no-referrer',
       sandbox: 'allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox'}),
     mswEl('div', {class: 'msw-reihe'}, mswLink(adresse, t.formular), mswLink(MSW_TICKETS, t.hilfe)));
+  dialog.querySelector('iframe').addEventListener('load', () => {
+    if (art === 'fehler' && ++ladungen === 2) info.onSent?.(info.funktion);
+  });
   mswZeigen(huelle, dialog);
 }
 
@@ -1435,12 +1441,14 @@ function mswBestaetigen(huelle, info) {
   const meldung = mswEl('p', {role: 'status'});
   const dialog = mswEl('dialog', {class: 'msw-dialog'});
   const zu = () => { dialog.close(); dialog.remove(); };
+  dialog.addEventListener('close', () => info.onClosed?.());
   const senden = mswEl('button', {type: 'button', class: 'haupt', onclick: async () => {
     senden.disabled = true;
     try {
       const r = await fetch(MSW_ZIEL, {method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({...daten, text: ''}), credentials: 'omit', referrerPolicy: 'no-referrer'});
       if (!r.ok) throw new Error(String(r.status));
+      info.onSent?.(info.funktion);
       meldung.textContent = t.danke; senden.remove(); setTimeout(zu, 1500);
     } catch (e) {
       senden.disabled = false;
@@ -1483,20 +1491,21 @@ function mswEinstellungen(info) {
   return huelle;
 }
 
+/** 0.11: Ablage in den Home-Assistant-Benutzerdaten (je Benutzer, auf allen Geräten). */
+const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
+
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
   { key: "wlan_channel", where: "wlan entities", since: "2.3.0", icon: "mdi:access-point", label: { de: "Funkkanal je Band", en: "Radio channel per band", nl: "Radiokanaal per band" } },
+  { key: "wlan_6ghz", where: "settings", since: "2.3.1", icon: "mdi:wifi-plus", label: { de: "WLAN 6 GHz schalten", en: "Switch Wi-Fi 6 GHz", nl: "Wifi 6 GHz schakelen" } },
+  { key: "online_monitor", where: "online", since: "2.0.0", icon: "mdi:speedometer", label: { de: "Online-Monitor", en: "Online monitor", nl: "Online-monitor" } },
   { key: "mesh_assign", where: "mesh popup", since: "2.2.0", icon: "mdi:cursor-move", label: { de: "Mesh-Zuordnung von Hand", en: "Manual mesh assignment", nl: "Handmatige mesh-toewijzing" } },
-  { key: "device_photos", where: "popup", since: "2.2.0", icon: "mdi:camera", label: { de: "Geräte-Fotos", en: "Device photos", nl: "Apparaatfoto's" } },
   { key: "cascade", where: "mesh options", since: "2.1.1", icon: "mdi:router-network", label: { de: "Kaskadierte FRITZ!Boxen", en: "Cascaded FRITZ!Boxes", nl: "Gecascadeerde FRITZ!Boxen" } },
   { key: "switch_detection", where: "mesh", since: "2.1.0", icon: "mdi:lan", label: { de: "Switch-Erkennung", en: "Switch detection", nl: "Switchherkenning" } },
   { key: "web_session", where: "background", since: "2.1.0", icon: "mdi:key-chain", label: { de: "Wiederverwendete Web-Sitzung", en: "Reused web session", nl: "Hergebruikte websessie" } },
-  { key: "external_ipv6", where: "settings entities", since: "2.1.0", icon: "mdi:ip-network", label: { de: "Externe IPv6-Adresse", en: "External IPv6 address", nl: "Extern IPv6-adres" } },
   { key: "static_ip", where: "popup options", since: "1.8.0", icon: "mdi:pin", label: { de: "Feste IP festlegen", en: "Set fixed IP", nl: "Vast IP-adres instellen" } },
   { key: "vpn_peers", where: "popup list", since: "2.0.0", icon: "mdi:shield-lock", label: { de: "VPN-Gegenstellen", en: "VPN peers", nl: "VPN-peers" } },
-  { key: "mac_filter", where: "settings", since: "1.0.0", icon: "mdi:shield-key", label: { de: "MAC-Filter und Pairing", en: "MAC filter and pairing", nl: "MAC-filter en koppelen" } },
   { key: "data_usage", where: "popup list options", since: "2.0.0", icon: "mdi:chart-bar", label: { de: "Datenverbrauch je Gerät", en: "Data usage per device", nl: "Dataverbruik per apparaat" } },
-  { key: "dns_settings", where: "actions options", since: "1.8.0", icon: "mdi:dns", label: { de: "DNS-Einstellungen", en: "DNS settings", nl: "DNS-instellingen" } },
   { key: "internet_access", where: "popup actions", since: "1.2.0", icon: "mdi:web-off", label: { de: "Internetzugang sperren", en: "Block internet access", nl: "Internettoegang blokkeren" } },
 ];
 
@@ -1579,7 +1588,69 @@ class FritzboxNetzwerkCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    this._fbLoad();
     this._update();
+  }
+
+  /** Funktionen, zu denen in dieser Version schon eine Rückmeldung gesendet wurde. */
+  _fbRead() {
+    if (!this._hass || !this._hass.callWS) return Promise.resolve([]);
+    return this._hass
+      .callWS({ type: "frontend/get_user_data", key: MSW_GEGEBEN_KEY })
+      .then((r) => {
+        const v = r && r.value;
+        return v && v.version === FBN_VERSION && Array.isArray(v.keys) ? v.keys : [];
+      });
+  }
+
+  _fbLoad() {
+    if (this._fbGiven || !this._hass) return;
+    this._fbGiven = new Set();
+    this._fbRead()
+      .then((keys) => {
+        keys.forEach((k) => this._fbGiven.add(k));
+        this._fbApply(this);
+      })
+      .catch(() => {});
+  }
+
+  _fbSent(key) {
+    if (!key) return;
+    this._fbGiven = this._fbGiven || new Set();
+    this._fbGiven.add(key);
+    this._fbRead()
+      .catch(() => [])
+      .then((keys) => {
+        keys.forEach((k) => this._fbGiven.add(k));
+        if (!this._hass || !this._hass.callWS) return null;
+        return this._hass.callWS({
+          type: "frontend/set_user_data",
+          key: MSW_GEGEBEN_KEY,
+          value: { version: FBN_VERSION, keys: [...this._fbGiven] },
+        });
+      })
+      .catch(() => {});
+  }
+
+  /** An der Bedienstelle verschwindet das Zeichen, in der Liste kommt der Vermerk dazu. */
+  _fbApply(root) {
+    if (!root || !this._fbGiven) return;
+    root.querySelectorAll("[data-msw]").forEach((el) => {
+      // Ein offenes Fenster hängt im Zeichen: erst nach dem Schließen ausblenden.
+      if (!this._fbGiven.has(el.dataset.msw) || el.querySelector("dialog[open]")) return;
+      const row = el.closest(".fbn-exp-row");
+      if (row) {
+        if (row.querySelector(".fbn-exp-given")) return;
+        const note = document.createElement("small");
+        note.className = "fbn-exp-given";
+        note.textContent = this._t("exp.given");
+        row.querySelector(".fbn-exp-name").append(" · ", note);
+        return;
+      }
+      el.hidden = true;
+      const line = el.closest(".fbn-exp-line");
+      if (line) line.hidden = true;
+    });
   }
 
   getCardSize() {
@@ -2951,8 +3022,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
           <ha-icon icon="mdi:restart-alert"></ha-icon><span>${escapeHtml(this._t("ctl.reboot"))}</span>
         </button>`);
     }
-    if (controls) {
-      if (controls.mac_filter) parts.push(this._expLine("mac_filter"));
+    if (controls && Array.isArray(controls.wlan) && controls.wlan.some((w) => w.key === "wlan_6")) {
+      parts.push(this._expLine("wlan_6ghz"));
     }
     if (mesh) parts.push(this._renderMesh(mesh, controls));
     if (version) parts.push(this._versionAccordion(version));
@@ -3159,6 +3230,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
           <span><ha-icon icon="mdi:download"></ha-icon>${escapeHtml(rate(ov.down))}</span>
           <span><ha-icon icon="mdi:upload"></ha-icon>${escapeHtml(rate(ov.up))}</span>
         </div>
+        ${data.fallback ? `<p class="fbn-om-hint">${escapeHtml(this._t("om.fallback"))}</p>` : ""}
         ${spark}
         ${cats ? `<h4>${escapeHtml(this._t("om.categories"))}</h4>${cats}` : ""}
         ${top ? `<h4>${escapeHtml(this._t("om.top"))}</h4>${top}` : ""}`;
@@ -5859,8 +5931,14 @@ class FritzboxNetzwerkCard extends HTMLElement {
 
   /** Popup: Zuordnung zu einer Station (Alternative zum Ziehen) und "als Zwischenstation behandeln". */
   _assignInfo(host) {
-    const model = this._meshModel;
-    if (!model || !this._isAdmin() || !realMac(host)) return null;
+    // 2.3.3 (#46): auch ohne Mesh-Karte (noch keine Station) muss sich die erste anlegen lassen.
+    const model = this._meshModel || {
+      rootIp: "",
+      clientHub: new Map(),
+      hubs: [{ ref: "box", name: "FRITZ!Box", macKey: "", parentRef: "", manual: false, isBox: true }],
+    };
+    if (!this._isAdmin() || !realMac(host)) return null;
+    if (!this._meshModel && (host.repeater || host.is_repeater)) return null;
     if (host.ip && model.rootIp && host.ip === model.rootIp) return null;
     const key = macKeyOf(host.mac);
     const own = model.hubs.find((h) => h.macKey && h.macKey === key) || null;
@@ -5885,7 +5963,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       !info.own || info.own.manual
         ? `<label class="fbn-note-reserved"><input class="fbn-assign-hub" type="checkbox"${info.own && info.own.manual ? " checked" : ""}><span>${t("assign.hub")}</span></label>
            <div class="fbn-hint">${t("assign.hub_hint")}</div>`
-        : "";
+        : `<div class="fbn-hint">${t("assign.is_hub")}</div>`;
     return `<div class="fbn-drow fbn-assign"><div class="fbn-dt">${t("assign.title")}</div>
       <div class="fbn-dd fbn-assign-box">
         <select class="fbn-assign-select" aria-label="${t("assign.parent")}">
@@ -5948,7 +6026,16 @@ class FritzboxNetzwerkCard extends HTMLElement {
    */
   _mountMsw(root) {
     if (!root) return;
-    const base = { projekt: "fritzbox_netzwerk", version: FBN_VERSION, hass: this._hass };
+    const base = {
+      projekt: "fritzbox_netzwerk",
+      version: FBN_VERSION,
+      hass: this._hass,
+      onSent: (key) => this._fbSent(key),
+      onClosed: () => {
+        this._fbApply(this);
+        if (this._popup && !this.contains(this._popup)) this._fbApply(this._popup);
+      },
+    };
     root.querySelectorAll("[data-msw]").forEach((el) => {
       if (el.firstChild) return;
       // 2.3.2: geprüfte Funktionen stehen nicht mehr in der Registry - kein Zeichen, kein Platzhalter.
@@ -5980,6 +6067,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         if (event.pointerType === "mouse") el.classList.remove("open");
       });
     });
+    this._fbApply(root);
     root.querySelectorAll("[data-msw-settings]").forEach((el) => {
       if (el.firstChild) return;
       const buttons = mswEinstellungen(base);
@@ -6848,6 +6936,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-exp-name small { opacity: .6; }
       .fbn-exp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; padding: 2px 0; }
       .fbn-exp-line small { opacity: .75; }
+      .fbn-exp-line[hidden], .fbn-exp-hover[hidden] { display: none !important; }
+      .fbn-exp-given { opacity: .75; }
       .fbn-exp-fold { width: 100%; margin: 8px 0; }
       .fbn-exp-fold > summary { cursor: pointer; opacity: .85; }
       .fbn-exp-hover { display: inline-block; vertical-align: middle; }

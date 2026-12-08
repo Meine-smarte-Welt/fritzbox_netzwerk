@@ -78,7 +78,7 @@
           "traffic_unit": "Eenheid van de waarden van de online-monitor",
           "enable_parental_control": "Toegangsprofielen van de ouderlijk toezicht beheren",
           "check_updates": "Dagelijks op nieuwe versie controleren",
-          "enable_dns_settings": "DNS-instellingen van de box wijzigen (experimenteel)",
+          "enable_dns_settings": "DNS-instellingen van de box wijzigen",
           "enable_static_ip": "Statisch IP-adres instellen (experimenteel)",
           "nc_enabled": "Meldingen naar het Notification Center sturen",
           "nc_types": "Te verzenden soorten meldingen",
@@ -367,7 +367,7 @@
       }
     },
     "set_mac_filter": {
-      "name": "MAC-filter schakelen (experimenteel)",
+      "name": "MAC-filter schakelen",
       "description": "Schakelt het wifi-MAC-filter (toegang beperken tot bekende wifi-apparaten) blijvend in of uit. Beëindigt een lopend koppelmoment.",
       "fields": {
         "enabled": {
@@ -381,7 +381,7 @@
       }
     },
     "start_pairing": {
-      "name": "Koppelen starten (experimenteel)",
+      "name": "Koppelen starten",
       "description": "Schakelt het MAC-filter enkele minuten uit zodat een nieuw apparaat zich op de wifi kan aanmelden, en daarna automatisch weer in. Alleen bij ingeschakeld filter.",
       "fields": {
         "minutes": {
@@ -519,8 +519,8 @@
       }
     },
     "get_dns_settings": {
-      "name": "DNS-instellingen lezen (experimenteel)",
-      "description": "Geeft de DNS-instellingen van de box (internet IPv4/IPv6, lokale DNS in het thuisnetwerk, DNS over TLS). Alleen lezen, experimenteel.",
+      "name": "DNS-instellingen lezen",
+      "description": "Geeft de DNS-instellingen van de box (internet IPv4/IPv6, lokale DNS in het thuisnetwerk, DNS over TLS). Alleen lezen.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box",
@@ -529,8 +529,8 @@
       }
     },
     "set_dns_settings": {
-      "name": "DNS-instellingen wijzigen (experimenteel)",
-      "description": "Wijzigt DNS-servers van de box. Alleen opgegeven velden veranderen; eerst wordt gelezen, daarna gecontroleerd en bij afwijking teruggezet. Experimenteel, optie vereist (voorvertoning met dry_run werkt altijd). De box kan om bevestiging vragen.",
+      "name": "DNS-instellingen wijzigen",
+      "description": "Wijzigt DNS-servers van de box. Alleen opgegeven velden veranderen; eerst wordt gelezen, daarna gecontroleerd en bij afwijking teruggezet. Optie vereist (voorvertoning met dry_run werkt altijd). De box kan om bevestiging vragen.",
       "fields": {
         "internet_ipv4_custom": {
           "name": "Internet IPv4: eigen DNS-servers",

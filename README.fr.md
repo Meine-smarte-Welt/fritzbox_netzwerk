@@ -7,7 +7,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.3.2-blue)
+![Version](https://img.shields.io/badge/Version-2.3.3-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -30,7 +30,7 @@ Une intégration Home Assistant qui affiche tous les appareils du réseau domest
 - [Filtre MAC et appairage](#filtre-mac-et-appairage)
 - [Contrôle parental : profils d'accès](#contrôle-parental--profils-daccès)
 - [CPU et RAM de la box](#cpu-et-ram-de-la-box)
-- [Paramètres DNS (expérimental)](#paramètres-dns-expérimental)
+- [Paramètres DNS](#paramètres-dns-expérimental)
 - [Adresse IP statique (expérimental)](#adresse-ip-statique-expérimental)
 - [Centre de notifications (facultatif)](#centre-de-notifications-facultatif)
 - [La carte du tableau de bord](#la-carte-du-tableau-de-bord)
@@ -86,7 +86,7 @@ Plus de détails dans la vidéo et le guide (en allemand) : [meinesmartewelt.de 
 - **Affectation mesh par glisser-déposer (depuis 2.2.0) :** accrocher appareils, switches et répéteurs/FRITZ!Box en cascade à une autre station dans la carte mesh – enregistré uniquement dans Home Assistant. **Photos d'appareils (depuis 2.2.0) :** envoyer une photo par appareil ou la prendre avec l'appareil photo du téléphone ; réduite à 320 px.
 - **Filtre MAC Wi-Fi** activé/désactivé et libération temporaire (« appairage »)
 - **Contrôle parental** (expérimental) : changer le profil d'accès par appareil, aussi temporairement
-- **Paramètres DNS** de la box (expérimental, depuis 1.8.0) : lecture et modification
+- **Paramètres DNS** de la box (depuis 1.8.0) : lecture et modification
 - **Adresse IP statique** par appareil (expérimental, depuis 1.8.0) : attribution avec vérification des doublons, bouton dans la fenêtre de détails ; le chemin d'écriture a été revu en 2.0.0 (interface REST, relecture de contrôle)
 - **Réservations de la box** (depuis 2.0.0, non testé sur une box) : les appareils avec « Toujours attribuer la même adresse IPv4 à cet appareil réseau » sont lus depuis la box et comptés comme fixes
 - **Appareils VPN** (depuis 2.0.0, non testé sur une box) : les pairs que la box signale avec l'indicateur VPN mais sans adresse MAC (par ex. WireGuard) ne disparaissent plus de la liste ; le bouton de filtre **VPN** (`filter_vpn: false` le masque) n'affiche que ces appareils
@@ -157,7 +157,7 @@ Via *Configurer* sur l'intégration :
 | Service Wi-Fi invité (depuis 1.9.1) | Automatique | Numéro (1–4) du service Wi-Fi de la box qui est le réseau invité. « Automatique » le détecte lui-même ; ne le modifier que si l'interrupteur invité ou le code QR montre le mauvais réseau |
 | Vérifier chaque jour une nouvelle version | activé | Interroge GitHub une fois par jour pour la dernière version ; aucune donnée sur vous ou la box n'est envoyée |
 | Commander les profils d'accès du contrôle parental | désactivé | Active les services et le choix du profil dans la fenêtre de détails |
-| Modifier les paramètres DNS de la box (expérimental) | désactivé | Autorise `set_dns_settings` à écrire ; la lecture et l'aperçu fonctionnent toujours |
+| Modifier les paramètres DNS de la box | désactivé | Autorise `set_dns_settings` à écrire ; la lecture et l'aperçu fonctionnent toujours |
 | Définir l'adresse IP statique (expérimental) | désactivé | Autorise `set_static_ip` et le bouton de la carte à écrire ; l'aperçu (`dry_run`) fonctionne toujours |
 | Lire le CPU et la RAM de la box | désactivé | Trois capteurs issus de l'interface web de la box |
 | Créer des appareils réseau comme appareils distincts | désactivé | Un appareil HA par appareil sélectionné, choisi par motif |
@@ -216,7 +216,7 @@ La FRITZ!Box et ses répéteurs AVM forment le mesh. L'intégration les traite c
 
 ## Nouveau en 2.3.0 : qualité Wi-Fi, switches personnels, canaux radio
 
-Tout ce qui suit est **expérimental** (voir [EXPERIMENTELL.md](EXPERIMENTELL.md), en allemand).
+L'état des tests de chaque fonction figure dans [EXPERIMENTELL.md](EXPERIMENTELL.md) (allemand).
 
 - **Qualité Wi-Fi (onglet Wi-Fi) :** une note de 0 à 100 par appareil Wi-Fi actif selon le signal et le débit (débit seul si la box n'indique pas de signal), valeurs par bande, conseils et schéma par station. Option d'intégration activée par défaut, option de carte `show_wlan`.
 - **Canaux radio (#49) :** un capteur de diagnostic par bande avec le canal actuel. Pas de sources d'interférences ni de bouton d'actualisation.
@@ -274,7 +274,7 @@ Option « Enregistrer la consommation de données (expérimental) » (désactiv�
 
 ---
 
-## Paramètres DNS (expérimental)
+## Paramètres DNS
 
 Depuis 1.8.0, l'intégration lit les paramètres DNS de la FRITZ!Box et peut – uniquement après activation de l'option – les modifier.
 
@@ -290,6 +290,8 @@ Depuis 1.8.0, l'intégration lit les paramètres DNS de la FRITZ!Box et peut –
 - `dry_run: true` montre ce qui changerait et fonctionne sans l'option.
 
 **État des tests (en toute honnêteté) :** la structure des réponses `dnscfg` et `ipv6`, la connexion et le format d'écriture n'ont été que **lus** sur une FRITZ!Box 5690 Pro. **L'écriture n'est testée sur aucune box réelle.** L'interface REST (`/api/v0/generic/…`) n'est pas documentée par AVM, ce n'est pas TR-064, et elle peut changer avec FRITZ!OS. De mauvais serveurs DNS peuvent perturber la résolution de noms dans tout le réseau domestique – notez d'abord les valeurs.
+
+Depuis 2.3.3, les paramètres DNS sont considérés comme vérifiés (retour de la communauté).
 
 ## Adresse IP statique (expérimental)
 
@@ -388,7 +390,7 @@ Si plusieurs box sont configurées, tous les services acceptent un champ faculta
 | `set_device_name` | Renommer un appareil dans la box |
 | `wake_on_lan` | Réveiller un appareil |
 | `set_internet_access` (expérimental) | Bloquer/autoriser l'accès Internet d'un appareil |
-| `set_mac_filter`, `start_pairing` (expérimental) | Filtre MAC Wi-Fi et appairage temporaire |
+| `set_mac_filter`, `start_pairing` | Filtre MAC Wi-Fi et appairage temporaire |
 | `reboot_mesh` | Redémarrer les répéteurs et la box |
 | `gast_wlan_info` | Données du Wi-Fi invité (pour le code QR) ; depuis 1.9.0 le service invité est détecté et un `service` facultatif (1-4) peut l'imposer ; depuis 1.9.1 la carte transmet le numéro connu et le paramètre « Service Wi-Fi invité » peut le fixer |
 | `set_device_note` | Étiquette, note et marqueur « réservé » (enregistrés uniquement dans Home Assistant) |
@@ -396,7 +398,7 @@ Si plusieurs box sont configurées, tous les services acceptent un champ faculta
 | `remove_unused_connections` (depuis 2.0.2) | Exécute « Supprimer toutes les connexions inutilisées » dans la box ; `dry_run` donne un aperçu. L'option *Autoriser la suppression des connexions inutilisées* est requise pour écrire. `set_device_note` accepte aussi `lost_ignore` |
 | `mark_devices_reserved` | Marquer plusieurs appareils comme « réservés » par motif d'IP (enregistré uniquement dans Home Assistant ; `dry_run` en aperçu) |
 | `list_access_profiles`, `get_access_profile`, `set_access_profile` | Profils du contrôle parental |
-| `get_dns_settings`, `set_dns_settings` (expérimental) | Paramètres DNS de la box |
+| `get_dns_settings`, `set_dns_settings` | Paramètres DNS de la box |
 | `set_static_ip` (expérimental) | Adresse IPv4 fixe pour un appareil |
 | `install_blueprints`, `update_oui` | Installer les blueprints, mettre à jour la liste des fabricants |
 
@@ -428,7 +430,7 @@ Les fonctions non vérifiées, avec étapes de test, sont listées dans [EXPERIM
 - **« Perdu » (depuis 2.0.2)** repose sur l'heure « dernière connexion » enregistrée par l'intégration ; sans elle, un appareil n'est jamais perdu. Testé avec des données de test uniquement.
 - **IP statique dans la fenêtre :** masquée depuis 2.0.2 si l'appareil ou la box signale déjà une IP fixe. Il n'existe pas de fonction pour modifier ou lever une réservation existante.
 - **Centre de notifications (depuis 2.0.0)** n'est testé que contre un bus d'événements simulé, pas contre un vrai centre de notifications ni du matériel réel ; les interrupteurs n'existent que dans la boîte de dialogue Configurer, pas dans la carte, voir [Centre de notifications](#centre-de-notifications-facultatif).
-- **L'IP statique et l'écriture DNS sont expérimentales** et utilisent l'interface web non documentée de la box. L'écriture n'est vérifiée sur aucune box réelle ; la route REST pour l'IP statique suit la description d'un projet tiers pour FRITZ!OS 8.25. Elles peuvent cesser de fonctionner à chaque mise à jour de FRITZ!OS.
+- **L'IP statique est expérimentale** et, comme les paramètres DNS (vérifiés depuis 2.3.3), utilise l'interface web non documentée de la box. L'écriture de l'IP statique n'est vérifiée sur aucune box réelle ; la route REST pour l'IP statique suit la description d'un projet tiers pour FRITZ!OS 8.25. Elles peuvent cesser de fonctionner à chaque mise à jour de FRITZ!OS.
 - **Réservations DHCP reconnues seulement en partie.** La box ne signale pas via TR-064 les réservations *à l'intérieur* de la plage DHCP. Depuis 2.0.0, l'intégration les lit en plus depuis l'interface web (même cycle que le type d'IP, `query.lua`, sinon `netDev`) ; que votre FRITZ!OS fournisse l'indicateur n'est pas testé. Sinon, ces appareils restent affichés comme « dynamiques » – le téléchargement des diagnostics (`reservations`) indique quelle voie a fonctionné. Vous pouvez aussi les marquer à la main ou en masse (`mark_devices_reserved`).
 - **Affectation mesh et photos (depuis 2.2.0)** sont seulement testées avec des données simulées et dans jsdom, pas sur une vraie FRITZ!Box, un vrai navigateur ou un téléphone. La détection automatique des switches/cascades reste une heuristique ; l'affectation manuelle la remplace là où elle se trompe.
 - **Mesh seulement en partie :** pas de puissance du signal en dBm.
@@ -460,6 +462,15 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.3.3 – corrections issues des retours et des tickets
+
+- **Corrigé (#46) :** après une affectation mesh, une note ou une photo, la carte gardait l'ancien état ; la section d'affectation mesh apparaît désormais aussi sans carte mesh.
+- **Corrigé (non vérifié sur une vraie box, #48) :** un interrupteur 6 GHz non détecté au démarrage apparaît à l'interrogation suivante.
+- **Corrigé (non vérifié sur une vraie box) :** canal radio : une bande absente à la première lecture n'est plus mémorisée comme vide.
+- **Nouveau (expérimental) :** si l'interface web ne fournit aucune valeur, le moniteur en ligne affiche les débits totaux et, si la box l'indique, le volume total.
+- **Nouveau :** après l'envoi d'un retour, l'étiquette « Expérimental » disparaît à cet endroit (par utilisateur et version).
+- **Vérifié :** photos d'appareils, IPv6 externe, filtre MAC/appairage, paramètres DNS. **De nouveau expérimentaux :** interrupteur 6 GHz et moniteur en ligne.
 
 ### 2.3.2 – Meine smarte Welt, corrections
 

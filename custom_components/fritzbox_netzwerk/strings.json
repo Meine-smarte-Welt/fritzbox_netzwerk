@@ -78,7 +78,7 @@
           "traffic_unit": "Einheit der Messwerte des Online-Monitors",
           "enable_parental_control": "Zugangsprofile der Kindersicherung steuern",
           "check_updates": "Täglich auf neue Version prüfen",
-          "enable_dns_settings": "DNS-Einstellungen der Box ändern (experimentell)",
+          "enable_dns_settings": "DNS-Einstellungen der Box ändern",
           "enable_static_ip": "Statische IP-Adresse setzen (experimentell)",
           "nc_enabled": "Meldungen an das Notification Center senden",
           "nc_types": "Gesendete Meldungsarten",
@@ -367,7 +367,7 @@
       }
     },
     "set_mac_filter": {
-      "name": "MAC-Filter schalten (experimentell)",
+      "name": "MAC-Filter schalten",
       "description": "Schaltet den WLAN-MAC-Filter (Zugang auf bekannte WLAN-Geräte beschränken) dauerhaft ein oder aus. Beendet ein laufendes Pairing.",
       "fields": {
         "enabled": {
@@ -381,7 +381,7 @@
       }
     },
     "start_pairing": {
-      "name": "Pairing starten (experimentell)",
+      "name": "Pairing starten",
       "description": "Schaltet den MAC-Filter für einige Minuten aus, damit sich ein neues Gerät am WLAN anmelden kann, und danach automatisch wieder ein. Nur bei eingeschaltetem Filter.",
       "fields": {
         "minutes": {
@@ -519,8 +519,8 @@
       }
     },
     "get_dns_settings": {
-      "name": "DNS-Einstellungen lesen (experimentell)",
-      "description": "Liefert die DNS-Einstellungen der Box (Internet IPv4/IPv6, lokaler DNS im Heimnetz, DNS over TLS). Nur lesend, experimentell.",
+      "name": "DNS-Einstellungen lesen",
+      "description": "Liefert die DNS-Einstellungen der Box (Internet IPv4/IPv6, lokaler DNS im Heimnetz, DNS over TLS). Nur lesend.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box",
@@ -529,8 +529,8 @@
       }
     },
     "set_dns_settings": {
-      "name": "DNS-Einstellungen ändern (experimentell)",
-      "description": "Ändert DNS-Server der Box. Nur angegebene Felder werden geändert; vorher wird gelesen, danach geprüft und bei Abweichung zurückgeschrieben. Experimentell, Option nötig (Vorschau mit dry_run geht immer). Die Box kann eine Bestätigung verlangen.",
+      "name": "DNS-Einstellungen ändern",
+      "description": "Ändert DNS-Server der Box. Nur angegebene Felder werden geändert; vorher wird gelesen, danach geprüft und bei Abweichung zurückgeschrieben. Option nötig (Vorschau mit dry_run geht immer). Die Box kann eine Bestätigung verlangen.",
       "fields": {
         "internet_ipv4_custom": {
           "name": "Internet IPv4: eigene DNS-Server",

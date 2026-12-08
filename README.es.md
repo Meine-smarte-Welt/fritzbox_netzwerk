@@ -7,7 +7,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.3.2-blue)
+![Version](https://img.shields.io/badge/Version-2.3.3-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -30,7 +30,7 @@ Una integración de Home Assistant que muestra todos los dispositivos de la red 
 - [Filtro MAC y emparejamiento](#filtro-mac-y-emparejamiento)
 - [Control parental: perfiles de acceso](#control-parental-perfiles-de-acceso)
 - [CPU y RAM de la caja](#cpu-y-ram-de-la-caja)
-- [Ajustes DNS (experimental)](#ajustes-dns-experimental)
+- [Ajustes DNS](#ajustes-dns-experimental)
 - [Dirección IP estática (experimental)](#dirección-ip-estática-experimental)
 - [Centro de notificaciones (opcional)](#centro-de-notificaciones-opcional)
 - [La tarjeta del panel](#la-tarjeta-del-panel)
@@ -86,7 +86,7 @@ Más en el vídeo y la guía (en alemán): [meinesmartewelt.de – FRITZ!Box Net
 - **Asignación mesh con arrastrar y soltar (desde 2.2.0):** cuelga dispositivos, switches y repetidores/FRITZ!Box en cascada de otra estación en el mapa mesh – solo se guarda en Home Assistant. **Fotos de dispositivos (desde 2.2.0):** sube una foto por dispositivo o hazla con la cámara del móvil; se reduce a 320 px.
 - **Filtro MAC Wi-Fi** activado/desactivado y liberación temporal («emparejamiento»)
 - **Control parental** (experimental): cambiar perfiles de acceso por dispositivo, también de forma temporal
-- **Ajustes DNS** de la caja (experimental, desde 1.8.0): lectura y modificación
+- **Ajustes DNS** de la caja (desde 1.8.0): lectura y modificación
 - **Dirección IP estática** por dispositivo (experimental, desde 1.8.0): asignación con comprobación de direcciones duplicadas, botón en la ventana de detalles; la vía de escritura se rehízo en 2.0.0 (interfaz REST, comprobación por relectura)
 - **Reservas de la caja** (desde 2.0.0, sin probar en una caja): los dispositivos con «Asignar siempre la misma dirección IPv4 a este dispositivo de red» se leen de la caja y se cuentan como fijos
 - **Dispositivos VPN** (desde 2.0.0, sin probar en una caja): los pares que la caja notifica con el indicador VPN pero sin dirección MAC (p. ej. WireGuard) ya no desaparecen de la lista; el botón de filtro **VPN** (`filter_vpn: false` lo oculta) muestra solo estos dispositivos
@@ -157,7 +157,7 @@ Mediante *Configurar* en la integración:
 | Servicio Wi-Fi de invitados (desde 1.9.1) | Automático | Número (1–4) del servicio Wi-Fi de la caja que es la red de invitados. «Automático» lo detecta solo; cámbialo únicamente si el interruptor de invitados o el código QR muestran la red equivocada |
 | Comprobar a diario si hay una versión nueva | activado | Consulta GitHub una vez al día por la última versión; no se envían datos sobre ti ni sobre la caja |
 | Controlar los perfiles de acceso del control parental | desactivado | Activa los servicios y la selección de perfil en la ventana de detalles |
-| Cambiar los ajustes DNS de la caja (experimental) | desactivado | Permite que `set_dns_settings` escriba; la lectura y la vista previa siempre funcionan |
+| Cambiar los ajustes DNS de la caja | desactivado | Permite que `set_dns_settings` escriba; la lectura y la vista previa siempre funcionan |
 | Establecer dirección IP estática (experimental) | desactivado | Permite que `set_static_ip` y el botón de la tarjeta escriban; la vista previa (`dry_run`) siempre funciona |
 | Leer CPU y RAM de la caja | desactivado | Tres sensores de la interfaz web de la caja |
 | Crear dispositivos de red como dispositivos propios | desactivado | Un dispositivo HA por dispositivo seleccionado, elegido por patrón |
@@ -216,7 +216,7 @@ La FRITZ!Box y sus repetidores AVM forman el mesh. La integración los trata com
 
 ## Novedades de 2.3.0: calidad Wi-Fi, switches propios, canales de radio
 
-Todo lo de este apartado es **experimental** (véase [EXPERIMENTELL.md](EXPERIMENTELL.md), en alemán).
+El estado de pruebas de cada función figura en [EXPERIMENTELL.md](EXPERIMENTELL.md) (alemán).
 
 - **Calidad Wi-Fi (pestaña Wi-Fi):** una nota de 0 a 100 por dispositivo Wi-Fi activo según señal y velocidad (solo velocidad si la caja no informa la señal), valores por banda, consejos y un esquema por estación. Opción de la integración activada por defecto, opción de tarjeta `show_wlan`.
 - **Canales de radio (#49):** un sensor de diagnóstico por banda con el canal actual. Sin fuentes de interferencia ni botón de actualización.
@@ -274,7 +274,7 @@ Opción «Registrar el consumo de datos (experimental)» (desactivada por defect
 
 ---
 
-## Ajustes DNS (experimental)
+## Ajustes DNS
 
 Desde 1.8.0 la integración lee los ajustes DNS de la FRITZ!Box y – solo después de activar la opción – puede modificarlos.
 
@@ -290,6 +290,8 @@ Desde 1.8.0 la integración lee los ajustes DNS de la FRITZ!Box y – solo despu
 - `dry_run: true` muestra qué cambiaría y funciona sin la opción.
 
 **Estado de las pruebas (con honestidad):** la estructura de las respuestas `dnscfg` e `ipv6`, el inicio de sesión y el formato de escritura solo se **leyeron** en una FRITZ!Box 5690 Pro. **La escritura no está probada en ninguna caja real.** La interfaz REST (`/api/v0/generic/…`) no está documentada por AVM, no es TR-064 y puede cambiar con FRITZ!OS. Unos servidores DNS erróneos pueden perturbar la resolución de nombres en toda la red doméstica – anota antes los valores.
+
+Desde 2.3.3 los ajustes DNS se consideran verificados (comentarios de la comunidad).
 
 ## Dirección IP estática (experimental)
 
@@ -388,7 +390,7 @@ Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional 
 | `set_device_name` | Cambiar el nombre de un dispositivo en la caja |
 | `wake_on_lan` | Despertar un dispositivo |
 | `set_internet_access` (experimental) | Bloquear/permitir el acceso a Internet de un dispositivo |
-| `set_mac_filter`, `start_pairing` (experimental) | Filtro MAC Wi-Fi y emparejamiento temporal |
+| `set_mac_filter`, `start_pairing` | Filtro MAC Wi-Fi y emparejamiento temporal |
 | `reboot_mesh` | Reiniciar repetidores y caja |
 | `gast_wlan_info` | Datos del Wi-Fi de invitados (para el código QR); desde 1.9.0 se detecta el servicio de invitados y un `service` opcional (1-4) puede forzarlo; desde 1.9.1 la tarjeta transmite el número conocido y el ajuste «Servicio Wi-Fi de invitados» puede fijarlo |
 | `set_device_note` | Etiqueta, nota y marca «reservado» (solo se guarda en Home Assistant) |
@@ -396,7 +398,7 @@ Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional 
 | `remove_unused_connections` (desde 2.0.2) | Ejecuta «Eliminar todas las conexiones no utilizadas» en la caja; `dry_run` muestra una vista previa. Para escribir hace falta la opción *Permitir eliminar conexiones no utilizadas*. `set_device_note` también admite `lost_ignore` |
 | `mark_devices_reserved` | Marcar muchos dispositivos como «reservados» por patrón de IP (solo en Home Assistant; `dry_run` muestra una vista previa) |
 | `list_access_profiles`, `get_access_profile`, `set_access_profile` | Perfiles del control parental |
-| `get_dns_settings`, `set_dns_settings` (experimental) | Ajustes DNS de la caja |
+| `get_dns_settings`, `set_dns_settings` | Ajustes DNS de la caja |
 | `set_static_ip` (experimental) | Dirección IPv4 fija para un dispositivo |
 | `install_blueprints`, `update_oui` | Instalar blueprints, actualizar la lista de fabricantes |
 
@@ -428,7 +430,7 @@ Las funciones sin verificar, con pasos de prueba, figuran en [EXPERIMENTELL.md](
 - **«Perdido» (desde 2.0.2)** se basa en la hora «última conexión» que la propia integración registra; sin ella un dispositivo nunca está perdido. Probado solo con datos de prueba.
 - **IP estática en la ventana:** desde 2.0.2 se oculta si el dispositivo o la caja ya informa de una IP fija. No existe una función para cambiar o liberar una reserva existente.
 - **Centro de notificaciones (desde 2.0.0)** solo está probado contra un bus de eventos simulado, no contra un centro de notificaciones real ni hardware real; los interruptores existen solo en el diálogo Configurar, no en la tarjeta, véase [Centro de notificaciones](#centro-de-notificaciones-opcional).
-- **La IP estática y la escritura de DNS son experimentales** y usan la interfaz web no documentada de la caja. La escritura no está verificada en ninguna caja real; la ruta REST de la IP estática sigue la descripción de un proyecto de terceros para FRITZ!OS 8.25. Pueden dejar de funcionar con cualquier actualización de FRITZ!OS.
+- **La IP estática es experimental** y, como los ajustes DNS (verificados desde 2.3.3), usa la interfaz web no documentada de la caja. La escritura de la IP estática no está verificada en ninguna caja real; la ruta REST de la IP estática sigue la descripción de un proyecto de terceros para FRITZ!OS 8.25. Pueden dejar de funcionar con cualquier actualización de FRITZ!OS.
 - **Reservas DHCP reconocidas solo en parte.** La caja no notifica por TR-064 las reservas *dentro* del rango DHCP. Desde 2.0.0 la integración las lee además de la interfaz web (mismo ciclo que el tipo de IP, `query.lua`, si no `netDev`); que tu FRITZ!OS entregue el indicador no está probado. Si no, esos dispositivos siguen apareciendo como «dinámicos» – la descarga de diagnóstico (`reservations`) indica qué vía funcionó. Como alternativa, márcalos a mano o en bloque (`mark_devices_reserved`).
 - **Asignación mesh y fotos (desde 2.2.0)** solo están probadas con datos simulados y en jsdom, no en una FRITZ!Box, navegador ni móvil reales. La detección automática de switches/cascada sigue siendo una heurística; la asignación manual la sustituye donde falla.
 - **Mesh solo en parte:** sin intensidad de señal en dBm.
@@ -460,6 +462,15 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.3.3 – correcciones a partir de comentarios e issues
+
+- **Corregido (#46):** tras definir una asignación mesh, nota o foto, la tarjeta conservaba el estado anterior; la sección de asignación mesh aparece ahora también sin mapa mesh.
+- **Corregido (sin verificar en una caja real, #48):** un interruptor de 6 GHz no detectado al arrancar aparece en la siguiente consulta.
+- **Corregido (sin verificar en una caja real):** canal de radio: una banda ausente en la primera lectura ya no se guarda como vacía.
+- **Nuevo (experimental):** si la interfaz web no da valores, el monitor en línea muestra las tasas totales y, si la caja lo indica, el volumen total.
+- **Nuevo:** tras enviar un comentario, la etiqueta «Experimental» desaparece en ese control (por usuario y versión).
+- **Verificado:** fotos de dispositivos, IPv6 externa, filtro MAC/emparejamiento, ajustes DNS. **De nuevo experimental:** interruptor de 6 GHz y monitor en línea.
 
 ### 2.3.2 – Meine smarte Welt, correcciones
 

@@ -7,7 +7,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.3.2-blue)
+![Version](https://img.shields.io/badge/Version-2.3.3-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -32,7 +32,7 @@ A Home Assistant integration that puts every device in the FRITZ!Box home networ
 - [MAC filter and pairing](#mac-filter-and-pairing)
 - [Parental control: access profiles](#parental-control-access-profiles)
 - [CPU and RAM of the box](#cpu-and-ram-of-the-box)
-- [DNS settings (experimental)](#dns-settings-experimental)
+- [DNS settings](#dns-settings)
 - [Static IP address (experimental)](#static-ip-address-experimental)
 - [The dashboard card](#the-dashboard-card)
 - [Services](#services)
@@ -87,7 +87,7 @@ More in the video and guide (German): [meinesmartewelt.de – FRITZ!Box Netzwerk
 - **Mesh assignment by drag & drop (since 2.2.0):** attach devices, switches and cascaded repeaters/FRITZ!Boxes to another station in the mesh map – stored in Home Assistant only. **Device photos (since 2.2.0):** upload a photo per device or take one with the phone camera; scaled to 320 px.
 - **Wi-Fi MAC filter** on/off and temporary release (“pairing”)
 - **Parental control** (experimental): switch access profiles per device, also temporarily
-- **DNS settings** of the box (experimental, since 1.8.0): read and change
+- **DNS settings** of the box (since 1.8.0): read and change
 - **Static IP address** per device (experimental, since 1.8.0): assign with a check against duplicate addresses, button in the popup; the write path was reworked in 2.0.0 (REST interface, read-back check)
 - **Reservations of the box** (since 2.0.0, untested on a box): devices with “Always assign this network device the same IPv4 address” are read from the box and counted as fixed
 - **VPN devices** (since 2.0.0, untested on a box): peers the box reports with the VPN flag but without a MAC address (e.g. WireGuard) are no longer dropped from the list; the **VPN** filter button (`filter_vpn: false` hides it) shows only these devices
@@ -158,7 +158,7 @@ Via *Configure* on the integration:
 | Guest Wi-Fi service (since 1.9.1) | Automatic | Number (1–4) of the box's Wi-Fi service that is the guest network. “Automatic” detects it itself; only change it if the guest switch or QR code shows the wrong network |
 | Check daily for a new version | on | Asks GitHub once a day for the latest version; no data about you or the box is sent |
 | Control parental-control access profiles | off | Enables the services and the profile selection in the popup |
-| Change DNS settings of the box (experimental) | off | Allows `set_dns_settings` to write; reading and the preview always work |
+| Change DNS settings of the box | off | Allows `set_dns_settings` to write; reading and the preview always work |
 | Set static IP address (experimental) | off | Allows `set_static_ip` and the card button to write; the preview (`dry_run`) always works |
 | Read CPU and RAM of the box | off | Three sensors from the box web interface |
 | Create network devices as own devices | off | One HA device per selected device, selected by pattern |
@@ -217,7 +217,7 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 
 ## New in 2.3.0: Wi-Fi quality, own switches, radio channels
 
-Everything in this section is **experimental** (see [EXPERIMENTELL.md](EXPERIMENTELL.md), German).
+The current test status of each feature is listed in [EXPERIMENTELL.md](EXPERIMENTELL.md) (German).
 
 - **Wi-Fi quality (tab “Wi-Fi”):** a score from 0 to 100 per active Wi-Fi device from signal strength and data rate (data rate only where the box reports no signal), values per band, hints and a schematic per station. Integration option *Wi-Fi quality and radio channels* (on by default), card option `show_wlan`.
 - **Radio channels (#49):** one diagnostic sensor per band with the current channel. No interference sources and no “refresh” button.
@@ -273,7 +273,7 @@ Option “Record data usage per device (experimental)” (off by default). It an
 
 ---
 
-## DNS settings (experimental)
+## DNS settings
 
 Since 1.8.0 the integration reads the DNS settings of the FRITZ!Box and – only after you enable the option – can change them.
 
@@ -289,6 +289,8 @@ Since 1.8.0 the integration reads the DNS settings of the FRITZ!Box and – only
 - `dry_run: true` shows what would change and works without the option.
 
 **Test status (honest):** the structure of the responses `dnscfg` and `ipv6`, the login and the write format were only **read** on a FRITZ!Box 5690 Pro. **Writing is not tested on any real box.** The REST interface (`/api/v0/generic/…`) is undocumented by AVM, not TR-064, and may change with FRITZ!OS. Wrong DNS servers can disturb name resolution in the whole home network – note the values first.
+
+Since 2.3.3 the DNS settings count as confirmed (community feedback).
 
 ## Static IP address (experimental)
 
@@ -404,7 +406,7 @@ If several boxes are set up, all services accept an optional field `config_entry
 | `set_device_name` | Rename a device in the box |
 | `wake_on_lan` | Wake a device |
 | `set_internet_access` (experimental) | Block/allow internet access of a device |
-| `set_mac_filter`, `start_pairing` (experimental) | Wi-Fi MAC filter and temporary pairing |
+| `set_mac_filter`, `start_pairing` | Wi-Fi MAC filter and temporary pairing |
 | `reboot_mesh` | Restart repeaters and box |
 | `gast_wlan_info` | Guest Wi-Fi data (for the QR code); since 1.9.0 the guest service is detected and an optional `service` (1-4) can force it; since 1.9.1 the card passes the known number and the setting “Guest Wi-Fi service” can fix it |
 | `set_device_note` | Label, note and “reserved” marker (stored in Home Assistant only) |
@@ -412,7 +414,7 @@ If several boxes are set up, all services accept an optional field `config_entry
 | `remove_unused_connections` (since 2.0.2) | Run “Remove all unused connections” in the box; `dry_run` previews. The option *Allow removing unused connections* is required to write. `set_device_note` also takes `lost_ignore` |
 | `mark_devices_reserved` | Mark many devices as “reserved” by IP pattern (stored in Home Assistant only; `dry_run` previews) |
 | `list_access_profiles`, `get_access_profile`, `set_access_profile` | Parental-control profiles |
-| `get_dns_settings`, `set_dns_settings` (experimental) | DNS settings of the box |
+| `get_dns_settings`, `set_dns_settings` | DNS settings of the box |
 | `set_static_ip` (experimental) | Fixed IPv4 address for a device |
 | `install_blueprints`, `update_oui` | Install blueprints, update the manufacturer list |
 
@@ -444,7 +446,7 @@ Unverified features with test steps are listed in [EXPERIMENTELL.md](EXPERIMENTE
 - **“Lost” (since 2.0.2)** is based on the “last online” time the integration records itself; devices without it are never lost. Tested against test data only.
 - **Static IP in the popup:** if the device or box already reports a fixed IP, the row is hidden since 2.0.2. There is no function to change or release an existing reservation.
 - **Notification Center (since 2.0.0)** is only tested against a simulated event bus, not a real Notification Center or real hardware; the switches exist only in the Configure dialog, not in the card, see [Notification Center](#notification-center-optional).
-- **Static IP and DNS write access are experimental** and use the undocumented web interface of the box. Writing is not verified on any real box; the REST route for the static IP follows a third-party description for FRITZ!OS 8.25. They may break with any FRITZ!OS update.
+- **Static IP is experimental** and, like the DNS settings (confirmed since 2.3.3), uses the undocumented web interface of the box. Writing the static IP is not verified on any real box; the REST route for the static IP follows a third-party description for FRITZ!OS 8.25. They may break with any FRITZ!OS update.
 - **DHCP reservations only partly recognised.** The box does not report reservations *inside* the DHCP range via TR-064. Since 2.0.0 the integration additionally reads them from the web interface (same cycle as the IP type, `query.lua`, otherwise `netDev`); whether your FRITZ!OS delivers the flag is untested. If not, such devices still show as “dynamic” – the diagnostics download (`reservations`) says which way worked. Alternatively mark devices by hand or in bulk (`mark_devices_reserved`).
 - **Mesh assignment and photos (since 2.2.0)** are only tested against simulated data and in jsdom, not on a real FRITZ!Box, browser or phone. Automatic switch/cascade detection remains a heuristic; manual assignment replaces it where it is wrong.
 - **Mesh only in parts:** no signal strength in dBm.
@@ -476,6 +478,15 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.3.3 – fixes from feedback and issues
+
+- **Fixed (#46):** after setting a mesh assignment, note or photo the card kept the old state; the “Mesh assignment” section now also appears without a mesh map, and detected intermediate stations show a hint.
+- **Fixed (not verified on a real box, #48):** a 6 GHz switch that was not detected at startup appears on the next poll.
+- **Fixed (not verified on a real box):** radio channel: a band missing on the first read is no longer cached as empty.
+- **New (experimental):** if the web interface delivers no values (e.g. older FRITZ!OS), the online monitor shows total rates and, if the box reports it, total volume.
+- **New:** after you send feedback, the “Experimental” label disappears at that control (per user and version).
+- **Confirmed:** device photos, external IPv6, MAC filter/pairing, DNS settings. **Experimental again:** 6 GHz switch and online monitor.
 
 ### 2.3.2 – Meine smarte Welt, fixes
 

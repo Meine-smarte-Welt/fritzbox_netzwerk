@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): a501324251c0ff77ce93a6e71665b2c943ee88252b9ee8ed40ba270200ebbf29
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9a1c13cbbd2e05c7d8b2df7fb851ee0c423e13e018c392ec8d0cc563a10d9a25
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -170,7 +170,15 @@ from .hosts import (
 from .blueprints_install import install_blueprints
 from .mesh_topology import fetch_mesh
 from .wifi_quality import apply_quality, signal_values
-from .online_monitor import inetstat_shape, parse_connections, parse_inetstat, parse_overview
+from .online_monitor import (
+    SERIES_POINTS,
+    fallback_overview,
+    inetstat_shape,
+    parse_connections,
+    parse_inetstat,
+    parse_overview,
+    totals_from_addon,
+)
 from .traffic import (
     TrafficLedger,
     apply_traffic,
@@ -303,6 +311,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Online-Monitor-Reiter der Karte (seit 2.0.0): Raten, Verbindungsdetails, Zaehler.
         self._online_overview: dict[str, Any] | None = None
         self._online_extras: dict[str, Any] = {}
+        # 2.3.3: Ersatz ohne Weboberflaeche (z. B. FRITZ!OS 7.x): Gesamtraten und Gesamtvolumen.
+        self._rate_history: list[tuple[float, float]] = []
+        self._wan_totals: dict[str, int] = {}
         self._online_extras_scan: float | None = None
         self._online_extras_errors: list[str] = []
         self._address_source_scan: datetime | None = None
@@ -689,14 +700,45 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         }
 
     @property
+    def _online_needs_fallback(self) -> bool:
+        """Ob die Weboberflaeche keine Raten oder keine Zaehler liefert."""
+        overview = self._online_overview
+        return bool(
+            self._traffic_error
+            or not overview
+            or overview.get("down") is None
+            or not self._online_extras.get("counters")
+        )
+
+    def _fetch_wan_totals(self) -> None:
+        """Gesamtvolumen ueber TR-064 (``GetAddonInfos``); Fehler sind harmlos."""
+        try:
+            info = self.call_action("WANCommonIFC1", "GetAddonInfos")
+        except (FritzConnectionException, RequestException) as err:
+            _LOGGER.debug("Gesamtvolumen momentan nicht abrufbar: %s", err)
+            return
+        self._wan_totals = totals_from_addon(info)
+
+    @property
     def online_monitor(self) -> dict[str, Any] | None:
         """Daten fuer den Reiter "Online-Monitor" der Karte (``None`` ohne Erfassung)."""
         if not self.traffic_enabled:
             return None
+        overview = self._online_overview
+        fallback = False
+        if self._traffic_error or not overview or overview.get("down") is None:
+            replacement = fallback_overview(self._rate_history)
+            if replacement:
+                overview, fallback = replacement, True
+        counters = self._online_extras.get("counters") or {}
+        if not counters and self._wan_totals:
+            counters = {"total": dict(self._wan_totals)}
         return {
-            "overview": self._online_overview,
+            "overview": overview,
+            # True: nur Gesamtwerte der Internetverbindung, keine Werte je Geraet.
+            "fallback": fallback,
             "connections": self._online_extras.get("connections") or [],
-            "counters": self._online_extras.get("counters") or {},
+            "counters": counters,
             "errors": (self._online_extras_errors + ([self._traffic_error] if self._traffic_error else []))[:4],
         }
 
@@ -823,6 +865,8 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._dhcp_pool = self._fetch_dhcp_pool()
             self._dhcp_pool_scan = dt_util.utcnow()
         connection = self._fetch_connection()
+        if self.traffic_enabled and connection and self._online_needs_fallback:
+            self._fetch_wan_totals()
         wlan = self._fetch_wlan() if self._controls_enabled else {}
         if self.track_wlan_band or self.wlan_quality_enabled:
             if self._slow_due("bands"):
@@ -997,7 +1041,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 continue
             service = f"WLANConfiguration{index}"
             try:
-                if index not in self._wlan_service_band:
+                # Ein leeres Band nicht dauerhaft merken: beim ersten Abruf kann es noch fehlen,
+                # dann gaebe es fuer dieses Funkmodul nie einen Kanal ("nur 2,4 GHz").
+                if not self._wlan_service_band.get(index):
                     info = self.call_action(service, "GetInfo")
                     self._wlan_service_band[index] = frequency_band(
                         info.get("NewX_AVM-DE_FrequencyBand")
@@ -1628,6 +1674,10 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self._six_service is not None:
             return self._six_service
         guest = self.ensure_guest_service()
+        # #48: Scheiterte die Gast-Erkennung, ist ``guest`` nur der Rueckfall (Dienst 3). Das darf
+        # nicht als "kein 6 GHz" gemerkt werden, sonst fehlt der Schalter bis zum Neustart.
+        if not self.configured_guest_service and self._guest_service is None:
+            return 0
         bands: dict[int, str] = {}
         for index in (3, 4):
             try:
@@ -1720,6 +1770,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except FritzConnectionException as err:
             _LOGGER.debug("Verbindungsdaten momentan nicht abrufbar: %s", err)
             return None
+        self._rate_history = [*self._rate_history, (down_bytes, up_bytes)][-SERIES_POINTS:]
         return {
             "down_rate": to_kbytes_per_s(down_bytes),
             "up_rate": to_kbytes_per_s(up_bytes),
@@ -2435,7 +2486,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except OSError as err:
             raise HomeAssistantError(f"Blueprints konnten nicht kopiert werden: {err}") from err
 
-    # -- DNS-Einstellungen (1.8.0, experimentell) -------------------------
+    # -- DNS-Einstellungen (1.8.0, seit 2.3.3 geprueft) ---------------------
 
     @property
     def dns_write_enabled(self) -> bool:
@@ -2460,7 +2511,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not dry_run and not self.dns_write_enabled:
             raise HomeAssistantError(
                 "Das Ändern der DNS-Einstellungen ist aus - in den Optionen "
-                "'DNS-Einstellungen der Box ändern (experimentell)' einschalten "
+                "'DNS-Einstellungen der Box ändern' einschalten "
                 "(oder mit dry_run nur die Vorschau abrufen)."
             )
         try:
@@ -2707,7 +2758,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         if self.data:
             pool = self._dhcp_pool if self.track_address_source else None
-            hosts = self.data.get("hosts", [])
+            hosts = [dict(host) for host in self.data.get("hosts", [])]
             for host in hosts:
                 if mac_key(host.get("mac")) != key:
                     continue
@@ -2763,6 +2814,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._notes_store.async_delay_save(lambda: dict(self._notes), 1)
         pool = self._dhcp_pool if self.track_address_source else None
         changed_keys = {mac_key(host.get("mac")) for host in changes}
+        hosts = [dict(host) for host in hosts]
         for host in hosts:
             if mac_key(host.get("mac")) in changed_keys:
                 host["reserved"] = bool(reserved)
@@ -2792,7 +2844,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Rechnet die Zuordnung auf der vorhandenen Hostliste neu (ohne Abfrage an der Box)."""
         if not self.data:
             return
-        hosts = self.data.get("hosts", [])
+        # Kopie (#46): Home Assistant haelt die alte Liste im Zustand. Wird sie an Ort und
+        # Stelle geaendert, gilt "unveraendert" und die Karte behaelt den alten Stand.
+        hosts = [dict(host) for host in self.data.get("hosts", [])]
         self._apply_topology(hosts)
         self.async_set_updated_data(
             {**self.data, "hosts": hosts, "mesh": self._mesh_members(hosts), "summary": summarize(hosts)}
@@ -2946,7 +3000,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _publish_images(self) -> None:
         if not self.data:
             return
-        hosts = self.data.get("hosts", [])
+        hosts = [dict(host) for host in self.data.get("hosts", [])]
         self._apply_images(hosts)
         self.async_set_updated_data({**self.data, "hosts": hosts})
 
