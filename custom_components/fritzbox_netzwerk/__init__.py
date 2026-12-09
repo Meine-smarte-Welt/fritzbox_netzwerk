@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9a6f885197d9ffd3023c307ae2d442a0e83cf5f338e2f79e9ed2dc3af7624076
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 45d4f669987ba813b9d3dfe465b66e0a0fd0612a5f72af15cc727c8fce27b9bc
 """Die Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -299,6 +299,7 @@ async def async_setup_entry(
     await coordinator.async_load_last_seen()
     await coordinator.async_load_first_seen()
     await coordinator.async_load_traffic()
+    await coordinator.async_load_volume()
     await coordinator.async_load_notes()
     await coordinator.async_load_topology()
     await coordinator.async_load_blocks()

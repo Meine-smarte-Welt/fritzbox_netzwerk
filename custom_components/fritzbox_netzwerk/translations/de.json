@@ -75,17 +75,17 @@
           "enable_host_devices": "Netzwerkgeräte als eigene Geräte anlegen",
           "host_device_filter": "Auswahl der Geräte (IP-Muster)",
           "enable_system_stats": "CPU und RAM der Box lesen",
-          "enable_traffic": "Datenverbrauch je Gerät erfassen (experimentell)",
+          "enable_traffic": "Datenverbrauch je Gerät erfassen",
           "traffic_unit": "Einheit der Messwerte des Online-Monitors",
           "enable_parental_control": "Zugangsprofile der Kindersicherung steuern",
           "check_updates": "Täglich auf neue Version prüfen",
           "enable_dns_settings": "DNS-Einstellungen der Box ändern",
-          "enable_static_ip": "Statische IP-Adresse setzen (experimentell)",
+          "enable_static_ip": "Statische IP-Adresse setzen",
           "nc_enabled": "Meldungen an das Notification Center senden",
           "nc_types": "Gesendete Meldungsarten",
           "lost_after_days": "„Verloren“ nach (Tagen)",
           "enable_cleanup": "Ungenutzte Verbindungen entfernen erlauben",
-          "enable_cascade_detection": "Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell)",
+          "enable_cascade_detection": "Kaskadierte FRITZ!Boxen als Zwischenstation erkennen",
           "device_tracker_filter": "Auswahl der Tracker (IP, MAC oder Name)",
           "enable_wlan_quality": "WLAN-Qualität und Funkkanäle"
         },
@@ -102,19 +102,19 @@
           "enable_host_devices": "Legt für die ausgewählten Netzwerkgeräte je ein eigenes Home-Assistant-Gerät mit Hersteller (aus der MAC-Adresse) und einem Verbunden-Status an. Standardmäßig aus – jedes Gerät erzeugt ein Gerät und eine Entität.",
           "host_device_filter": "Welche Geräte ein eigenes Gerät bekommen: dieselbe Schreibweise wie der Karten-Filter „IP-Filter“ (z. B. „192.168.2.*“, mehrere Muster mit Komma, „!“ schließt aus; „*“ wählt alle). Leer = keines. Höchstens 150 Geräte.",
           "enable_system_stats": "Liest CPU-Auslastung, RAM-Auslastung und Temperatur über die Weboberfläche der Box (nicht über TR-064, von AVM nicht dokumentiert, FRITZ!OS-abhängig). Standardmäßig aus; schlägt der Abruf fehl, fehlen nur diese Werte.",
-          "enable_traffic": "Liest die Datenraten aus dem Online-Monitor der Box („Internet → Online-Monitor → Einzelne Geräte“, FRITZ!OS ab 7.90/8.0), rechnet sie zu Datenvolumen um und zeigt in der Karte den Verbrauch der letzten 7 Tage je Gerät. Voraussetzung: In der Box muss pro Gerät „Internet-Datenraten speichern“ eingeschaltet sein (Heimnetz → Netzwerk → Gerät bearbeiten). Nutzt die Weboberfläche, nicht TR-064 – von AVM nicht dokumentiert, an keiner Box geprüft. Es sind Näherungswerte aus Abtastwerten, keine Zählerstände der Box. Standardmäßig aus.",
+          "enable_traffic": "Liest die Datenraten aus dem Online-Monitor der Box („Internet → Online-Monitor → Einzelne Geräte“, FRITZ!OS ab 7.90/8.0), rechnet sie zu Datenvolumen um und zeigt in der Karte den Verbrauch der letzten 7 Tage je Gerät. Voraussetzung: In der Box muss pro Gerät „Internet-Datenraten speichern“ eingeschaltet sein (Heimnetz → Netzwerk → Gerät bearbeiten). Nutzt die Weboberfläche, nicht TR-064 – von AVM nicht dokumentiert, von Nutzern bestätigt (seit 2.3.6 geprüft). Es sind Näherungswerte aus Abtastwerten, keine Zählerstände der Box. Standardmäßig aus.",
           "traffic_unit": "In welcher Einheit die Box die Datenraten liefert. „Byte pro Sekunde“ ist eine Annahme aus Fremdprojekten. Stimmen die Werte der Karte um den Faktor 8 nicht mit dem Online-Monitor der Box überein, hier „Bit pro Sekunde“ wählen. Der Diagnose-Download zeigt unter traffic.shape.sample_values ein paar Rohwerte zum Vergleich.",
           "enable_parental_control": "Erlaubt Dienste, die Zugangsprofile lesen und Geräten zuweisen (z. B. „Gesperrt“ für eine Stunde). Nutzt die Weboberfläche der Box, nicht TR-064 – von AVM nicht dokumentiert, FRITZ!OS-abhängig. Standardmäßig aus.",
           "check_updates": "Fragt einmal am Tag bei GitHub nach der neuesten veröffentlichten Version und zeigt in der Karte (Steuerung) einen Hinweis, wenn eine neuere verfügbar ist. Es werden keine Daten über dich oder deine Box übertragen.",
           "enable_dns_settings": "Erlaubt dem Dienst „DNS-Einstellungen ändern“, DNS-Server der FRITZ!Box zu schreiben (Internet IPv4/IPv6, lokaler DNS im Heimnetz). Nutzt die REST-Schnittstelle der Weboberfläche, nicht TR-064 – von AVM nicht dokumentiert, FRITZ!OS-abhängig, ohne Test an echter Hardware beim Schreiben. Lesen und die Vorschau (dry_run) gehen immer. Standardmäßig aus.",
-          "enable_static_ip": "Erlaubt dem Dienst „Statische IP setzen“, einem Gerät eine feste IPv4-Adresse zuzuweisen (Heimnetz → Netzwerk → Gerät bearbeiten). Nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8), nicht TR-064 – laut einem Fremdprojekt so vorgesehen, in dieser Integration an keiner Box geprüft. Die Vorschau (dry_run) geht immer. Standardmäßig aus.",
+          "enable_static_ip": "Erlaubt dem Dienst „Statische IP setzen“, einem Gerät eine feste IPv4-Adresse zuzuweisen (Heimnetz → Netzwerk → Gerät bearbeiten). Nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8), nicht TR-064 – laut einem Fremdprojekt so vorgesehen, von Nutzern bestätigt (seit 2.3.6 geprüft). Die Vorschau (dry_run) geht immer. Standardmäßig aus.",
           "nc_enabled": "Optional: Ist das Notification Center installiert, meldet diese Integration Verbindungsverlust, ausgefallene überwachte Geräte und neue Geräte dorthin. Ohne Notification Center passiert nichts.",
           "nc_types": "Nur die angehakten Meldungsarten werden gesendet. Überwacht sind Repeater (Option „Repeater als eigene Geräte anlegen“) und die per IP-Muster ausgewählten Netzwerkgeräte.",
           "lost_after_days": "Ein Gerät, das offline ist und seit mehr als so vielen Tagen nicht mehr gesehen wurde, gilt als „verloren“ (Filter und Kennzeichnung in der Karte, Sensor „Verlorene Geräte“). 0 = Funktion aus. Grundlage ist der Zeitpunkt „zuletzt online“, den die Integration selbst mitschreibt; Geräte ohne diesen Zeitpunkt gelten nie als verloren. Je Gerät lässt sich das im Popup mit „Offline-Status ignorieren“ abschalten. Standard: 7.",
           "enable_cleanup": "Erlaubt dem Dienst „Ungenutzte Verbindungen entfernen“ und dem Knopf in der Karte, in der FRITZ!Box „Alle ungenutzten Verbindungen entfernen“ auszulösen (Heimnetz → Netzwerk → Netzwerkverbindungen). Die Box behält dabei Geräte mit individuellen Einstellungen; entfernte Einträge lassen sich nicht wiederherstellen. Nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8), nicht TR-064 – die Anfrage wurde an einer FRITZ!Box 5690 Pro beobachtet, die Ausführung ist ungeprüft. Standardmäßig aus.",
-          "enable_cascade_detection": "Eine FRITZ!Box, die per Kabel hinter einer anderen hängt (Router-Betrieb), zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation und bekommt das Router-Symbol. Ungeprüft: nur gegen nachgebaute Daten getestet. In 2.1.1 galt diese Regel immer und stufte dabei jede per Kabel angeschlossene FRITZ!Box als Switch ein, auch reine Endgeräte; seit 2.1.2 ist sie nur noch mit dieser Option aktiv. Standardmäßig aus.",
+          "enable_cascade_detection": "Eine FRITZ!Box, die per Kabel hinter einer anderen hängt (Router-Betrieb), zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation und bekommt das Router-Symbol. Von Nutzern bestätigt (seit 2.3.6 geprüft). In 2.1.1 galt diese Regel immer und stufte dabei jede per Kabel angeschlossene FRITZ!Box als Switch ein, auch reine Endgeräte; seit 2.1.2 ist sie nur noch mit dieser Option aktiv. Standardmäßig aus.",
           "device_tracker_filter": "Leer = ein Tracker für jedes Gerät. Sonst nur für passende Geräte: Muster mit * und ?, getrennt durch Komma, Semikolon oder Leerzeichen; ein vorangestelltes ! schließt aus. Beispiele: 192.168.178.2*  ·  AA:BB:CC:*  ·  handy*,!handy-gast. Bereits angelegte Tracker bleiben bestehen und lassen sich in Home Assistant löschen.",
-          "enable_wlan_quality": "Bewertet jedes WLAN-Gerät aus Signalstärke und Datenrate (Reiter „WLAN“ der Karte) und legt je Funkband einen Sensor mit dem aktuellen Kanal an. Liest dafür die WLAN-Gerätelisten der Box, höchstens alle 5 Minuten. Ungeprüft: nur gegen nachgebaute Daten getestet."
+          "enable_wlan_quality": "Bewertet jedes WLAN-Gerät aus Signalstärke und Datenrate (Reiter „WLAN“ der Karte) und legt je Funkband einen Sensor mit dem aktuellen Kanal an. Liest dafür die WLAN-Gerätelisten der Box, höchstens alle 5 Minuten. Von Nutzern bestätigt (seit 2.3.6 geprüft)."
         },
         "description": "Version **{version}**{update_info}\n\nRückmeldung geben oder Wunsch vorschlagen: {feedback_url}\n\nGefällt dir die Integration? [YouTube abonnieren]({youtube_url}) · [Unterstützen]({support_url})"
       }
@@ -225,6 +225,12 @@
           "error": "Fehler beim Abruf",
           "disabled": "Aus"
         }
+      },
+      "volume_month_down": {
+        "name": "Download diesen Monat"
+      },
+      "volume_month_up": {
+        "name": "Upload diesen Monat"
       },
       "traffic_total": {
         "name": "Datenverbrauch 7 Tage (alle Geräte)"
@@ -346,8 +352,8 @@
       }
     },
     "set_internet_access": {
-      "name": "Internetzugang schalten (experimentell)",
-      "description": "Sperrt oder erlaubt den Internetzugang eines Geräts (experimentell, nur bei FRITZ!Boxen mit TR-064-HostFilter).",
+      "name": "Internetzugang schalten",
+      "description": "Sperrt oder erlaubt den Internetzugang eines Geräts (von Nutzern bestätigt, seit 2.3.6 geprüft; nur bei FRITZ!Boxen mit TR-064-HostFilter).",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -580,8 +586,8 @@
       }
     },
     "set_static_ip": {
-      "name": "Statische IP setzen (experimentell)",
-      "description": "Weist einem Gerät eine feste IPv4-Adresse zu und prüft vorher, dass sie nicht doppelt vergeben ist. Die Adresse gilt erst nach Neustart bzw. erneutem Verbinden des Geräts. Experimentell, Option nötig (Vorschau mit dry_run geht immer).",
+      "name": "Statische IP setzen",
+      "description": "Weist einem Gerät eine feste IPv4-Adresse zu und prüft vorher, dass sie nicht doppelt vergeben ist. Die Adresse gilt erst nach Neustart bzw. erneutem Verbinden des Geräts. Option nötig (Vorschau mit dry_run geht immer).",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -657,7 +663,7 @@
     },
     "set_mesh_hub": {
       "name": "Zwischenstation festlegen",
-      "description": "Erklärt ein Gerät (z. B. eine kaskadierte FRITZ!Box oder einen Switch mit IP-Adresse) zur Station der Mesh-Karte, unter die sich Geräte hängen lassen – oder nimmt das wieder zurück. Nur in Home Assistant gespeichert. Nur für Administratoren.",
+      "description": "Erklärt ein Gerät (z. B. eine kaskadierte FRITZ!Box oder einen Switch mit IP-Adresse) zur Station der Mesh-Karte, unter die sich Geräte hängen lassen – oder nimmt das wieder zurück. Nur in Home Assistant gespeichert. Nur für Administratoren. Ausschalten bei einem automatisch erkannten Switch markiert ihn als „kein Switch“ (seit 2.3.6).",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",

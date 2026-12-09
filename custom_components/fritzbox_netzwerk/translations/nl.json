@@ -75,17 +75,17 @@
           "enable_host_devices": "Netwerkapparaten als eigen apparaat aanmaken",
           "host_device_filter": "Selectie van apparaten (IP-patroon)",
           "enable_system_stats": "CPU en RAM van de box uitlezen",
-          "enable_traffic": "Dataverbruik per apparaat vastleggen (experimenteel)",
+          "enable_traffic": "Dataverbruik per apparaat vastleggen",
           "traffic_unit": "Eenheid van de waarden van de online-monitor",
           "enable_parental_control": "Toegangsprofielen van de ouderlijk toezicht beheren",
           "check_updates": "Dagelijks op nieuwe versie controleren",
           "enable_dns_settings": "DNS-instellingen van de box wijzigen",
-          "enable_static_ip": "Statisch IP-adres instellen (experimenteel)",
+          "enable_static_ip": "Statisch IP-adres instellen",
           "nc_enabled": "Meldingen naar het Notification Center sturen",
           "nc_types": "Te verzenden soorten meldingen",
           "lost_after_days": "Als „verloren” markeren na (dagen)",
           "enable_cleanup": "Ongebruikte verbindingen verwijderen toestaan",
-          "enable_cascade_detection": "Gecascadeerde FRITZ!Boxen als tussenstation herkennen (experimenteel)",
+          "enable_cascade_detection": "Gecascadeerde FRITZ!Boxen als tussenstation herkennen",
           "device_tracker_filter": "Selectie van trackers (IP, MAC of naam)",
           "enable_wlan_quality": "Wifi-kwaliteit en radiokanalen"
         },
@@ -102,17 +102,17 @@
           "enable_host_devices": "Maakt voor elk geselecteerd netwerkapparaat een eigen Home Assistant-apparaat aan, met fabrikant (uit het MAC-adres) en een verbindingsstatus. Standaard uit – elk apparaat levert een apparaat en een entiteit op.",
           "host_device_filter": "Welke apparaten een eigen apparaat krijgen: dezelfde notatie als het kaartfilter \"IP-filter\" (bijv. \"192.168.2.*\", meerdere patronen met komma, \"!\" sluit uit; \"*\" kiest alles). Leeg = geen. Maximaal 150 apparaten.",
           "enable_system_stats": "Leest CPU-belasting, RAM-gebruik en temperatuur via de webinterface van de box (niet via TR-064, niet gedocumenteerd door AVM, afhankelijk van FRITZ!OS). Standaard uit; mislukt het ophalen, dan ontbreken alleen deze waarden.",
-          "enable_traffic": "Leest de datasnelheden uit de online-monitor van de box („Internet → Online-monitor → Afzonderlijke apparaten”, FRITZ!OS 7.90/8.0 en nieuwer), rekent ze om naar datavolume en toont in de kaart het verbruik van de afgelopen 7 dagen per apparaat. Voorwaarde: in de box moet per apparaat „Internetdatasnelheden opslaan” zijn ingeschakeld (Thuisnetwerk → Netwerk → apparaat bewerken). Gebruikt de webinterface, niet TR-064 – niet gedocumenteerd door AVM, op geen enkele box getest. Het zijn schattingen uit steekproeven, geen tellerstanden van de box. Standaard uit.",
+          "enable_traffic": "Leest de datasnelheden uit de online-monitor van de box („Internet → Online-monitor → Afzonderlijke apparaten”, FRITZ!OS 7.90/8.0 en nieuwer), rekent ze om naar datavolume en toont in de kaart het verbruik van de afgelopen 7 dagen per apparaat. Voorwaarde: in de box moet per apparaat „Internetdatasnelheden opslaan” zijn ingeschakeld (Thuisnetwerk → Netwerk → apparaat bewerken). Gebruikt de webinterface, niet TR-064 – niet gedocumenteerd door AVM, door gebruikers bevestigd (sinds 2.3.6 gecontroleerd). Het zijn schattingen uit steekproeven, geen tellerstanden van de box. Standaard uit.",
           "traffic_unit": "In welke eenheid de box de datasnelheden levert. „Byte per seconde” is een aanname uit externe projecten. Wijken de waarden in de kaart met factor 8 af van de online-monitor van de box, kies dan „Bit per seconde”. De diagnose-download toont onder traffic.shape.sample_values enkele ruwe waarden ter vergelijking.",
           "enable_parental_control": "Schakelt services in die toegangsprofielen lezen en aan apparaten toewijzen (bijv. \"Geblokkeerd\" voor een uur). Gebruikt de webinterface van de box, niet TR-064 – niet gedocumenteerd door AVM, afhankelijk van FRITZ!OS. Standaard uit.",
           "check_updates": "Vraagt eenmaal per dag bij GitHub naar de nieuwste gepubliceerde versie en toont in de kaart (Bediening) een melding als er een nieuwere is. Er worden geen gegevens over jou of je box verzonden.",
           "enable_dns_settings": "Staat de service „DNS-instellingen wijzigen” toe om DNS-servers van de FRITZ!Box te schrijven (internet IPv4/IPv6, lokale DNS in het thuisnetwerk). Gebruikt de REST-interface van de webinterface, niet TR-064 – niet gedocumenteerd door AVM, afhankelijk van FRITZ!OS, schrijven niet getest op echte hardware. Lezen en de voorvertoning (dry_run) werken altijd. Standaard uit.",
-          "enable_static_ip": "Staat de service „Statisch IP instellen” toe om een apparaat een vast IPv4-adres te geven (Thuisnetwerk → Netwerk → apparaat bewerken). Gebruikt de REST-interface van de webinterface (FRITZ!OS 8), niet TR-064 – beschreven door een extern project, in deze integratie op geen enkele box getest. De voorvertoning (dry_run) werkt altijd. Standaard uit.",
+          "enable_static_ip": "Staat de service „Statisch IP instellen” toe om een apparaat een vast IPv4-adres te geven (Thuisnetwerk → Netwerk → apparaat bewerken). Gebruikt de REST-interface van de webinterface (FRITZ!OS 8), niet TR-064 – beschreven door een extern project, door gebruikers bevestigd (sinds 2.3.6 gecontroleerd). De voorvertoning (dry_run) werkt altijd. Standaard uit.",
           "nc_enabled": "Optioneel: is het Notification Center geïnstalleerd, dan meldt deze integratie verbroken verbindingen, uitgevallen bewaakte apparaten en nieuwe apparaten daarheen. Zonder Notification Center gebeurt er niets.",
           "nc_types": "Alleen de aangevinkte soorten meldingen worden verzonden. Bewaakt worden repeaters (optie \"Repeaters als eigen apparaten aanmaken\") en de via het IP-patroon gekozen netwerkapparaten.",
           "lost_after_days": "Een apparaat dat offline is en al langer dan dit aantal dagen niet is gezien, geldt als „verloren” (filter en markering in de kaart, sensor „Verloren apparaten”). 0 = uit. Gebaseerd op het tijdstip „laatst online”, dat de integratie zelf bijhoudt; apparaten zonder dat tijdstip gelden nooit als verloren. Per apparaat is dit in de pop-up uit te zetten met „Offline-status negeren”. Standaard: 7.",
           "enable_cleanup": "Staat de dienst „Ongebruikte verbindingen verwijderen” en de knop in de kaart toe om in de FRITZ!Box „Alle ongebruikte verbindingen verwijderen” uit te voeren (Thuisnetwerk → Netwerk → Netwerkverbindingen). De box behoudt apparaten met individuele instellingen; verwijderde items zijn niet te herstellen. Gebruikt de REST-interface van de webinterface (FRITZ!OS 8), niet TR-064 – het verzoek is waargenomen op een FRITZ!Box 5690 Pro, de uitvoering is niet getest. Standaard uit.",
-          "enable_cascade_detection": "Een FRITZ!Box die via een kabel achter een andere hangt (routermodus) telt in de meshkaart al met één kabelverbinding als tussenstation en krijgt het routersymbool. Niet getest: alleen gecontroleerd met nagebouwde gegevens. In 2.1.1 gold deze regel altijd en behandelde elke via kabel aangesloten FRITZ!Box als switch, ook gewone eindapparaten; sinds 2.1.2 is hij alleen actief met deze optie. Standaard uit.",
+          "enable_cascade_detection": "Een FRITZ!Box die via een kabel achter een andere hangt (routermodus) telt in de meshkaart al met één kabelverbinding als tussenstation en krijgt het routersymbool. Door gebruikers bevestigd (sinds 2.3.6 gecontroleerd). In 2.1.1 gold deze regel altijd en behandelde elke via kabel aangesloten FRITZ!Box als switch, ook gewone eindapparaten; sinds 2.1.2 is hij alleen actief met deze optie. Standaard uit.",
           "device_tracker_filter": "Leeg = een tracker voor elk apparaat. Anders alleen voor passende apparaten: patronen met * en ?, gescheiden door komma, puntkomma of spatie; een voorafgaand ! sluit uit. Voorbeelden: 192.168.178.2*  ·  AA:BB:CC:*  ·  telefoon*,!telefoon-gast. Al aangemaakte trackers blijven bestaan en kunnen in Home Assistant worden verwijderd.",
           "enable_wlan_quality": "Beoordeelt elk wifi-apparaat op signaalsterkte en datasnelheid (tabblad „Wifi“ van de kaart) en maakt per band een sensor met het huidige kanaal. Leest daarvoor de wifi-apparaatlijsten van de box, hooguit elke 5 minuten. Niet geverifieerd: alleen met nagebootste gegevens getest."
         },
@@ -225,6 +225,12 @@
           "error": "Fout bij ophalen",
           "disabled": "Uit"
         }
+      },
+      "volume_month_down": {
+        "name": "Download deze maand"
+      },
+      "volume_month_up": {
+        "name": "Upload deze maand"
       },
       "traffic_total": {
         "name": "Dataverbruik 7 dagen (alle apparaten)"
@@ -346,8 +352,8 @@
       }
     },
     "set_internet_access": {
-      "name": "Internettoegang schakelen (experimenteel)",
-      "description": "Blokkeert of staat de internettoegang van een apparaat toe (experimenteel, alleen op FRITZ!Boxen met de TR-064 HostFilter-dienst).",
+      "name": "Internettoegang schakelen",
+      "description": "Blokkeert of staat de internettoegang van een apparaat toe (door gebruikers bevestigd, sinds 2.3.6 geverifieerd; alleen op FRITZ!Boxen met de TR-064 HostFilter-dienst).",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -580,8 +586,8 @@
       }
     },
     "set_static_ip": {
-      "name": "Statisch IP instellen (experimenteel)",
-      "description": "Wijst een apparaat een vast IPv4-adres toe en controleert eerst dat het niet dubbel is vergeven. Het adres geldt pas na herstart of opnieuw verbinden van het apparaat. Experimenteel, optie nodig (voorvertoning met dry_run werkt altijd).",
+      "name": "Statisch IP instellen",
+      "description": "Wijst een apparaat een vast IPv4-adres toe en controleert eerst dat het niet dubbel is vergeven. Het adres geldt pas na herstart of opnieuw verbinden van het apparaat. Optie nodig (voorvertoning met dry_run werkt altijd).",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -657,7 +663,7 @@
     },
     "set_mesh_hub": {
       "name": "Tussenstation instellen",
-      "description": "Verklaart een apparaat (bijv. een gecascadeerde FRITZ!Box of een switch met IP-adres) tot station van de meshkaart waaronder apparaten kunnen hangen, of maakt dat ongedaan. Alleen in Home Assistant opgeslagen. Alleen voor beheerders.",
+      "description": "Verklaart een apparaat (bijv. een gecascadeerde FRITZ!Box of een switch met IP-adres) tot station van de meshkaart waaronder apparaten kunnen hangen, of maakt dat ongedaan. Alleen in Home Assistant opgeslagen. Alleen voor beheerders. Uitschakelen bij een automatisch herkende switch markeert die als „geen switch” (sinds 2.3.6).",
       "fields": {
         "mac": {
           "name": "MAC-adres",

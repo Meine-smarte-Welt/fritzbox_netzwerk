@@ -14,7 +14,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.3.5-blue)
+![Version](https://img.shields.io/badge/Version-2.3.6-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -38,7 +38,7 @@ Una integración de Home Assistant que muestra todos los dispositivos de la red 
 - [Control parental: perfiles de acceso](#control-parental-perfiles-de-acceso)
 - [CPU y RAM de la caja](#cpu-y-ram-de-la-caja)
 - [Ajustes DNS](#ajustes-dns)
-- [Dirección IP estática (experimental)](#dirección-ip-estática-experimental)
+- [Dirección IP estática](#dirección-ip-estática)
 - [Centro de notificaciones (opcional)](#centro-de-notificaciones-opcional)
 - [La tarjeta del panel](#la-tarjeta-del-panel)
 - [Servicios](#servicios)
@@ -87,14 +87,14 @@ Más en el vídeo y la guía (en alemán): [meinesmartewelt.de – FRITZ!Box Net
 - **Banda Wi-Fi** (2,4 / 5 GHz), **fabricante según la dirección MAC** (lista incluida, sin acceso a Internet), **copiar la MAC con un clic**
 - **Filtro IP con comodines** (`192.168.2.*`) para repartir una red grande en varias tarjetas
 - **Ventana de detalles** por dispositivo con todos los campos, Wake-on-LAN, cambio de nombre, etiqueta/nota/marca «reservado» y salto al dispositivo de Home Assistant
-- **Última vez visto**, **interruptor de acceso a Internet** (experimental), **tipo de IP** (fija o dinámica)
+- **Última vez visto**, **interruptor de acceso a Internet** (verificado desde 2.3.6), **tipo de IP** (fija o dinámica)
 - **Sensores de conexión** (velocidad de subida/bajada, velocidades de sincronización de la línea, IP externa, tiempo en línea, estado de la conexión) y **eventos** («dispositivo nuevo», «IP externa cambiada»)
 - **Grupo Mesh**: FRITZ!Box y repetidores como una unidad, botón «Reiniciar todos los dispositivos FRITZ!»
 - **Asignación mesh con arrastrar y soltar (desde 2.2.0):** cuelga dispositivos, switches y repetidores/FRITZ!Box en cascada de otra estación en el mapa mesh – solo se guarda en Home Assistant. **Fotos de dispositivos (desde 2.2.0):** sube una foto por dispositivo o hazla con la cámara del móvil; se reduce a 320 px.
 - **Filtro MAC Wi-Fi** activado/desactivado y liberación temporal («emparejamiento»)
 - **Control parental**: cambiar perfiles de acceso por dispositivo, también de forma temporal
 - **Ajustes DNS** de la caja (desde 1.8.0): lectura y modificación
-- **Dirección IP estática** por dispositivo (experimental, desde 1.8.0): asignación con comprobación de direcciones duplicadas, botón en la ventana de detalles; la vía de escritura se rehízo en 2.0.0 (interfaz REST, comprobación por relectura)
+- **Dirección IP estática** por dispositivo (desde 1.8.0, verificada desde 2.3.6): asignación con comprobación de direcciones duplicadas, botón en la ventana de detalles; la vía de escritura se rehízo en 2.0.0 (interfaz REST, comprobación por relectura)
 - **Reservas de la caja** (desde 2.0.0, sin probar en una caja): los dispositivos con «Asignar siempre la misma dirección IPv4 a este dispositivo de red» se leen de la caja y se cuentan como fijos
 - **Dispositivos VPN** (desde 2.0.0, sin probar en una caja): los pares que la caja notifica con el indicador VPN pero sin dirección MAC (p. ej. WireGuard) ya no desaparecen de la lista; el botón de filtro **VPN** (`filter_vpn: false` lo oculta) muestra solo estos dispositivos
 - **Indicación de versión y aviso de actualización** en la página de control de la tarjeta
@@ -165,7 +165,7 @@ Mediante *Configurar* en la integración:
 | Comprobar a diario si hay una versión nueva | activado | Consulta GitHub una vez al día por la última versión; no se envían datos sobre ti ni sobre la caja |
 | Controlar los perfiles de acceso del control parental | desactivado | Activa los servicios y la selección de perfil en la ventana de detalles |
 | Cambiar los ajustes DNS de la caja | desactivado | Permite que `set_dns_settings` escriba; la lectura y la vista previa siempre funcionan |
-| Establecer dirección IP estática (experimental) | desactivado | Permite que `set_static_ip` y el botón de la tarjeta escriban; la vista previa (`dry_run`) siempre funciona |
+| Establecer dirección IP estática | desactivado | Permite que `set_static_ip` y el botón de la tarjeta escriban; la vista previa (`dry_run`) siempre funciona |
 | Leer CPU y RAM de la caja | desactivado | Tres sensores de la interfaz web de la caja |
 | Crear dispositivos de red como dispositivos propios | desactivado | Un dispositivo HA por dispositivo seleccionado, elegido por patrón |
 | Enviar mensajes al centro de notificaciones (desde 2.0.0) | activado | Interruptor principal de la conexión opcional, véase [Centro de notificaciones](#centro-de-notificaciones-opcional) |
@@ -173,7 +173,7 @@ Mediante *Configurar* en la integración:
 | Duración del emparejamiento | 5 min | Cuánto tiempo permanece desactivado el filtro MAC durante el emparejamiento (1–120 min) |
 | «Perdido» tras (días) (desde 2.0.2) | 7 | Un dispositivo sin conexión y no visto desde hace más de estos días se considera «perdido» (filtro, marca, sensor). 0 = desactivado. Se puede desactivar por dispositivo en la ventana con «Ignorar estado sin conexión» |
 | Permitir eliminar conexiones no utilizadas (desde 2.0.2) | desactivado | Habilita el servicio `remove_unused_connections` y el botón «Liberar IP no utilizadas» de la tarjeta |
-| Detectar FRITZ!Box en cascada como estación intermedia (experimental, desde 2.1.2) | desactivado | Una FRITZ!Box conectada por cable detrás de otra cuenta en el mapa mesh como estación intermedia con una sola conexión por cable (símbolo de router). Sin verificar; sin la opción, la detección de switches funciona como en 2.1.0 |
+| Detectar FRITZ!Box en cascada como estación intermedia (desde 2.1.2, verificado desde 2.3.6) | desactivado | Una FRITZ!Box conectada por cable detrás de otra cuenta en el mapa mesh como estación intermedia con una sola conexión por cable (símbolo de router). Sin verificar; sin la opción, la detección de switches funciona como en 2.1.0 |
 | Device trackers para dispositivos de red (patrón, desde 2.2.0) | vacío = todos | Como en «Dispositivos de red como dispositivos»: solo los dispositivos que coinciden con el patrón (IP, MAC, nombre, nombre de host, etiqueta; `*` comodín, `!` excluye) reciben un device tracker. Los existentes se conservan (issue #42). |
 
 ---
@@ -192,6 +192,8 @@ Mediante *Configurar* en la integración:
 | `sensor.<name>_externe_ip` | Dirección IPv4 | IP pública actual |
 | `sensor.<name>_externe_ipv6` | Dirección IPv6 | Dirección IPv6 pública de la caja; atributos `prefix`, `prefix_length` (desde 2.1.0) |
 | `sensor.<name>_online_seit` | Marca de tiempo | Desde cuándo está activa la conexión |
+| `sensor.<name>_download_diesen_monat` | Volumen (GB) | Descarga de Internet en el mes en curso, a partir de los contadores TR-064 de la caja; atributos `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (experimental, desde 2.3.6) |
+| `sensor.<name>_upload_diesen_monat` | Volumen (GB) | Subida en el mes en curso, como arriba (experimental, desde 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Conectado/No conectado | ¿Está la caja en línea? |
 
 Si falta el servicio WAN (p. ej. la caja funciona solo como punto de acceso), estos sensores quedan «desconocido» sin afectar a la lista de dispositivos. El atributo `hosts` está excluido del recorder.
@@ -212,7 +214,7 @@ La FRITZ!Box y sus repetidores AVM forman el mesh. La integración los trata com
 
 - **Editar (solo administradores):** abre la pestaña *Mesh* y pulsa **«Editar asignación»**. Arrastra repetidores, switches y dispositivos a otra estación (caja, repetidor, switch), en el dibujo o en las listas. Los destinos posibles tienen borde discontinuo; el destino bajo el puntero se pone verde. En el móvil: mantén pulsado un momento y arrastra. **«Listo»** termina el modo.
 - **Sin arrastrar:** la ventana del dispositivo tiene la sección **«Asignación mesh»** con un selector «Colgado de la estación» (por defecto «Automático»).
-- **Estación intermedia:** **«Tratar como estación intermedia»** convierte un dispositivo (switch, FRITZ!Box en cascada) en una estación de la que se pueden colgar otros (issue #41). La detección automática de FRITZ!Box en cascada sigue siendo una opción experimental.
+- **Estación intermedia:** **«Tratar como estación intermedia»** convierte un dispositivo (switch, FRITZ!Box en cascada) en una estación de la que se pueden colgar otros (issue #41). La detección automática de FRITZ!Box en cascada es una opción (verificada desde 2.3.6).
 - **Protección contra bucles:** una estación no puede colgarse de sí misma ni de uno de sus hijos.
 - **Restablecer:** «Automático» restablece un dispositivo, **«Restablecer todo»** todas las asignaciones manuales. Las manuales se marcan como «manual».
 - **Servicios:** `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (solo administradores).
@@ -263,9 +265,9 @@ Los valores – también la **temperatura** – aparecen además en la tarjeta, 
 
 ---
 
-## Consumo de datos por dispositivo (experimental)
+## Consumo de datos por dispositivo
 
-Opción «Registrar el consumo de datos (experimental)» (desactivada por defecto). Responde a **qué dispositivo transfirió cuántos datos durante la última semana**, para encontrar dispositivos que hablan demasiado con Internet o saturan el Wi-Fi (petición de #26).
+Opción «Registrar el consumo de datos» (desactivada por defecto). Responde a **qué dispositivo transfirió cuántos datos durante la última semana**, para encontrar dispositivos que hablan demasiado con Internet o saturan el Wi-Fi (petición de #26).
 
 **Cómo funciona:** TR-064 no ofrece cifras de consumo por dispositivo. Por eso la integración lee el **monitor en línea** de la caja (interfaz web, API REST no documentada `api/v0/monitor/…`), que da una **tasa de datos** por dispositivo, y la integra en el tiempo en totales diarios y de 7 días (descarga y subida por separado). Los valores son **estimaciones**, no contadores de la caja.
 
@@ -300,7 +302,7 @@ Desde 1.8.0 la integración lee los ajustes DNS de la FRITZ!Box y – solo despu
 
 Desde 2.3.3 los ajustes DNS se consideran verificados (comentarios de la comunidad).
 
-## Dirección IP estática (experimental)
+## Dirección IP estática
 
 Desde 1.8.0 la integración puede asignar una dirección IPv4 fija a un dispositivo – equivale en la FRITZ!Box a *Red doméstica → Red → editar dispositivo → «Asignar siempre la misma dirección IPv4 a este dispositivo de red»*. Activa la opción «Establecer dirección IP estática (experimental)».
 
@@ -396,7 +398,7 @@ Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional 
 | --- | --- |
 | `set_device_name` | Cambiar el nombre de un dispositivo en la caja |
 | `wake_on_lan` | Despertar un dispositivo |
-| `set_internet_access` (experimental) | Bloquear/permitir el acceso a Internet de un dispositivo |
+| `set_internet_access` | Bloquear/permitir el acceso a Internet de un dispositivo |
 | `set_mac_filter`, `start_pairing` | Filtro MAC Wi-Fi y emparejamiento temporal |
 | `reboot_mesh` | Reiniciar repetidores y caja |
 | `gast_wlan_info` | Datos del Wi-Fi de invitados (para el código QR); desde 1.9.0 se detecta el servicio de invitados y un `service` opcional (1-4) puede forzarlo; desde 1.9.1 la tarjeta transmite el número conocido y el ajuste «Servicio Wi-Fi de invitados» puede fijarlo |
@@ -406,7 +408,7 @@ Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional 
 | `mark_devices_reserved` | Marcar muchos dispositivos como «reservados» por patrón de IP (solo en Home Assistant; `dry_run` muestra una vista previa) |
 | `list_access_profiles`, `get_access_profile`, `set_access_profile` | Perfiles del control parental |
 | `get_dns_settings`, `set_dns_settings` | Ajustes DNS de la caja |
-| `set_static_ip` (experimental) | Dirección IPv4 fija para un dispositivo |
+| `set_static_ip` | Dirección IPv4 fija para un dispositivo |
 | `install_blueprints`, `update_oui` | Instalar blueprints, actualizar la lista de fabricantes |
 
 ## Blueprints
@@ -433,11 +435,13 @@ Las acciones de escritura requieren derechos de administrador; las entradas se v
 
 Las funciones sin verificar, con pasos de prueba, figuran en [EXPERIMENTELL.md](EXPERIMENTELL.md) (alemán).
 
+- **El volumen mensual (desde 2.3.6, experimental)** se cuenta a partir de los contadores totales TR-064 de la caja. Si la caja se reinicia, falta el tráfico desde la última consulta; son valores mínimos y pueden diferir del contador en línea de la caja. El primer mes registrado está incompleto.
+- **Los switches simples (no gestionados)** son invisibles para la FRITZ!Box. La detección automática solo encuentra nodos con varias conexiones por cable en los datos mesh; añade los demás en «Switches propios». Desde 2.3.6, una detección errónea se puede desmarcar en la ventana de detalles.
 - **«Eliminar todas las conexiones no utilizadas» (desde 2.0.2):** TR-064 no tiene una acción para ello; la integración usa la interfaz REST de la interfaz web. La petición se observó en una FRITZ!Box 5690 Pro real; verificado desde 2.3.2.
 - **«Perdido» (desde 2.0.2)** se basa en la hora «última conexión» que la propia integración registra; sin ella un dispositivo nunca está perdido. Probado solo con datos de prueba.
 - **IP estática en la ventana:** desde 2.0.2 se oculta si el dispositivo o la caja ya informa de una IP fija. No existe una función para cambiar o liberar una reserva existente.
 - **Centro de notificaciones (desde 2.0.0)** solo está probado contra un bus de eventos simulado, no contra un centro de notificaciones real ni hardware real; los interruptores existen solo en el diálogo Configurar, no en la tarjeta, véase [Centro de notificaciones](#centro-de-notificaciones-opcional).
-- **La IP estática es experimental** y, como los ajustes DNS (verificados desde 2.3.3), usa la interfaz web no documentada de la caja. La escritura de la IP estática no está verificada en ninguna caja real; la ruta REST de la IP estática sigue la descripción de un proyecto de terceros para FRITZ!OS 8.25. Pueden dejar de funcionar con cualquier actualización de FRITZ!OS.
+- **La IP estática está confirmada por usuarios desde 2.3.6** y, como los ajustes DNS (verificados desde 2.3.3), usa la interfaz web no documentada de la caja. La ruta REST de la IP estática sigue la descripción de un proyecto de terceros para FRITZ!OS 8.25. Pueden dejar de funcionar con cualquier actualización de FRITZ!OS.
 - **Reservas DHCP reconocidas solo en parte.** La caja no notifica por TR-064 las reservas *dentro* del rango DHCP. Desde 2.0.0 la integración las lee además de la interfaz web (mismo ciclo que el tipo de IP, `query.lua`, si no `netDev`); que tu FRITZ!OS entregue el indicador no está probado. Si no, esos dispositivos siguen apareciendo como «dinámicos» – la descarga de diagnóstico (`reservations`) indica qué vía funcionó. Como alternativa, márcalos a mano o en bloque (`mark_devices_reserved`).
 - **Asignación mesh y fotos (desde 2.2.0)** solo están probadas con datos simulados y en jsdom, no en una FRITZ!Box, navegador ni móvil reales. La detección automática de switches/cascada sigue siendo una heurística; la asignación manual la sustituye donde falla.
 - **Mesh solo en parte:** sin intensidad de señal en dBm.
@@ -469,6 +473,14 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.3.6 – comentarios aplicados: invertir filtros, volumen mensual, «no es un switch»
+
+- **Nuevo (experimental):** un segundo clic invierte un filtro de la tarjeta, p. ej. «Invitado» → «no Invitado» (Invitado, Bloqueado, Actualización, IP fija, VPN, Nuevo, Perdido). Un tercer clic quita la inversión. La tarjeta está en alemán, inglés y neerlandés; los textos siguen esos idiomas.
+- **Nuevo (experimental):** sensores «Download diesen Monat» y «Upload diesen Monat» (GB), contados a partir de los contadores totales TR-064 de la caja, sin interfaz web. Empiezan en cero el día 1 de cada mes y guardan el mes anterior como atributo. Tras reiniciar la caja falta el tráfico desde la última consulta: son valores mínimos. El primer mes está incompleto (`vollstaendig: false`).
+- **Corregido (experimental):** un dispositivo mostrado por error como switch se puede desmarcar en la ventana de detalles («Tratar como estación intermedia» desactivado = «no es un switch»); los dispositivos detrás pasan a su enlace superior. Volver a marcarlo restablece la detección. Si no hay switch, el mapa mesh explica que los switches simples son invisibles para la FRITZ!Box y se pueden añadir en «Switches propios».
+- **Verificado (ya no experimental):** FRITZ!Box en cascada, IP estática, equipos VPN, consumo de datos por dispositivo, bloqueo de Internet.
+- **Siguen experimentales:** sesión web reutilizada, detección de switches (modificada), invertir filtros, volumen mensual.
 
 ### 2.3.5 – funciones verificadas, suscripción y apoyo
 

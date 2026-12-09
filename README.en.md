@@ -14,7 +14,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.3.5-blue)
+![Version](https://img.shields.io/badge/Version-2.3.6-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -40,7 +40,7 @@ A Home Assistant integration that puts every device in the FRITZ!Box home networ
 - [Parental control: access profiles](#parental-control-access-profiles)
 - [CPU and RAM of the box](#cpu-and-ram-of-the-box)
 - [DNS settings](#dns-settings)
-- [Static IP address (experimental)](#static-ip-address-experimental)
+- [Static IP address](#static-ip-address)
 - [The dashboard card](#the-dashboard-card)
 - [Services](#services)
 - [Blueprints](#blueprints)
@@ -88,14 +88,14 @@ More in the video and guide (German): [meinesmartewelt.de – FRITZ!Box Netzwerk
 - **Wi-Fi band** (2.4 / 5 GHz), **manufacturer from the MAC address** (bundled list, no internet access), **copy MAC with one click**
 - **IP filter with wildcards** (`192.168.2.*`) to split a large network over several cards
 - **Detail popup** per device with all fields, Wake-on-LAN, rename, label/note/“reserved” marker and a jump to the Home Assistant device
-- **Last seen**, **internet access switch** (experimental), **IP type** (fixed or dynamic)
+- **Last seen**, **internet access switch** (verified since 2.3.6), **IP type** (fixed or dynamic)
 - **Connection sensors** (down/upload rate, line sync rates, external IP, online time, connection state) and **events** (“new device”, “external IP changed”)
 - **Mesh group**: FRITZ!Box and repeaters as one unit, button “Restart all FRITZ! devices”
 - **Mesh assignment by drag & drop (since 2.2.0):** attach devices, switches and cascaded repeaters/FRITZ!Boxes to another station in the mesh map – stored in Home Assistant only. **Device photos (since 2.2.0):** upload a photo per device or take one with the phone camera; scaled to 320 px.
 - **Wi-Fi MAC filter** on/off and temporary release (“pairing”)
 - **Parental control**: switch access profiles per device, also temporarily
 - **DNS settings** of the box (since 1.8.0): read and change
-- **Static IP address** per device (experimental, since 1.8.0): assign with a check against duplicate addresses, button in the popup; the write path was reworked in 2.0.0 (REST interface, read-back check)
+- **Static IP address** per device (since 1.8.0, verified since 2.3.6): assign with a check against duplicate addresses, button in the popup; the write path was reworked in 2.0.0 (REST interface, read-back check)
 - **Reservations of the box** (since 2.0.0, untested on a box): devices with “Always assign this network device the same IPv4 address” are read from the box and counted as fixed
 - **VPN devices** (since 2.0.0, untested on a box): peers the box reports with the VPN flag but without a MAC address (e.g. WireGuard) are no longer dropped from the list; the **VPN** filter button (`filter_vpn: false` hides it) shows only these devices
 - **Version display and update notice** on the control page of the card
@@ -166,7 +166,7 @@ Via *Configure* on the integration:
 | Check daily for a new version | on | Asks GitHub once a day for the latest version; no data about you or the box is sent |
 | Control parental-control access profiles | off | Enables the services and the profile selection in the popup |
 | Change DNS settings of the box | off | Allows `set_dns_settings` to write; reading and the preview always work |
-| Set static IP address (experimental) | off | Allows `set_static_ip` and the card button to write; the preview (`dry_run`) always works |
+| Set static IP address | off | Allows `set_static_ip` and the card button to write; the preview (`dry_run`) always works |
 | Read CPU and RAM of the box | off | Three sensors from the box web interface |
 | Create network devices as own devices | off | One HA device per selected device, selected by pattern |
 | Send messages to the Notification Center (since 2.0.0) | on | Master switch for the optional connection, see [Notification Center](#notification-center-optional) |
@@ -174,7 +174,7 @@ Via *Configure* on the integration:
 | Pairing duration | 5 min | How long the MAC filter stays off during pairing (1–120 min) |
 | Mark as “lost” after (days) (since 2.0.2) | 7 | A device that is offline and has not been seen for more than this many days counts as “lost” (filter, mark, sensor). 0 = off. Switch it off per device in the popup with “Ignore offline status” |
 | Allow removing unused connections (since 2.0.2) | off | Enables the `remove_unused_connections` service and the “Release unused IPs” button in the card |
-| Detect cascaded FRITZ!Boxes as intermediate stations (experimental, since 2.1.2) | off | A FRITZ!Box connected by cable behind another one counts as an intermediate station in the mesh map with a single cable link (router icon). Unverified; without the option the switch detection works as in 2.1.0 |
+| Detect cascaded FRITZ!Boxes as intermediate stations (since 2.1.2, verified since 2.3.6) | off | A FRITZ!Box connected by cable behind another one counts as an intermediate station in the mesh map with a single cable link (router icon). Unverified; without the option the switch detection works as in 2.1.0 |
 | Device trackers for network devices (pattern, since 2.2.0) | empty = all | Like “Network devices as devices”: only devices matching the pattern (IP, MAC, name, host name, label; `*` wildcard, `!` excludes) get a device tracker. Existing trackers stay (issue #42). |
 
 ---
@@ -193,6 +193,8 @@ Via *Configure* on the integration:
 | `sensor.<name>_externe_ip` | IPv4 address | Current public IP |
 | `sensor.<name>_externe_ipv6` | IPv6 address | Public IPv6 address of the box; attributes `prefix`, `prefix_length` (since 2.1.0) |
 | `sensor.<name>_online_seit` | Timestamp | Since when the connection is up |
+| `sensor.<name>_download_diesen_monat` | Data size (GB) | Internet download in the current month, from the box's TR-064 counters; attributes `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (experimental, since 2.3.6) |
+| `sensor.<name>_upload_diesen_monat` | Data size (GB) | Upload in the current month, as above (experimental, since 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Connected/Not connected | Is the box online? |
 
 If the WAN service is missing (e.g. the box runs as access point only) these sensors stay “unknown” without affecting the device list. The attribute `hosts` is excluded from the recorder.
@@ -213,7 +215,7 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 
 - **Edit (administrators only):** open the *Mesh* tab and tap **“Edit assignment”**. Drag repeaters, switches and devices onto another station (box, repeater, switch), in the drawing or in the lists. Possible targets get a dashed outline, the target under the pointer turns green. On a phone: press and hold briefly, then drag. **“Done”** leaves the mode.
 - **Without dragging:** the device popup has a **“Mesh assignment”** section with a selector “Attached to station” (default “Automatic”).
-- **Intermediate station:** **“Treat as intermediate station”** turns a device (switch, cascaded FRITZ!Box) into a station that others can be attached to (issue #41). Automatic detection of cascaded FRITZ!Boxes stays an experimental option.
+- **Intermediate station:** **“Treat as intermediate station”** turns a device (switch, cascaded FRITZ!Box) into a station that others can be attached to (issue #41). Automatic detection of cascaded FRITZ!Boxes is an option (verified since 2.3.6).
 - **Loop protection:** a station cannot be attached below itself or one of its own children.
 - **Reset:** “Automatic” resets one device, **“Reset all”** all manual assignments. Manual ones are marked “manual”.
 - **Services:** `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (administrators only).
@@ -262,9 +264,9 @@ The values – including the **temperature** – also appear in the card on the 
 
 ---
 
-## Data usage per device (experimental)
+## Data usage per device
 
-Option “Record data usage per device (experimental)” (off by default). It answers **which device transferred how much data over the last week**, to find devices that talk to the internet too much or overload the Wi-Fi (request from #26).
+Option “Record data usage per device” (off by default). It answers **which device transferred how much data over the last week**, to find devices that talk to the internet too much or overload the Wi-Fi (request from #26).
 
 **How it works:** TR-064 provides no per-device usage figures. The integration therefore reads the box's **Online Monitor** (web interface, undocumented REST API `api/v0/monitor/…`), which provides a **data rate** per device, and integrates it over time into daily and 7-day totals (download and upload separately). The values are **estimates**, not counters from the box.
 
@@ -299,7 +301,7 @@ Since 1.8.0 the integration reads the DNS settings of the FRITZ!Box and – only
 
 Since 2.3.3 the DNS settings count as confirmed (community feedback).
 
-## Static IP address (experimental)
+## Static IP address
 
 Since 1.8.0 the integration can assign a fixed IPv4 address to a device – this corresponds to *Home Network → Network → edit device → “Always assign this network device the same IPv4 address”*. Enable the option “Set static IP address (experimental)”.
 
@@ -412,7 +414,7 @@ If several boxes are set up, all services accept an optional field `config_entry
 | --- | --- |
 | `set_device_name` | Rename a device in the box |
 | `wake_on_lan` | Wake a device |
-| `set_internet_access` (experimental) | Block/allow internet access of a device |
+| `set_internet_access` | Block/allow internet access of a device |
 | `set_mac_filter`, `start_pairing` | Wi-Fi MAC filter and temporary pairing |
 | `reboot_mesh` | Restart repeaters and box |
 | `gast_wlan_info` | Guest Wi-Fi data (for the QR code); since 1.9.0 the guest service is detected and an optional `service` (1-4) can force it; since 1.9.1 the card passes the known number and the setting “Guest Wi-Fi service” can fix it |
@@ -422,7 +424,7 @@ If several boxes are set up, all services accept an optional field `config_entry
 | `mark_devices_reserved` | Mark many devices as “reserved” by IP pattern (stored in Home Assistant only; `dry_run` previews) |
 | `list_access_profiles`, `get_access_profile`, `set_access_profile` | Parental-control profiles |
 | `get_dns_settings`, `set_dns_settings` | DNS settings of the box |
-| `set_static_ip` (experimental) | Fixed IPv4 address for a device |
+| `set_static_ip` | Fixed IPv4 address for a device |
 | `install_blueprints`, `update_oui` | Install blueprints, update the manufacturer list |
 
 ## Blueprints
@@ -449,11 +451,13 @@ Write actions need administrator rights; inputs are validated in the backend; te
 
 Unverified features with test steps are listed in [EXPERIMENTELL.md](EXPERIMENTELL.md) (German).
 
+- **Monthly data volume (since 2.3.6, experimental)** is counted from the box's TR-064 total counters. If the box restarts, traffic since the last poll is missing; values are minimums and may differ from the box's own online counter. The first recorded month is incomplete.
+- **Simple (unmanaged) switches** are invisible to the FRITZ!Box. Automatic detection only finds nodes with several wired links in the mesh data; add others under “Own switches”. Since 2.3.6, false detections can be unticked in the device popup.
 - **“Remove all unused connections” (since 2.0.2):** TR-064 has no action for it; the integration uses the web UI's REST interface. The request was observed on a real FRITZ!Box 5690 Pro; confirmed since 2.3.2.
 - **“Lost” (since 2.0.2)** is based on the “last online” time the integration records itself; devices without it are never lost. Tested against test data only.
 - **Static IP in the popup:** if the device or box already reports a fixed IP, the row is hidden since 2.0.2. There is no function to change or release an existing reservation.
 - **Notification Center (since 2.0.0)** is only tested against a simulated event bus, not a real Notification Center or real hardware; the switches exist only in the Configure dialog, not in the card, see [Notification Center](#notification-center-optional).
-- **Static IP is experimental** and, like the DNS settings (confirmed since 2.3.3), uses the undocumented web interface of the box. Writing the static IP is not verified on any real box; the REST route for the static IP follows a third-party description for FRITZ!OS 8.25. They may break with any FRITZ!OS update.
+- **Static IP is confirmed by users since 2.3.6** and, like the DNS settings (confirmed since 2.3.3), uses the undocumented web interface of the box. The REST route for the static IP follows a third-party description for FRITZ!OS 8.25. They may break with any FRITZ!OS update.
 - **DHCP reservations only partly recognised.** The box does not report reservations *inside* the DHCP range via TR-064. Since 2.0.0 the integration additionally reads them from the web interface (same cycle as the IP type, `query.lua`, otherwise `netDev`); whether your FRITZ!OS delivers the flag is untested. If not, such devices still show as “dynamic” – the diagnostics download (`reservations`) says which way worked. Alternatively mark devices by hand or in bulk (`mark_devices_reserved`).
 - **Mesh assignment and photos (since 2.2.0)** are only tested against simulated data and in jsdom, not on a real FRITZ!Box, browser or phone. Automatic switch/cascade detection remains a heuristic; manual assignment replaces it where it is wrong.
 - **Mesh only in parts:** no signal strength in dBm.
@@ -485,6 +489,14 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.3.6 – feedback implemented: invert filters, monthly data volume, “not a switch”
+
+- **New (experimental):** invert a filter in the card with a second click, e.g. “Guest” → “not Guest” (Guest, Blocked, Update, Fixed IP, VPN, New, Lost). A third click removes the inversion.
+- **New (experimental):** sensors “Download this month” and “Upload this month” (GB), counted from the box's TR-064 total counters without the web interface. They start at zero on the first of the month and keep the previous month as an attribute. After a box restart, traffic since the last poll is missing, so the values are minimums. The first month is incomplete (`vollstaendig: false`).
+- **Fixed (experimental):** a device wrongly shown as a switch can be unticked in the device popup (“Treat as intermediate station” off = “not a switch”); devices behind it move to its uplink. Ticking it again restores the detection. If no switch is found, the mesh map explains that simple switches are invisible to the FRITZ!Box and can be added under “Own switches”.
+- **Verified (no longer experimental):** cascaded FRITZ!Boxes, static IP, VPN peers, data usage per device, blocking internet access.
+- **Still experimental:** reused web session, switch detection (changed), invert filters, monthly data volume.
 
 ### 2.3.5 – confirmed features, subscribe and support
 

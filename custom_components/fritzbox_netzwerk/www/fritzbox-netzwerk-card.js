@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6b28ae1371c3788746be0669b4512232b6b9cfe1a35f5df35766021992af7328
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ded9f1af338bfb6470dc1b4cf3349495fc60d5159d6e2f0f17fb934abec7e4d0
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.3.5";
+const FBN_VERSION = "2.3.6";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -234,6 +234,11 @@ const FILTERS = [
   { key: "verloren", label: "Verloren", icon: "mdi:lan-pending" },
 ];
 
+// 2.3.6 (experimentell, Wunsch aus den Rückmeldungen): Diese Filter lassen sich mit einem
+// zweiten Klick umkehren ("Gast" -> "nicht Gast"). "Alle", "Aktiv"/"Inaktiv" und
+// "Lange offline" nicht - dort gibt es schon das Gegenstück oder es ergäbe keinen Sinn.
+const INVERTIBLE_FILTERS = new Set(["gast", "gesperrt", "update", "fest", "vpn", "neu", "verloren"]);
+
 /**
  * Übersetzungen der sichtbaren Karten-Beschriftungen. Ausgewählt wird
  * anhand der in Home Assistant eingestellten Sprache (Fallback Deutsch).
@@ -314,7 +319,7 @@ const I18N = {
     "group.empty.label": "Ohne Etikett",
     "group.empty.mesh": "Ohne Mesh-Angabe",
     "flt.alle": "Alle", "flt.aktiv": "Aktiv", "flt.inaktiv": "Inaktiv",
-    "flt.gast": "Gast", "flt.gesperrt": "Gesperrt", "flt.update": "Update", "flt.fest": "Feste IP", "flt.vpn": "VPN", "flt.neu": "Neu (7 Tage)", "flt.lange_offline": "Lange offline", "flt.verloren": "Verloren",
+    "flt.not": "nicht {name}", "flt.invert_hint": "Klicken zum Filtern, nochmal klicken zum Umkehren", "flt.invert_tip": "Nochmal klicken: Filter umkehren", "flt.gast": "Gast", "flt.gesperrt": "Gesperrt", "flt.update": "Update", "flt.fest": "Feste IP", "flt.vpn": "VPN", "flt.neu": "Neu (7 Tage)", "flt.lange_offline": "Lange offline", "flt.verloren": "Verloren",
     "badge.lost": "Verloren", "field.lost": "Verloren", "lost.since": "seit {n} Tagen keine Nachricht",
     "note.lost_ignore": "Offline-Status ignorieren (nie als verloren markieren)",
     "note.lost_ignore_yes": "Offline-Status wird ignoriert",
@@ -357,7 +362,7 @@ const I18N = {
     "act.blocked": "Gesperrt", "act.unblocked": "Freigegeben",
     "act.failed": "Fehlgeschlagen", "act.wol_sent": "Signal gesendet",
     "mm.edit": "Zuordnung bearbeiten", "mm.edit_done": "Fertig", "mm.reset_all": "Alle zurücksetzen", "mm.reset_confirm": "Alle manuellen Zuordnungen und Zwischenstationen zurücksetzen? Die FRITZ!Box wird dabei nicht verändert.", "mm.reset_done": "Manuelle Zuordnungen zurückgesetzt", "mm.edit_hint": "Ziehe eine Station oder ein Gerät auf eine andere Station, um es dort einzuhängen (am Smartphone: kurz gedrückt halten, dann ziehen). Die Zuordnung wird nur in Home Assistant gespeichert, die FRITZ!Box bleibt unverändert.", "mm.pinned": "manuell", "mm.assigned": "Zuordnung gespeichert",
-    "assign.is_hub": "Ist bereits Zwischenstation (laut FRITZ!Box). Geräte in der Mesh-Karte darauf ziehen oder beim Gerät „Hängt an Station“ wählen.", "om.fallback": "Nur Gesamtwerte der Internetverbindung: Diese FRITZ!Box liefert hier keine Werte je Gerät.", "assign.title": "Mesh-Zuordnung", "assign.parent": "Hängt an Station", "assign.auto": "Automatisch (laut FRITZ!Box)", "assign.hub": "Als Zwischenstation behandeln (Switch / kaskadierte FRITZ!Box)", "assign.hub_hint": "Geräte können dann darunter eingehängt werden. Nur in Home Assistant gespeichert.", "assign.saved": "Gespeichert",
+    "assign.is_hub": "Ist bereits Zwischenstation (laut FRITZ!Box). Geräte in der Mesh-Karte darauf ziehen oder beim Gerät „Hängt an Station“ wählen.", "om.fallback": "Nur Gesamtwerte der Internetverbindung: Diese FRITZ!Box liefert hier keine Werte je Gerät.", "assign.title": "Mesh-Zuordnung", "assign.parent": "Hängt an Station", "assign.auto": "Automatisch (laut FRITZ!Box)", "assign.hub": "Als Zwischenstation behandeln (Switch / kaskadierte FRITZ!Box)", "assign.hub_hint": "Geräte können dann darunter eingehängt werden. Nur in Home Assistant gespeichert.", "assign.auto_hub_hint": "Laut FRITZ!Box ein Switch. Haken entfernen, wenn das Gerät kein Switch ist. Nur in Home Assistant gespeichert.", "assign.not_hub_hint": "Von dir als „kein Switch“ markiert. Haken setzen, um die Erkennung der FRITZ!Box wieder zu nutzen.", "mm.no_switch": "Switch fehlt? Einfache Switches sind für die FRITZ!Box unsichtbar. Lege ihn unter „Eigene Switches“ an und hänge die Geräte über „Zuordnung bearbeiten“ darunter.", "assign.saved": "Gespeichert",
     "photo.title": "Foto", "photo.camera": "Kamera", "photo.upload": "Hochladen", "photo.remove": "Entfernen", "photo.hint": "Wird auf 320 px verkleinert und in Home Assistant gespeichert.", "photo.uploading": "Wird hochgeladen …", "photo.saved": "Foto gespeichert", "photo.removed": "Foto entfernt", "photo.failed": "Foto konnte nicht gespeichert werden", "photo.remove_confirm": "Foto dieses Geräts entfernen?",
     "act.wol_wait": "…", "copy.aria": "{label} kopieren",
     "popup.gone": "Dieses Gerät ist nicht mehr in der Liste.",
@@ -471,7 +476,7 @@ const I18N = {
     "group.empty.label": "No label",
     "group.empty.mesh": "No mesh info",
     "flt.alle": "All", "flt.aktiv": "Active", "flt.inaktiv": "Inactive",
-    "flt.gast": "Guest", "flt.gesperrt": "Blocked", "flt.update": "Update", "flt.fest": "Fixed IP", "flt.vpn": "VPN", "flt.neu": "New (7 days)", "flt.lange_offline": "Long offline", "flt.verloren": "Lost",
+    "flt.not": "not {name}", "flt.invert_hint": "Click to filter, click again to invert", "flt.invert_tip": "Click again: invert the filter", "flt.gast": "Guest", "flt.gesperrt": "Blocked", "flt.update": "Update", "flt.fest": "Fixed IP", "flt.vpn": "VPN", "flt.neu": "New (7 days)", "flt.lange_offline": "Long offline", "flt.verloren": "Lost",
     "badge.lost": "Lost", "field.lost": "Lost", "lost.since": "no message for {n} days",
     "note.lost_ignore": "Ignore offline status (never mark as lost)",
     "note.lost_ignore_yes": "Offline status is ignored",
@@ -514,7 +519,7 @@ const I18N = {
     "act.blocked": "Blocked", "act.unblocked": "Allowed",
     "act.failed": "Failed", "act.wol_sent": "Signal sent",
     "mm.edit": "Edit assignment", "mm.edit_done": "Done", "mm.reset_all": "Reset all", "mm.reset_confirm": "Reset all manual assignments and intermediate stations? The FRITZ!Box is not changed.", "mm.reset_done": "Manual assignments reset", "mm.edit_hint": "Drag a station or device onto another station to attach it there (on a phone: press and hold briefly, then drag). The assignment is stored in Home Assistant only; the FRITZ!Box stays unchanged.", "mm.pinned": "manual", "mm.assigned": "Assignment saved",
-    "assign.is_hub": "Already an intermediate station (as reported by the FRITZ!Box). Drag devices onto it in the mesh map or pick it under “Attached to station” on the device.", "om.fallback": "Totals of the internet connection only: this FRITZ!Box provides no per-device values here.", "assign.title": "Mesh assignment", "assign.parent": "Attached to station", "assign.auto": "Automatic (as reported by the FRITZ!Box)", "assign.hub": "Treat as intermediate station (switch / cascaded FRITZ!Box)", "assign.hub_hint": "Devices can then be attached below it. Stored in Home Assistant only.", "assign.saved": "Saved",
+    "assign.is_hub": "Already an intermediate station (as reported by the FRITZ!Box). Drag devices onto it in the mesh map or pick it under “Attached to station” on the device.", "om.fallback": "Totals of the internet connection only: this FRITZ!Box provides no per-device values here.", "assign.title": "Mesh assignment", "assign.parent": "Attached to station", "assign.auto": "Automatic (as reported by the FRITZ!Box)", "assign.hub": "Treat as intermediate station (switch / cascaded FRITZ!Box)", "assign.hub_hint": "Devices can then be attached below it. Stored in Home Assistant only.", "assign.auto_hub_hint": "A switch according to the FRITZ!Box. Untick if the device is not a switch. Stored in Home Assistant only.", "assign.not_hub_hint": "Marked by you as “not a switch”. Tick to use the FRITZ!Box detection again.", "mm.no_switch": "Switch missing? Simple switches are invisible to the FRITZ!Box. Add it under “Own switches” and attach the devices below it via “Edit assignment”.", "assign.saved": "Saved",
     "photo.title": "Photo", "photo.camera": "Camera", "photo.upload": "Upload", "photo.remove": "Remove", "photo.hint": "Scaled down to 320 px and stored in Home Assistant.", "photo.uploading": "Uploading …", "photo.saved": "Photo saved", "photo.removed": "Photo removed", "photo.failed": "Could not save the photo", "photo.remove_confirm": "Remove this device's photo?",
     "act.wol_wait": "…", "copy.aria": "Copy {label}",
     "popup.gone": "This device is no longer in the list.",
@@ -628,7 +633,7 @@ const I18N = {
     "group.empty.label": "Geen label",
     "group.empty.mesh": "Geen mesh-gegevens",
     "flt.alle": "Alle", "flt.aktiv": "Actief", "flt.inaktiv": "Inactief",
-    "flt.gast": "Gast", "flt.gesperrt": "Geblokkeerd", "flt.update": "Update", "flt.vpn": "VPN", "flt.fest": "Vast IP", "flt.neu": "Nieuw (7 dagen)", "flt.lange_offline": "Lang offline", "flt.verloren": "Verloren",
+    "flt.not": "niet {name}", "flt.invert_hint": "Klik om te filteren, nogmaals klikken om om te keren", "flt.invert_tip": "Nogmaals klikken: filter omkeren", "flt.gast": "Gast", "flt.gesperrt": "Geblokkeerd", "flt.update": "Update", "flt.vpn": "VPN", "flt.fest": "Vast IP", "flt.neu": "Nieuw (7 dagen)", "flt.lange_offline": "Lang offline", "flt.verloren": "Verloren",
     "badge.lost": "Verloren", "field.lost": "Verloren", "lost.since": "{n} dagen geen bericht",
     "note.lost_ignore": "Offline-status negeren (nooit als verloren markeren)",
     "note.lost_ignore_yes": "Offline-status wordt genegeerd",
@@ -671,7 +676,7 @@ const I18N = {
     "act.blocked": "Geblokkeerd", "act.unblocked": "Toegestaan",
     "act.failed": "Mislukt", "act.wol_sent": "Signaal verzonden",
     "mm.edit": "Toewijzing bewerken", "mm.edit_done": "Klaar", "mm.reset_all": "Alles resetten", "mm.reset_confirm": "Alle handmatige toewijzingen en tussenstations resetten? De FRITZ!Box wordt niet gewijzigd.", "mm.reset_done": "Handmatige toewijzingen gereset", "mm.edit_hint": "Sleep een station of apparaat naar een ander station om het daar aan te hangen (op een telefoon: kort ingedrukt houden en dan slepen). De toewijzing wordt alleen in Home Assistant opgeslagen; de FRITZ!Box blijft ongewijzigd.", "mm.pinned": "handmatig", "mm.assigned": "Toewijzing opgeslagen",
-    "assign.is_hub": "Is al een tussenstation (volgens de FRITZ!Box). Sleep apparaten er in de mesh-kaart op of kies het bij het apparaat onder „Hangt aan station”.", "om.fallback": "Alleen totalen van de internetverbinding: deze FRITZ!Box levert hier geen waarden per apparaat.", "assign.title": "Mesh-toewijzing", "assign.parent": "Hangt aan station", "assign.auto": "Automatisch (volgens de FRITZ!Box)", "assign.hub": "Als tussenstation behandelen (switch / gecascadeerde FRITZ!Box)", "assign.hub_hint": "Apparaten kunnen er dan onder worden gehangen. Alleen in Home Assistant opgeslagen.", "assign.saved": "Opgeslagen",
+    "assign.is_hub": "Is al een tussenstation (volgens de FRITZ!Box). Sleep apparaten er in de mesh-kaart op of kies het bij het apparaat onder „Hangt aan station”.", "om.fallback": "Alleen totalen van de internetverbinding: deze FRITZ!Box levert hier geen waarden per apparaat.", "assign.title": "Mesh-toewijzing", "assign.parent": "Hangt aan station", "assign.auto": "Automatisch (volgens de FRITZ!Box)", "assign.hub": "Als tussenstation behandelen (switch / gecascadeerde FRITZ!Box)", "assign.hub_hint": "Apparaten kunnen er dan onder worden gehangen. Alleen in Home Assistant opgeslagen.", "assign.auto_hub_hint": "Volgens de FRITZ!Box een switch. Vinkje weghalen als het apparaat geen switch is. Alleen in Home Assistant opgeslagen.", "assign.not_hub_hint": "Door jou gemarkeerd als „geen switch”. Vinkje zetten om de herkenning van de FRITZ!Box weer te gebruiken.", "mm.no_switch": "Switch ontbreekt? Eenvoudige switches zijn voor de FRITZ!Box onzichtbaar. Voeg hem toe onder „Eigen switches” en hang de apparaten eronder via „Toewijzing bewerken”.", "assign.saved": "Opgeslagen",
     "photo.title": "Foto", "photo.camera": "Camera", "photo.upload": "Uploaden", "photo.remove": "Verwijderen", "photo.hint": "Wordt verkleind tot 320 px en in Home Assistant opgeslagen.", "photo.uploading": "Wordt geüpload …", "photo.saved": "Foto opgeslagen", "photo.removed": "Foto verwijderd", "photo.failed": "Foto kon niet worden opgeslagen", "photo.remove_confirm": "Foto van dit apparaat verwijderen?",
     "act.wol_wait": "…", "copy.aria": "{label} kopiëren",
     "popup.gone": "Dit apparaat staat niet meer in de lijst.",
@@ -1498,12 +1503,10 @@ const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
-  { key: "cascade", where: "mesh options", since: "2.1.1", icon: "mdi:router-network", label: { de: "Kaskadierte FRITZ!Boxen", en: "Cascaded FRITZ!Boxes", nl: "Gecascadeerde FRITZ!Boxen" } },
   { key: "web_session", where: "background", since: "2.1.0", icon: "mdi:key-chain", label: { de: "Wiederverwendete Web-Sitzung", en: "Reused web session", nl: "Hergebruikte websessie" } },
-  { key: "static_ip", where: "popup options", since: "1.8.0", icon: "mdi:pin", label: { de: "Feste IP festlegen", en: "Set fixed IP", nl: "Vast IP-adres instellen" } },
-  { key: "vpn_peers", where: "popup list", since: "2.0.0", icon: "mdi:shield-lock", label: { de: "VPN-Gegenstellen", en: "VPN peers", nl: "VPN-peers" } },
-  { key: "data_usage", where: "popup list options", since: "2.0.0", icon: "mdi:chart-bar", label: { de: "Datenverbrauch je Gerät", en: "Data usage per device", nl: "Dataverbruik per apparaat" } },
-  { key: "internet_access", where: "popup actions", since: "1.2.0", icon: "mdi:web-off", label: { de: "Internetzugang sperren", en: "Block internet access", nl: "Internettoegang blokkeren" } },
+  { key: "switch_detection", where: "mesh popup", since: "2.3.6", icon: "mdi:switch", label: { de: "Switch-Erkennung („kein Switch“ abwählbar)", en: "Switch detection (untick “not a switch”)", nl: "Switch-herkenning („geen switch” uit te vinken)" } },
+  { key: "filter_invert", where: "filter bar", since: "2.3.6", icon: "mdi:filter-remove-outline", label: { de: "Filter umkehren (zweiter Klick)", en: "Invert filter (second click)", nl: "Filter omkeren (tweede klik)" } },
+  { key: "volume_month", where: "sensors", since: "2.3.6", icon: "mdi:swap-vertical", label: { de: "Download/Upload diesen Monat (Sensoren)", en: "Download/upload this month (sensors)", nl: "Download/upload deze maand (sensoren)" } },
 ];
 
 class FritzboxNetzwerkCard extends HTMLElement {
@@ -1513,6 +1516,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     this._hass = null;
     this._search = "";
     this._filter = "alle";
+    this._filterNot = false;
     this._scopeCache = null;
     this._tab = "network";
     // Ob der Leerzustands-Hinweis inhaltlich faellig waere. Getrennt vom
@@ -1762,7 +1766,10 @@ class FritzboxNetzwerkCard extends HTMLElement {
       saved = null;
     }
     if (!saved || typeof saved !== "object" || saved.sig !== this._viewSignature()) return;
-    if (FILTERS.some((f) => f.key === saved.filter)) this._filter = saved.filter;
+    if (FILTERS.some((f) => f.key === saved.filter)) {
+      this._filter = saved.filter;
+      this._filterNot = saved.filterNot === true && INVERTIBLE_FILTERS.has(saved.filter);
+    }
     if (COLUMNS.some((c) => c.key === saved.sortBy)) this._sortBy = saved.sortBy;
     if (saved.sortDir === "asc" || saved.sortDir === "desc") this._sortDir = saved.sortDir;
     if (saved.groupBy === "" || GROUP_MODES.includes(saved.groupBy)) this._groupBy = saved.groupBy;
@@ -1779,6 +1786,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         JSON.stringify({
           sig: this._viewSignature(),
           filter: this._filter,
+          filterNot: this._filterNot,
           sortBy: this._sortBy,
           sortDir: this._sortDir,
           groupBy: this._groupBy,
@@ -1971,6 +1979,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       hosts = hosts.filter((host) => host.active);
     }
 
+    const beforeFilter = hosts;
     switch (this._filter) {
       case "aktiv":
         hosts = hosts.filter((host) => host.active);
@@ -2031,6 +2040,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
       }
       default:
         break;
+    }
+    // 2.3.6: umgekehrter Filter - alle Geräte, die der Filter NICHT treffen würde.
+    if (this._filterNot && INVERTIBLE_FILTERS.has(this._filter)) {
+      const hit = new Set(hosts);
+      hosts = beforeFilter.filter((host) => !hit.has(host));
     }
 
     if (search) {
@@ -2270,22 +2284,34 @@ class FritzboxNetzwerkCard extends HTMLElement {
         ? "alle"
         : filters[0].key;
       this._filter = fallback;
+      this._filterNot = false;
     }
 
-    container.innerHTML = filters
-      .map(
-        (filter) => `
-        <button class="fbn-chip" data-filter="${filter.key}" type="button"
-                aria-pressed="${filter.key === this._filter}">
-          <ha-icon class="fbn-chip-icon" icon="${filter.icon}" style="color:var(--fbn-cat-${filter.key})"></ha-icon><span>${escapeHtml(this._t(`flt.${filter.key}`))}</span>
-        </button>`
-      )
-      .join("");
-    container.addEventListener("click", (event) => {
-      const button = event.target.closest(".fbn-chip");
-      if (!button) return;
-      this._setFilter(button.dataset.filter);
-    });
+    container.innerHTML =
+      filters.map((filter) => this._chipHtml(filter)).join("") +
+      (filters.some((f) => INVERTIBLE_FILTERS.has(f.key)) ? `<span data-msw="filter_invert"></span>` : "");
+    if (!container.dataset.bound) {
+      container.dataset.bound = "1";
+      container.addEventListener("click", (event) => {
+        const button = event.target.closest(".fbn-chip");
+        if (!button) return;
+        this._setFilter(button.dataset.filter);
+      });
+    }
+  }
+
+  /** Ein Filter-Button; ein umkehrbarer zeigt im umgekehrten Zustand "nicht …" (2.3.6). */
+  _chipHtml(filter) {
+    const active = filter.key === this._filter;
+    const not = active && this._filterNot && INVERTIBLE_FILTERS.has(filter.key);
+    const name = this._t(`flt.${filter.key}`);
+    const label = not ? this._t("flt.not", { name }) : name;
+    const tip = INVERTIBLE_FILTERS.has(filter.key) ? ` title="${escapeHtml(this._t(active ? "flt.invert_tip" : "flt.invert_hint"))}"` : "";
+    return `
+        <button class="fbn-chip${not ? " fbn-chip-not" : ""}" data-filter="${filter.key}" type="button"
+                aria-pressed="${active}"${tip}>
+          <ha-icon class="fbn-chip-icon" icon="${not ? "mdi:filter-remove-outline" : filter.icon}" style="color:var(--fbn-cat-${filter.key})"></ha-icon><span>${escapeHtml(label)}</span>
+        </button>`;
   }
 
   /* -- Waagerechtes Blättern (Smartphone) --------------------------- */
@@ -2353,11 +2379,23 @@ class FritzboxNetzwerkCard extends HTMLElement {
   /** Setzt den aktiven Filter und aktualisiert Chips, Zusammenfassung, Liste. */
   _setFilter(key) {
     if (!FILTERS.some((filter) => filter.key === key)) return;
-    if (key === this._filter) return;
-    this._filter = key;
+    if (key === this._filter) {
+      // 2.3.6: zweiter Klick auf einen umkehrbaren Filter kehrt ihn um, der nächste zurück.
+      if (!INVERTIBLE_FILTERS.has(key)) return;
+      this._filterNot = !this._filterNot;
+    } else {
+      this._filter = key;
+      this._filterNot = false;
+    }
+    const hadFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest(".fbn-chip");
     this.querySelectorAll(".fbn-chip").forEach((chip) => {
-      chip.setAttribute("aria-pressed", String(chip.dataset.filter === key));
+      const filter = FILTERS.find((f) => f.key === chip.dataset.filter);
+      if (filter) chip.outerHTML = this._chipHtml(filter).trim();
     });
+    if (hadFocus) {
+      const again = this.querySelector(`.fbn-chip[data-filter="${key}"]`);
+      if (again) again.focus();
+    }
     this._buildCopyButton();
     this._renderSummary();
     this._renderBody();
@@ -3396,6 +3434,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
         parentRef: parents.get(h) ? refOf(parents.get(h)) : "",
         manual: !!h.manual,
         isBox: h === root,
+        // 2.3.6: automatisch erkannte Switches lassen sich im Popup abwählen.
+        autoSwitch: h !== root && h.role === "switch" && !h.manual && !h.virtual,
       })),
     };
     // Während des Ziehens nicht neu zeichnen - sonst verschwindet das gezogene Element.
@@ -3637,6 +3677,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         ${switchCount ? `<p class="fbn-om-hint">${escapeHtml(this._t("mm.switch_hint"))}</p>` : ""}
       </details>
       ${loose ? `<p class="fbn-om-hint">${escapeHtml(this._t("mm.loose", { n: loose }))}</p>` : ""}
+      ${this._isAdmin() && !hubs.some((h) => h.role === "switch") ? `<p class="fbn-om-hint">${escapeHtml(this._t("mm.no_switch"))}</p>` : ""}
       ${detail}`;
     this._mountMsw(box);
     const notes = box.querySelector(".fbn-mm-notes");
@@ -5585,7 +5626,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       buttons.push(
         `<button class="fbn-btn fbn-act-inet" type="button" data-blocked="${
           host.blocked ? "1" : "0"
-        }"><ha-icon icon="${icon}"></ha-icon>${escapeHtml(label)}</button><span data-msw="internet_access"></span>`
+        }"><ha-icon icon="${icon}"></ha-icon>${escapeHtml(label)}</button>`
       );
     }
     // Aufwecken nur anbieten, wenn das Geraet gerade nicht verbunden ist
@@ -5956,10 +5997,14 @@ class FritzboxNetzwerkCard extends HTMLElement {
           `<option value="${escapeHtml(h.ref)}"${h.ref === info.current ? " selected" : ""}>${escapeHtml(h.name || h.ref)}</option>`
       )
       .join("");
+    // 2.3.6: Auch ein laut FRITZ!Box erkannter Switch hat den Haken - abwählen heißt "kein Switch".
+    const auto = !!(info.own && info.own.autoSwitch);
+    const checked = !!(info.own && (info.own.manual || auto));
+    const hubHint = auto ? t("assign.auto_hub_hint") : host.not_hub ? t("assign.not_hub_hint") : t("assign.hub_hint");
     const hubBox =
-      !info.own || info.own.manual
-        ? `<label class="fbn-note-reserved"><input class="fbn-assign-hub" type="checkbox"${info.own && info.own.manual ? " checked" : ""}><span>${t("assign.hub")}</span></label>
-           <div class="fbn-hint">${t("assign.hub_hint")}</div>`
+      !info.own || info.own.manual || auto
+        ? `<label class="fbn-note-reserved"><input class="fbn-assign-hub" type="checkbox"${checked ? " checked" : ""}><span>${t("assign.hub")}</span></label>
+           <div class="fbn-hint">${hubHint}</div>${auto || host.not_hub ? `<span data-msw="switch_detection"></span>` : ""}`
         : `<div class="fbn-hint">${t("assign.is_hub")}</div>`;
     return `<div class="fbn-drow fbn-assign"><div class="fbn-dt">${t("assign.title")}</div>
       <div class="fbn-dd fbn-assign-box">
@@ -6096,8 +6141,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const groups = {
       wlan: ["wlan_6ghz", "wlan_quality", "wlan_channel"],
       mesh: ["mesh_switches_ports", "mesh_assign", "switch_detection", "cascade", "repeater_rate"],
-      devices: ["device_photos", "tracker_filter", "vpn_peers", "data_usage", "parental", "internet_access", "static_ip", "change_ip", "remove_unused"],
-      box: ["controls", "mac_filter", "reboot_mesh", "system_stats", "online_monitor", "external_ipv6", "dns_settings", "web_session"],
+      devices: ["filter_invert", "device_photos", "tracker_filter", "vpn_peers", "data_usage", "parental", "internet_access", "static_ip", "change_ip", "remove_unused"],
+      box: ["controls", "mac_filter", "reboot_mesh", "system_stats", "online_monitor", "volume_month", "external_ipv6", "dns_settings", "web_session"],
     };
     const grouped = new Set(Object.values(groups).flat());
     // Neue Schlüssel ohne Gruppe dürfen nicht unsichtbar werden.
@@ -6773,6 +6818,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-chip[aria-pressed="true"] {
         border-color: var(--fbn-accent); color: var(--fbn-accent);
       }
+      .fbn-chip-not { border-style: dashed; }
       .fbn-chip:focus-visible { outline: 2px solid var(--fbn-accent); outline-offset: 2px; }
       .fbn-search {
         display: inline-flex; align-items: center; gap: 6px;

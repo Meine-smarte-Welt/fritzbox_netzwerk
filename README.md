@@ -20,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.5-blue)
+![Version](https://img.shields.io/badge/Version-2.3.6-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -47,7 +47,7 @@ passenden Home-Assistant-Gerätenamen
 - [Kindersicherung: Zugangsprofile](#kindersicherung-zugangsprofile)
 - [CPU und RAM der Box](#cpu-und-ram-der-box)
 - [DNS-Einstellungen](#dns-einstellungen)
-- [Statische IP-Adresse (experimentell)](#statische-ip-adresse-experimentell)
+- [Statische IP-Adresse](#statische-ip-adresse)
 - [Netzwerkgeräte als eigene Home-Assistant-Geräte](#netzwerkgeräte-als-eigene-home-assistant-geräte)
 - [Notification Center (optional)](#notification-center-optional)
 - [Dashboard-Karte](#dashboard-karte)
@@ -131,7 +131,7 @@ Mehr dazu in Video und Anleitung: [meinesmartewelt.de – FRITZ!Box Netzwerk fü
 - **Klick auf die IP-Adresse** öffnet die Weboberfläche des Geräts im Browser
 - **Zuletzt online** je Gerät – von der Integration mitgeschrieben, da die FRITZ!Box das
   nicht liefert
-- **Internetzugang schalten** per Dienst oder Popup-Knopf (experimentell)
+- **Internetzugang schalten** per Dienst oder Popup-Knopf (geprüft seit 2.3.6)
 - **IP-Typ** (fest oder dynamisch), mit Restlaufzeit der DHCP-Zuweisung, sofern die Box sie meldet
 - **Internetzugang gesperrt** (Kindersicherung) und **Firmware-Update verfügbar** auf
   einen Blick
@@ -243,7 +243,7 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | Täglich auf neue Version prüfen | an | Fragt einmal am Tag bei GitHub nach der neuesten Version und zeigt in der Karte einen Hinweis; es werden keine Daten über dich oder die Box übertragen |
 | Zugangsprofile der Kindersicherung steuern | aus | Schaltet die Dienste und die Profilauswahl im Popup frei, siehe [Kindersicherung](#kindersicherung-zugangsprofile) |
 | DNS-Einstellungen der Box ändern | aus | Erlaubt dem Dienst `set_dns_settings` das Schreiben; Lesen und die Vorschau gehen immer, siehe [DNS-Einstellungen](#dns-einstellungen) |
-| Statische IP-Adresse setzen (experimentell) | aus | Erlaubt dem Dienst `set_static_ip` und dem Karten-Button das Schreiben; die Vorschau (`dry_run`) geht immer, siehe [Statische IP-Adresse](#statische-ip-adresse-experimentell) |
+| Statische IP-Adresse setzen | aus | Erlaubt dem Dienst `set_static_ip` und dem Karten-Button das Schreiben; die Vorschau (`dry_run`) geht immer, siehe [Statische IP-Adresse](#statische-ip-adresse) |
 | CPU und RAM der Box lesen | aus | Drei Sensoren aus der Weboberfläche der Box, siehe [CPU und RAM](#cpu-und-ram-der-box) |
 | Netzwerkgeräte als eigene Geräte anlegen | aus | Je ausgewähltem Gerät ein HA-Gerät, Auswahl per Muster, siehe [Netzwerkgeräte als HA-Geräte](#netzwerkgeräte-als-eigene-home-assistant-geräte) |
 | Meldungen an das Notification Center senden (seit 2.0.0) | an | Hauptschalter für die optionale Anbindung, siehe [Notification Center](#notification-center-optional) |
@@ -251,7 +251,7 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | Pairing-Dauer | 5 min | Wie lange der MAC-Filter beim Pairing ausgeschaltet bleibt (1–120 min), siehe [MAC-Filter und Pairing](#mac-filter-und-pairing) |
 | „Verloren“ nach (Tagen) (seit 2.0.2) | 7 | Ein Gerät, das offline ist und seit mehr als so vielen Tagen nicht mehr gesehen wurde, gilt als „verloren“ (Filter, Kennzeichen, Sensor). 0 = aus. Je Gerät im Popup mit „Offline-Status ignorieren“ abschaltbar, siehe [Verlorene Geräte](#verlorene-geräte-seit-202) |
 | Ungenutzte Verbindungen entfernen erlauben (seit 2.0.2) | aus | Schaltet den Dienst `remove_unused_connections` und den Knopf „Ungenutzte IPs freigeben“ in der Karte frei, siehe [Ungenutzte IPs freigeben](#ungenutzte-ips-freigeben-seit-202) |
-| Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell, seit 2.1.2) | aus | Eine FRITZ!Box, die per Kabel hinter einer anderen hängt, zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation (Router-Symbol). Ungeprüft; ohne die Option gilt die Switch-Erkennung wie in 2.1.0 |
+| Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (seit 2.1.2, geprüft seit 2.3.6) | aus | Eine FRITZ!Box, die per Kabel hinter einer anderen hängt, zählt in der Mesh-Karte schon mit einer Kabelverbindung als Zwischenstation (Router-Symbol). Ohne die Option gilt die Switch-Erkennung wie in 2.1.0 |
 | WLAN-Qualität und Funkkanäle (seit 2.3.0) | an | Reiter „WLAN“ der Karte und je Band ein Kanal-Sensor, siehe [Neu in 2.3.0](#neu-in-230-wlan-qualität-eigene-switches-funkkanäle) |
 | Netzwerkgeräte als Device Tracker (Muster, seit 2.2.0) | leer = alle | Wie bei „Netzwerkgeräte als eigene Geräte“: nur Geräte, die zum Muster passen (IP, MAC, Name, Host-Name, Etikett; `*` als Platzhalter, `!` schließt aus), bekommen einen Device Tracker. Bereits angelegte Tracker bleiben bestehen (Issue #42). |
 
@@ -280,6 +280,8 @@ spart die Aufrufe vollständig.
 | `sensor.<name>_externe_ip` | IPv4-Adresse | Aktuelle öffentliche IP der Internetverbindung |
 | `sensor.<name>_externe_ipv6` | IPv6-Adresse | Öffentliche IPv6-Adresse der Box; Attribute `prefix`, `prefix_length` (seit 2.1.0) |
 | `sensor.<name>_online_seit` | Zeitstempel | Seit wann die aktuelle Internetverbindung steht |
+| `sensor.<name>_download_diesen_monat` | Datenmenge (GB) | Download der Internetverbindung im laufenden Monat, aus den TR-064-Zählern der Box; Attribute `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (experimentell, seit 2.3.6) |
+| `sensor.<name>_upload_diesen_monat` | Datenmenge (GB) | Upload im laufenden Monat, wie oben (experimentell, seit 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Verbunden/Nicht verbunden | Hat die FRITZ!Box aktuell eine Internetverbindung aufgebaut? |
 
 Die vier Down/Up-Sensoren sowie *Externe IP*, *Online seit* und *Internet verbunden* nutzen
@@ -396,7 +398,7 @@ Sie gilt auch nach einem Neustart und überschreibt die automatische Erkennung.
 - **Zwischenstation anlegen:** Im selben Abschnitt macht **„Als Zwischenstation behandeln“**
   aus einem Gerät (Switch, kaskadierte FRITZ!Box) eine Station, unter die sich andere Geräte
   hängen lassen. Das ist der Weg für Issue #41; die automatische Erkennung kaskadierter
-  FRITZ!Boxen bleibt eine experimentelle Option.
+  FRITZ!Boxen ist eine Option (seit 2.3.6 geprüft).
 - **Schutz vor Schleifen:** Eine Station lässt sich nicht unter sich selbst oder unter eines
   ihrer eigenen Kinder hängen.
 - **Zurücksetzen:** „Automatisch“ im Popup setzt ein einzelnes Gerät zurück, **„Alle
@@ -653,9 +655,9 @@ Die Werte – auch die **Temperatur** – erscheinen zusätzlich in der Karte im
 
 ---
 
-## Datenverbrauch je Gerät (experimentell)
+## Datenverbrauch je Gerät
 
-Option „Datenverbrauch je Gerät erfassen (experimentell)“ (standardmäßig aus). Sie beantwortet die Frage, **welches Gerät in der letzten Woche wie viel Daten übertragen hat** – um Geräte zu finden, die zu viel mit dem Internet reden oder das WLAN auslasten (Wunsch aus #26).
+Option „Datenverbrauch je Gerät erfassen“ (standardmäßig aus). Sie beantwortet die Frage, **welches Gerät in der letzten Woche wie viel Daten übertragen hat** – um Geräte zu finden, die zu viel mit dem Internet reden oder das WLAN auslasten (Wunsch aus #26).
 
 **So funktioniert es:** TR-064 liefert keine Verbrauchszahlen je Gerät. Die Integration liest deshalb den **Online-Monitor** der Box (Weboberfläche, undokumentierte REST-Schnittstelle `api/v0/monitor/…`), der je Gerät die **Datenrate** liefert, und rechnet sie über die Zeit zu Tages- und 7-Tage-Summen auf (Download und Upload getrennt). Die Werte sind daher **Schätzungen**, keine Zählerstände der Box.
 
@@ -671,11 +673,11 @@ Option „Datenverbrauch je Gerät erfassen (experimentell)“ (standardmäßig 
 
 ---
 
-## Statische IP-Adresse (experimentell)
+## Statische IP-Adresse
 
 Seit 1.8.0 kann die Integration einem Gerät eine feste IPv4-Adresse zuweisen – das entspricht an der
 FRITZ!Box *Heimnetz → Netzwerk → Gerät bearbeiten → „Diesem Netzwerkgerät immer die gleiche
-IPv4-Adresse zuweisen“*. Aus: Option „Statische IP-Adresse setzen (experimentell)“ einschalten.
+IPv4-Adresse zuweisen“*. Aus: Option „Statische IP-Adresse setzen“ einschalten.
 
 - **Dienst:** `fritzbox_netzwerk.set_static_ip` mit `mac`, `ip`, optional `dry_run: true` (Vorschau, geht
   auch ohne Option).
@@ -862,6 +864,11 @@ Geräte. Wer lieber mit **Alle** (oder einem anderen Filter) beginnen möchte, s
 unter *Filter-Buttons* den *Standardfilter beim Laden* um bzw. setzt im YAML
 `default_filter: alle`. Ist der Button des Standardfilters ausgeblendet, fällt die Karte auf
 *Alle* zurück.
+
+Seit 2.3.6 (experimentell) kehrt ein zweiter Klick auf einen aktiven Filter ihn um: „Gast“ wird
+zu „nicht Gast“, „Feste IP“ zu „nicht Feste IP“. Das geht bei Gast, Gesperrt, Update, Feste IP,
+VPN, Neu und Verloren; „Alle“, „Aktiv“, „Inaktiv“ und „Lange offline“ haben schon ihr Gegenstück.
+Ein dritter Klick hebt die Umkehr auf. Mit „Ansicht merken“ bleibt die Umkehr gespeichert.
 
 Suchfeld und Filterleiste arbeiten zusammen: „Aktiv" plus Suchbegriff zeigt nur verbundene
 Geräte, auf die der Begriff passt. Beide Bedienelemente behalten ihren Inhalt, wenn der
@@ -1350,7 +1357,7 @@ data:
   mac: "3C:A6:F6:00:11:22"
 ```
 
-### `fritzbox_netzwerk.set_internet_access` (experimentell)
+### `fritzbox_netzwerk.set_internet_access`
 
 Sperrt oder erlaubt den Internetzugang eines Geräts. Nützlich zum Beispiel, um ein Gerät
 kurz online gehen zu lassen (Update-Prüfung) und danach wieder zu sperren. Übergeben wird
@@ -1489,7 +1496,9 @@ data:
 Seit 2.3.0 gibt es dazu `add_mesh_switch` (`name`), `remove_mesh_switch` (`switch_id`) und
 `set_mesh_port` (`child`, `port`; leer entfernt die Angabe).
 
-`set_mesh_hub` (`mac`, `enabled`) macht ein Gerät zur Zwischenstation oder nimmt es zurück,
+`set_mesh_hub` (`mac`, `enabled`) macht ein Gerät zur Zwischenstation oder nimmt es zurück.
+Seit 2.3.6 wirkt `enabled: false` auch bei einem automatisch erkannten Switch: Er gilt dann als
+„kein Switch“, bis `enabled: true` die Erkennung wieder einschaltet;
 `reset_mesh_topology` löscht alle manuellen Zuordnungen. Ein Gerät kann nicht unter sich selbst
 oder eines seiner Kinder gehängt werden.
 
@@ -1875,12 +1884,14 @@ language: nl   # "" = automatisch, sonst de | en | nl
 
 Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENTELL.md).
 
+- **Datenmenge pro Monat (seit 2.3.6, experimentell)** zählt aus den TR-064-Gesamtzählern der Box. Startet die Box neu, fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte und können vom Online-Zähler der Box abweichen. Der erste erfasste Monat ist unvollständig.
+- **Einfache (nicht verwaltete) Switches** sieht die FRITZ!Box nicht. Die automatische Erkennung findet nur Knoten mit mehreren Kabelverbindungen in den Mesh-Daten; alles andere legst du unter „Eigene Switches“ an. Fehlerkennungen lassen sich seit 2.3.6 im Geräte-Popup abwählen.
 - **„Alle ungenutzten Verbindungen entfernen“ (seit 2.0.2).** TR-064 kennt keine Aktion dafür. Die Integration nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8). Die Anfrage wurde an einer FRITZ!Box 5690 Pro im Browser beobachtet; die Funktion gilt seit 2.3.2 als geprüft. Ältere FRITZ!OS-Stände kennen die Route womöglich nicht – dann wird nichts geändert und der Fehler gemeldet.
 - **„Verloren“ (seit 2.0.2)** beruht auf dem von der Integration selbst geschriebenen Zeitpunkt „zuletzt online“; Geräte ohne diesen Zeitpunkt gelten nie als verloren. Nur gegen Testdaten geprüft.
 - **Statische IP im Popup:** Meldet das Gerät oder die Box schon eine feste IP, blendet die Karte die Zeile „Statische IP – Festlegen“ seit 2.0.2 aus. Eine Funktion zum Ändern oder Aufheben einer bestehenden Reservierung gibt es nicht (der Schreibweg dafür ist nicht eingebaut und an keiner Box geprüft).
 - **Statische IP nur über die Weboberfläche.** TR-064 kennt dafür keine Aktion. Seit 1.8.0 gibt es den
-  experimentellen Dienst `set_static_ip` über die undokumentierte Weboberfläche (seit 2.0.0 über deren REST-Schnittstelle, nach
-  Beschreibung eines Drittprojekts für FRITZ!OS 8.25); an keiner Box geprüft, siehe [Statische IP-Adresse](#statische-ip-adresse-experimentell).
+  Dienst `set_static_ip` über die undokumentierte Weboberfläche (seit 2.0.0 über deren REST-Schnittstelle, nach
+  Beschreibung eines Drittprojekts für FRITZ!OS 8.25); seit 2.3.6 von Nutzern bestätigt, siehe [Statische IP-Adresse](#statische-ip-adresse).
 - **VPN-Geräte (Issue #29).** Einträge ohne MAC-Adresse wurden bisher als Karteileichen verworfen; Gegenstellen,
   die die Box als VPN kennzeichnet (Kennzeichen `X_AVM-DE_VPN` oder Schnittstellentyp VPN/WireGuard/IPsec) und die
   eine IP-Adresse haben, bleiben seit 2.0.0 erhalten, mit der Kennung `VPN:<IP>`. Sie erscheinen in Liste und
@@ -1925,11 +1936,11 @@ Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENT
 - **DNS-Einstellungen ändern (seit 1.8.0, seit 2.3.3 geprüft)** läuft über die undokumentierte REST-Schnittstelle der
   Weboberfläche; die Box kann eine Zwei-Faktor-Bestätigung verlangen, siehe
   [DNS-Einstellungen](#dns-einstellungen). Eine Karten-Oberfläche dafür gibt es noch nicht, nur Dienste.
-- **Statische IP (experimentell, seit 1.8.0)** nutzt die Weboberfläche (seit 2.0.0 REST-Route, mit Rücklesen und
-  Ausweichweg); an keiner Box geprüft, siehe [Statische IP-Adresse](#statische-ip-adresse-experimentell).
+- **Statische IP (seit 1.8.0, geprüft seit 2.3.6)** nutzt die Weboberfläche (seit 2.0.0 REST-Route, mit Rücklesen und
+  Ausweichweg); kann mit einem FRITZ!OS-Update brechen, siehe [Statische IP-Adresse](#statische-ip-adresse).
 - **Reservierungen innerhalb des DHCP-Bereichs** liest die Integration seit 2.0.0 zusätzlich aus der Weboberfläche;
   ob dein FRITZ!OS das Kennzeichen liefert, ist ungeprüft (Diagnose: `reservations`).
-- **Datenverbrauch je Gerät** liefert die Box nicht über TR-064. Seit 2.0.0 schätzt die Integration ihn aus den Datenraten des Online-Monitors (nur Geräte mit „Internet-Datenraten speichern“, Einheit und Zuordnung ungeprüft), siehe [Datenverbrauch je Gerät](#datenverbrauch-je-gerät-experimentell).
+- **Datenverbrauch je Gerät** liefert die Box nicht über TR-064. Seit 2.0.0 schätzt die Integration ihn aus den Datenraten des Online-Monitors (nur Geräte mit „Internet-Datenraten speichern“; seit 2.3.6 von Nutzern bestätigt, bleibt eine Schätzung), siehe [Datenverbrauch je Gerät](#datenverbrauch-je-gerät).
 - **Notification Center (seit 2.0.0)** ist nur gegen einen simulierten Ereignisbus geprüft, nicht gegen ein echtes Notification Center und nicht an echter Hardware; die Schalter gibt es nur im Konfigurieren-Dialog, nicht in der Karte, siehe [Notification Center](#notification-center-optional).
 - Die Zuordnung zu Home-Assistant-Geräten erfolgt ausschließlich über die MAC-Adresse.
   Es wird bewusst nicht über Namensähnlichkeit geraten.
@@ -1942,11 +1953,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `b73190894d3ce03424ebdce4d687068e8ef4d2ef447814ebfda9fd05ff7bd51a` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `89a6ff118a3c9ff4b31232b8a2128ae0cd42b7ac14d3e504a5e8c21109b3646f` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `fef651fa67a39f6cdf34fcca97b452e6b3f63583a42a02dce68ae82fe52aca17` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `58c03add43feb9a08d95ef484c8bbac07ddbb6a89978e5c89ae15365ac63e527` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `d565e2c0eebb20b3db1f948631de49bb4ec0dec8fa04ba1cb9fd6598564f2544` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `c2a16d03ab03664b8983879db31edec64dd74e045ccbaf2bbc29260ad6b9dfc9` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `ac7eaf985b82eef058db5617c6f644e91765d82e2d985edada02776726538168` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `3265aeed7306f3b04ebaac26319eb64bd07a3c122606a8d9f901123a745663be` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `3090e67cca46cdfd80a588b01358fbbcbce80f490a8140ee6e93dfef9c11d5be` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `58efbcb3adfeabedb1d994faaec02bd97ab74c1dc6222444a0cb47d030430194` |
 
 ## Entwicklung und Tests
 
@@ -1984,6 +1995,14 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.6 – Rückmeldungen umgesetzt: Filter umkehren, Datenmenge pro Monat, „kein Switch“
+
+- **Neu (experimentell):** Filter in der Karte mit einem zweiten Klick umkehren, z. B. „Gast“ → „nicht Gast“, „Feste IP“ → „nicht Feste IP“ (Gast, Gesperrt, Update, Feste IP, VPN, Neu, Verloren). Ein dritter Klick hebt die Umkehr wieder auf.
+- **Neu (experimentell):** Sensoren „Download diesen Monat“ und „Upload diesen Monat“ (GB). Sie zählen aus den TR-064-Gesamtzählern der Box, ohne Weboberfläche, beginnen am Monatsersten bei null und nennen den Vormonat als Attribut. Nach einem Neustart der Box fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte. Der erste Monat ist unvollständig (`vollstaendig: false`).
+- **Behoben (experimentell):** Ein Gerät, das die Switch-Erkennung fälschlich als Switch zeigt, lässt sich im Geräte-Popup abwählen („Als Zwischenstation behandeln“ ausschalten = „kein Switch“). Geräte dahinter hängen dann an dessen Gegenstelle. Ein Haken stellt die Erkennung wieder her. Fehlt ein Switch, zeigt die Mesh-Karte einen Hinweis: einfache Switches sieht die FRITZ!Box nicht, sie lassen sich unter „Eigene Switches“ anlegen.
+- **Geprüft (nicht mehr experimentell):** kaskadierte FRITZ!Boxen, statische IP, VPN-Gegenstellen, Datenverbrauch je Gerät, Internetzugang sperren (Rückmeldungen zu 2.3.1–2.3.5; die beiden Fehlermeldungen zum Internetzugang betrafen die Switch-Erkennung).
+- **Weiter experimentell:** wiederverwendete Web-Sitzung, Switch-Erkennung (geändert), Filter umkehren, Datenmenge pro Monat.
 
 ### 2.3.5 – Geprüfte Funktionen, Abo und Unterstützen
 

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1109cf0c7fdfd3a98fef445f17e80bed7d4595ac2c002431c026da0c9d6bf276
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1663168a95c7e27e575d62738297b9aaa6f9778292de4de11385d14e03ba23b8
 """Manuelle Mesh-Zuordnung (2.2.0): Mutter-Kind-Verbindungen per Hand festlegen.
 
 Die FRITZ!Box meldet ihre Topologie nur fuer AVM-Mesh-Geraete verlaesslich. Kaskadierte
@@ -10,6 +10,9 @@ Karte per Drag und Drop (oder im Geraete-Popup) bestimmt:
   Mutter die Box, ein Repeater oder ein Switch (Zwischenstation).
 * ``hubs``: Geraete, die der Nutzer selbst zur Zwischenstation (Switch) erklaert hat, z. B.
   eine kaskadierte FRITZ!Box. Sie erscheinen in der Karte als Station und nehmen Kinder auf.
+* ``not_hubs`` (2.3.6): automatisch als Switch erkannte Geraete, die der Nutzer als "kein
+  Switch" markiert hat. Sie erscheinen wieder als normales Geraet; ihre Kinder haengen an
+  der Gegenstelle des Geraets.
 
 Gespeichert wird nur in Home Assistant, die FRITZ!Box wird nie veraendert. Das Modul hat
 keine Home-Assistant-Importe und ist mit einfachen Dictionaries pruefbar.
@@ -55,7 +58,7 @@ def new_virtual_id() -> str:
 
 
 def empty_overrides() -> dict[str, Any]:
-    return {"parents": {}, "hubs": [], "virtual": [], "ports": {}}
+    return {"parents": {}, "hubs": [], "virtual": [], "ports": {}, "not_hubs": []}
 
 
 def load_overrides(stored: Any) -> dict[str, Any]:
@@ -75,6 +78,13 @@ def load_overrides(stored: Any) -> dict[str, Any]:
             ref = _clean_ref(item)
             if ref and ref != ROOT_REF and ref not in result["hubs"]:
                 result["hubs"].append(ref)
+    # 2.3.6: automatisch erkannte Switches, die der Nutzer als "kein Switch" markiert hat.
+    not_hubs = stored.get("not_hubs")
+    if isinstance(not_hubs, list):
+        for item in not_hubs[:MAX_ENTRIES]:
+            ref = _clean_ref(item)
+            if ref and ref != ROOT_REF and ref not in result["not_hubs"]:
+                result["not_hubs"].append(ref)
     virtual = stored.get("virtual")
     if isinstance(virtual, list):
         for item in virtual[:MAX_VIRTUAL]:
@@ -99,6 +109,7 @@ def dump_overrides(overrides: dict[str, Any]) -> dict[str, Any]:
         "hubs": list(overrides.get("hubs", [])),
         "virtual": [dict(item) for item in overrides.get("virtual", [])],
         "ports": dict(overrides.get("ports", {})),
+        "not_hubs": list(overrides.get("not_hubs", [])),
     }
 
 
@@ -157,9 +168,69 @@ def merge_manual_hubs(
     return result
 
 
+def _switch_refs(switch: dict[str, Any]) -> set[str]:
+    refs = {_clean_ref(switch.get("id")), *(_clean_ref(k) for k in switch.get("keys") or [])}
+    refs.discard("")
+    return refs
+
+
+def drop_excluded_switches(
+    hosts: list[dict[str, Any]],
+    switches: list[dict[str, Any]] | None,
+    excluded: list[str],
+) -> list[dict[str, Any]]:
+    """Entfernt die als "kein Switch" markierten Geraete aus der erkannten Switch-Liste (2.3.6).
+
+    Ein ausgeschlossener Switch wird in ``hosts`` wieder ein normales Geraet. Geraete, die laut
+    FRITZ!Box an ihm hingen, haengen danach an seiner Gegenstelle (sonst landeten sie ohne
+    Station unter der Hauptbox). Die urspruengliche Zuordnung bleibt in den ``auto_``-Feldern,
+    damit sie nach dem Zuruecknehmen wiederhergestellt wird. Gibt die gefilterte Liste zurueck.
+    """
+    result = [dict(switch) for switch in switches or []]
+    if not excluded:
+        return result
+    marked = set(excluded)
+    kept: list[dict[str, Any]] = []
+    dropped: dict[str, dict[str, Any]] = {}
+    for switch in result:
+        refs = _switch_refs(switch)
+        if refs & marked:
+            for ref in refs:
+                dropped[ref] = switch
+        else:
+            kept.append(switch)
+    if not dropped:
+        return kept
+    for host in hosts:
+        key = mac_key(host.get("mac"))
+        if key in dropped or (host.get("switch") and _clean_ref(host.get("mesh_id")) in dropped):
+            if host.get("switch"):
+                host.pop("switch", None)
+                host["mesh_id"] = ""
+            host["not_hub"] = True
+    for host in hosts:
+        # Einer Kette ausgeschlossener Switches bis zur ersten echten Station folgen.
+        seen: set[str] = set()
+        via = _clean_ref(host.get("via_id"))
+        target = None
+        while via in dropped and via not in seen:
+            seen.add(via)
+            target = dropped[via]
+            via = _clean_ref(target.get("via_id"))
+        if target is None:
+            continue
+        for field, backup in _AUTO_FIELDS:
+            host.setdefault(backup, host.get(field))
+        host["via_id"] = str(target.get("via_id") or "")
+        host["connected_via"] = str(target.get("connected_via") or "")
+        host["link_mbit"] = None
+    return kept
+
+
 def _restore_auto(hosts: list[dict[str, Any]]) -> None:
     """Stellt die automatisch erkannte Zuordnung wieder her (nach frueherer manueller Zuordnung)."""
     for host in hosts:
+        host.pop("not_hub", None)
         if host.get("manual_hub"):
             # Eine fruehere manuelle Zwischenstation zuruecknehmen; apply_mesh_switches setzt sie neu.
             host.pop("manual_hub", None)
@@ -210,6 +281,7 @@ def apply_manual_topology(
     die Gruppe wie ``hosts.mesh_members``; sie dient hier nur zum Nachschlagen der Muetter.
     """
     _restore_auto(hosts)
+    switches = drop_excluded_switches(hosts, switches, list(overrides.get("not_hubs", [])))
     effective = merge_manual_hubs(hosts, switches, list(overrides.get("hubs", [])))
     for item in overrides.get("virtual", []):
         effective.append(

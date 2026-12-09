@@ -1,8 +1,8 @@
 # Experimentelle Funktionen – FRITZ!Box Netzwerk
 
-Stand: 2026-12-08 · Version: 2.3.5
+Stand: 2026-12-09 · Version: 2.3.6
 
-Community-Rückmeldungen: Stand 2026-12-08 (Abruf zu 2.3.5), Meldungen zu 2.3.0 bis 2.3.4; „keine“ heißt: keine eingegangen.
+Community-Rückmeldungen: Stand 2026-12-09 (Abruf zu 2.3.6), Meldungen zu 2.3.0 bis 2.3.5; „keine“ heißt: keine eingegangen.
 
 Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen nachgebaute Daten getestet, nicht an einer echten FRITZ!Box. Bestätigt Thorsten eine Funktion, wandert sie in die Historie unten.
 
@@ -12,12 +12,10 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 
 | Funktion | Schlüssel | Seit | Warum experimentell | Was zu prüfen ist | Community-Rückmeldungen | Status |
 |---|---|---|---|---|---|---|
-| Kaskadierte FRITZ!Boxen als Zwischenstation in der Mesh-Karte (Issue #41), Option „Kaskadierte FRITZ!Boxen als Zwischenstation erkennen (experimentell)“ (`enable_cascade_detection`, Standard aus) | `cascade` | 2.1.1 (Option seit 2.1.2) | Nur gegen eine nachgebaute Topologie geprüft; in 2.1.1 galt die Regel immer und stufte jede per Kabel angeschlossene FRITZ!Box als Switch ein, auch reine Endgeräte | 1. Option einschalten, Home Assistant lädt die Integration neu · 2. Zwei bis drei FRITZ!Boxen per Kabel hintereinander (Router-Betrieb) · 3. Mesh-Karte öffnen · 4. Erwartet: Kette Box → Box → Box mit Router-Symbol, Endgeräte an der richtigen Box; eine FRITZ!Box, die nur Endgerät ist, erscheint nicht als Switch · 5. Option aus: Verhalten wie 2.1.0 | keine | offen |
 | Wiederverwendung der Web-Sitzung (Issue #35) | `web_session` | 2.1.0 | Nur gegen simulierten Server geprüft; Ursache der Mails ungeklärt | Optionale Web-Funktionen einschalten, Abfrageintervall kurz · FRITZ!Box-Ereignisse zählen · Erwartet: deutlich weniger „Anmeldung an der Benutzeroberfläche“ | keine | offen |
-| Statische IP setzen (Dienst `set_static_ip`) | `static_ip` | 1.8.0 | Undokumentierte Weboberfläche, nach Beschreibung eines Drittprojekts, an keiner Box geprüft | Gerät ohne feste IP · IP festlegen · in der FRITZ!Box-Oberfläche prüfen | keine | offen |
-| VPN-Gegenstellen ohne MAC (Kennung `VPN:<IP>`, Issue #29) | `vpn_peers` | 2.0.0 | Unbekannt, ob die Box WireGuard-Gegenstellen so meldet | Box mit WireGuard-Gegenstelle · Diagnose `box_hosts.without_mac_samples` ansehen · Eintrag erscheint in Liste und Zählern | keine | offen |
-| Datenverbrauch je Gerät (Option) | `data_usage` | 2.0.0 | Schätzung aus dem Online-Monitor der Weboberfläche | Plausibilität über mehrere Tage | 3× funktioniert, 1× Fehler (FRITZ!Box 6890 LTE: keine Werte; je Gerät dort voraussichtlich nicht möglich) | offen |
-| Internetzugang eines Geräts sperren | `internet_access` | 1.2.0 | Im README als experimentell geführt | Gerät sperren und wieder freigeben | 3× funktioniert, 2× Fehler · beide Fehlertexte nennen einen Switch, keiner beschreibt ein Problem mit der Sperre (Einschätzung nach dem Text); bis 2.3.5 nichts daran geändert | offen |
+| Switch-Erkennung mit „kein Switch“: automatisch erkannte Switches im Geräte-Popup abwählen (`set_mesh_hub` mit `enabled: false`), Hinweis in der Mesh-Karte, wenn kein Switch erkannt wird | `switch_detection` | 2.3.6 (geprüft seit 2.3.4, nach Fehlermeldungen geändert) | Neue Abwahl nur gegen nachgebaute Daten getestet; Fehlermeldungen „erkennt mein Switch nicht“ (2.3.2) und „erkennt es als Switch“ (2.3.1) ohne Gerätedetails | 1. Mesh-Karte öffnen · 2. Gerät, das fälschlich als Switch erscheint, antippen · 3. „Als Zwischenstation behandeln“ ausschalten · 4. Erwartet: Gerät erscheint als normales Gerät, Geräte dahinter hängen an dessen Gegenstelle · 5. Haken wieder setzen: alter Zustand · 6. Ohne erkannten Switch: Hinweis unter der Mesh-Karte | 2× funktioniert (2.3.1/2.3.2), 1× Fehler (2.3.2, „erkennt mein Switch nicht“) | offen |
+| Filter umkehren: zweiter Klick auf Gast, Gesperrt, Update, Feste IP, VPN, Neu, Verloren zeigt „nicht …“ | `filter_invert` | 2.3.6 | Neu (Wunsch aus den Rückmeldungen), nur im Browser mit Testdaten geprüft | 1. „Gast“ antippen · 2. Nochmal antippen: „nicht Gast“, Liste ohne Gäste · 3. Dritter Klick: wieder „Gast“ · 4. Mit „Ansicht merken“ Seite neu laden: Umkehr bleibt | keine | offen |
+| Sensoren „Download diesen Monat“ / „Upload diesen Monat“ | `volume_month` | 2.3.6 | Neu (Wunsch aus den Rückmeldungen); TR-064-Gesamtzähler, an keiner Box geprüft; Verhalten der Zähler nach Neueinwahl je Modell unbekannt | 1. Nach dem Update ein bis zwei Tage laufen lassen · 2. Mit „Internet → Online-Zähler“ der Box vergleichen (Erwartung: etwas niedriger, nie deutlich höher) · 3. Box neu starten: Wert springt nicht zurück · 4. Am Monatsersten: Neustart bei 0, Attribut `vormonat_bytes` gefüllt | keine | offen |
 
 ## Geprüft (Historie)
 
@@ -44,5 +42,10 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 | Switch-Erkennung in der Mesh-Karte (Issue #37), `switch_detection` | 2026-12-08 | 2.3.4 | Thorsten (Auftrag zu 2.3.4); Community: 11× funktioniert zu 2.3.1/2.3.2 |
 | Schalter „WLAN 6 GHz“ nach Korrektur (#48), `wlan_6ghz` | 2026-12-08 | 2.3.5 | Thorsten (Regel 0.12); Community: „funktioniert“ zu 2.3.4 · Melder von #48 hat noch nicht bestätigt |
 | Reiter Online-Monitor mit Ersatzanzeige, `online_monitor` | 2026-12-08 | 2.3.5 | Thorsten (Regel 0.12); Community: „funktioniert“ zu 2.3.4 · Ersatzanzeige auf der 6890 LTE nicht ausdrücklich bestätigt |
+| Kaskadierte FRITZ!Boxen als Zwischenstation (Option), `cascade` | 2026-12-09 | 2.3.6 | Thorsten (Regel 0.12); Community: 3× funktioniert zu 2.3.4/2.3.5 |
+| Statische IP setzen (Dienst `set_static_ip`), `static_ip` | 2026-12-09 | 2.3.6 | Thorsten (Regel 0.12); Community: 1× funktioniert zu 2.3.5 |
+| VPN-Gegenstellen ohne MAC (Issue #29), `vpn_peers` | 2026-12-09 | 2.3.6 | Thorsten (Regel 0.12); Community: 1× funktioniert zu 2.3.5 |
+| Datenverbrauch je Gerät (Option), `data_usage` | 2026-12-09 | 2.3.6 | Thorsten (Regel 0.12); Community: 7× funktioniert zu 2.3.0–2.3.5 · auf der 6890 LTE weiter keine Werte je Gerät (Ersatzanzeige) |
+| Internetzugang eines Geräts sperren (Dienst `set_internet_access`), `internet_access` | 2026-12-09 | 2.3.6 | Thorsten (ausdrücklich); Community: 11× funktioniert zu 2.3.1–2.3.5 · die 2 Fehlermeldungen zu 2.3.1 nennen einen Switch und betreffen die Switch-Erkennung |
 
-Hinweis: `wlan_6ghz` und `online_monitor` waren nach Fehlermeldungen in 2.3.3 und 2.3.4 wieder offen.
+Hinweis: `wlan_6ghz` und `online_monitor` waren nach Fehlermeldungen in 2.3.3 und 2.3.4 wieder offen. `switch_detection` war seit 2.3.4 geprüft und ist seit 2.3.6 nach Fehlermeldungen und der neuen Abwahl „kein Switch“ wieder offen.

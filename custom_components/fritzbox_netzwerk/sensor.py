@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 64470f3b719e1972fd249777659d78630e246f00bf7a8440bc726d7871749b87
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2b76d3a82a48de39f7c985df37697f19cd04e29d955209d7684be2dc507f777a
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -139,6 +139,16 @@ async def async_setup_entry(
                 ),
             ]
         )
+
+    # Seit 2.3.6 (experimentell, Wunsch aus den Rueckmeldungen): Download und Upload des
+    # laufenden Monats aus den TR-064-Zaehlern der Box (ohne Weboberflaeche, siehe volume.py).
+    # Ohne WAN-Dienst (z. B. Access-Point-Modus) bleiben sie "nicht verfuegbar".
+    async_add_entities(
+        [
+            FritzboxNetzwerkVolumeSensor(coordinator, entry, "down"),
+            FritzboxNetzwerkVolumeSensor(coordinator, entry, "up"),
+        ]
+    )
 
     # Seit 2.0.0b3 (experimentell): Datenverbrauch je Geraet - Status, Summe und
     # groesster Verbraucher sofort, je Geraet "7 Tage" und "heute" erst, wenn
@@ -1146,3 +1156,60 @@ class FritzboxNetzwerkTrafficDeviceSensor(_TrafficSizeMixin, FritzboxNetzwerkBas
             "heute": host.get("traffic_today"),
             "tage": host.get("traffic_days"),
         }
+
+
+class FritzboxNetzwerkVolumeSensor(FritzboxNetzwerkBase):
+    """Download bzw. Upload der Internetverbindung im laufenden Monat (2.3.6, experimentell).
+
+    Mindestwert: Verkehr zwischen dem letzten Abruf und einem Neustart der Box fehlt
+    (siehe volume.py). Der Wert beginnt am Monatsersten wieder bei null.
+    """
+
+    _attr_device_class = SensorDeviceClass.DATA_SIZE
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_native_unit_of_measurement = UnitOfInformation.BYTES
+    _attr_suggested_unit_of_measurement = UnitOfInformation.GIGABYTES
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, coordinator, entry, direction: str) -> None:
+        super().__init__(coordinator, entry)
+        self._direction = direction
+        self._attr_translation_key = f"volume_month_{direction}"
+        self._attr_icon = "mdi:download-network" if direction == "down" else "mdi:upload-network"
+        self._attr_unique_id = f"{entry.entry_id}_volume_month_{direction}"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.volume.known
+
+    @property
+    def native_value(self) -> int | None:
+        volume = self.coordinator.volume
+        if not volume.known:
+            return None
+        return volume.down if self._direction == "down" else volume.up
+
+    @property
+    def last_reset(self):
+        volume = self.coordinator.volume
+        if not volume.known:
+            return None
+        start = dt_util.parse_datetime(f"{volume.month}-01T00:00:00")
+        if start is None:
+            return None
+        return dt_util.as_utc(start.replace(tzinfo=dt_util.get_default_time_zone()))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        volume = self.coordinator.volume
+        attrs: dict[str, Any] = {
+            "monat": volume.month,
+            # False: Erfassung begann erst in diesem Monat, der Wert ist unvollstaendig.
+            "vollstaendig": volume.complete,
+        }
+        previous = volume.previous
+        if previous.get("month"):
+            attrs["vormonat"] = previous["month"]
+            attrs["vormonat_bytes"] = previous["down"] if self._direction == "down" else previous["up"]
+            attrs["vormonat_vollstaendig"] = bool(previous.get("complete"))
+        return attrs

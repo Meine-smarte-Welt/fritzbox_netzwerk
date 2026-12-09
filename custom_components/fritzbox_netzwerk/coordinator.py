@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): b35d00932cf4fa443050283b9a3e09edbdf875cb049a04a3e7c42cddff071e2f
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2530f9e685b83e0cf830c49237f986a2f3d9921b714649fe161d2cf7c9749561
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -37,6 +37,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
+from .volume import STORAGE_VERSION as VOLUME_STORAGE_VERSION, MonthlyVolume
 from .auth_guard import AUTH_FAILURE_LIMIT, AuthFailureGuard
 from .const import (
     CONF_ADDRESS_SOURCE_INTERVAL,
@@ -298,6 +299,11 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self._traffic_store: Store[dict[str, Any]] = Store(
             hass, TRAFFIC_STORAGE_VERSION, f"{DOMAIN}.traffic.{entry.entry_id}"
+        )
+        # 2.3.6 (experimentell): Datenmenge der Internetverbindung je Monat (TR-064-Zaehler).
+        self._volume = MonthlyVolume()
+        self._volume_store: Store[dict[str, Any]] = Store(
+            hass, VOLUME_STORAGE_VERSION, f"{DOMAIN}.volume.{entry.entry_id}"
         )
         self._traffic_map: dict[str, dict[str, str]] = {}
         self._traffic_counts: dict[str, int] = {}
@@ -612,6 +618,20 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Kalendertag (Ortszeit von Home Assistant) eines Zeitstempels, ``JJJJ-MM-TT``."""
         return dt_util.as_local(dt_util.utc_from_timestamp(ts)).date().isoformat()
 
+    @staticmethod
+    def _local_month(ts: float) -> str:
+        """Kalendermonat (Ortszeit von Home Assistant), ``JJJJ-MM``."""
+        return dt_util.as_local(dt_util.utc_from_timestamp(ts)).strftime("%Y-%m")
+
+    @property
+    def volume(self) -> MonthlyVolume:
+        """Datenmenge der Internetverbindung im laufenden Monat (2.3.6)."""
+        return self._volume
+
+    async def async_load_volume(self) -> None:
+        """Laedt die gespeicherte Monatsmenge beim Start."""
+        self._volume.load(await self._volume_store.async_load())
+
     @property
     def traffic_enabled(self) -> bool:
         """Ob der Datenverbrauch je Geraet erfasst werden soll (experimentell)."""
@@ -865,7 +885,8 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._dhcp_pool = self._fetch_dhcp_pool()
             self._dhcp_pool_scan = dt_util.utcnow()
         connection = self._fetch_connection()
-        if self.traffic_enabled and connection and self._online_needs_fallback:
+        # 2.3.6: Gesamtzaehler bei jedem Abruf (Monatsmenge), nicht mehr nur als Ersatzanzeige.
+        if connection:
             self._fetch_wan_totals()
         wlan = self._fetch_wlan() if self._controls_enabled else {}
         if self.track_wlan_band or self.wlan_quality_enabled:
@@ -2108,6 +2129,9 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if self._traffic_dirty:
                 self._traffic_dirty = False
                 self._traffic_store.async_delay_save(self._traffic.to_dict, 60)
+        # 2.3.6 (experimentell): Datenmenge des laufenden Monats.
+        if self._wan_totals and self._volume.update(self._wan_totals, self._local_month(time.time())):
+            self._volume_store.async_delay_save(self._volume.to_dict, 60)
         # Repeater, die die Mesh-Topologie kennt, deren Modellname aber nicht
         # danach aussieht (Issue #16).
         apply_mesh_repeaters(
@@ -2914,14 +2938,27 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if host.get("repeater") and enabled and not host.get("manual_hub"):
             raise HomeAssistantError("Repeater sind bereits Stationen der Mesh-Gruppe")
         hubs: list[str] = self._topology["hubs"]
+        not_hubs: list[str] = self._topology.setdefault("not_hubs", [])
+        # 2.3.6: Automatisch erkannte Switches lassen sich als "kein Switch" markieren
+        # (Rueckmeldungen: Geraet faelschlich als Switch erkannt).
+        auto = any(
+            key == mac_key(switch.get("id")) or key in (switch.get("keys") or [])
+            for switch in self._mesh_switches
+        )
         if enabled:
-            if key not in hubs:
+            if key in not_hubs:
+                not_hubs.remove(key)
+            if not auto and key not in hubs:
                 if len(hubs) >= 500:
                     raise HomeAssistantError("Zu viele manuelle Zwischenstationen (Grenze: 500)")
                 hubs.append(key)
         else:
             if key in hubs:
                 hubs.remove(key)
+            if auto and key not in not_hubs:
+                if len(not_hubs) >= 500:
+                    raise HomeAssistantError("Zu viele ausgeschlossene Switches (Grenze: 500)")
+                not_hubs.append(key)
             # Kinder dieser Station und ihre eigene Zuordnung entfallen mit ihr.
             self._topology["parents"].pop(key, None)
             for child, mother in list(self._topology["parents"].items()):
@@ -2929,7 +2966,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self._topology["parents"].pop(child, None)
         self._save_topology()
         self._publish_topology()
-        return {"mac": key, "hub": bool(enabled)}
+        return {"mac": key, "hub": bool(enabled), "excluded": key in not_hubs}
 
     async def async_add_mesh_switch(self, name: Any) -> dict[str, Any]:
         """Legt einen Switch ohne eigene Adresse an (nur Anzeige in Home Assistant, Issue #46)."""
