@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f95c53120a7011f5bc6e93e912a541853370a04da2134f3c40f7a8139e93940a
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 4f5b4e593b210cc12d0e57872589346d0432314b13f7f84c94d1c947e1335c42
 set_device_name:
   fields:
     mac:
@@ -136,6 +136,11 @@ set_device_note:
     lost_ignore:
       required: false
       example: false
+      selector:
+        boolean:
+    hidden:
+      required: false
+      example: true
       selector:
         boolean:
     config_entry:
@@ -398,6 +403,24 @@ remove_mesh_switch:
       example: "02f5a1b2c3d4"
       selector:
         text:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+set_mesh_ap:
+  fields:
+    child:
+      required: true
+      example: "3C:A6:F6:00:11:22"
+      selector:
+        text:
+    enabled:
+      required: true
+      default: true
+      selector:
+        boolean:
     config_entry:
       required: false
       selector:

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1663168a95c7e27e575d62738297b9aaa6f9778292de4de11385d14e03ba23b8
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f5d88a644aa29d6d5a72c1347ee3c5eee59f949ba03b2ffb8f43810211e7d818
 """Manuelle Mesh-Zuordnung (2.2.0): Mutter-Kind-Verbindungen per Hand festlegen.
 
 Die FRITZ!Box meldet ihre Topologie nur fuer AVM-Mesh-Geraete verlaesslich. Kaskadierte
@@ -58,7 +58,7 @@ def new_virtual_id() -> str:
 
 
 def empty_overrides() -> dict[str, Any]:
-    return {"parents": {}, "hubs": [], "virtual": [], "ports": {}, "not_hubs": []}
+    return {"parents": {}, "hubs": [], "virtual": [], "ports": {}, "not_hubs": [], "aps": []}
 
 
 def load_overrides(stored: Any) -> dict[str, Any]:
@@ -85,6 +85,13 @@ def load_overrides(stored: Any) -> dict[str, Any]:
             ref = _clean_ref(item)
             if ref and ref != ROOT_REF and ref not in result["not_hubs"]:
                 result["not_hubs"].append(ref)
+    # 2.4.0 (Wunsch aus #46): Stationen, die ein WLAN-Access-Point sind (Geraete dahinter gelten als WLAN).
+    aps = stored.get("aps")
+    if isinstance(aps, list):
+        for item in aps[:MAX_ENTRIES]:
+            ref = _clean_ref(item)
+            if ref and ref != ROOT_REF and ref not in result["aps"]:
+                result["aps"].append(ref)
     virtual = stored.get("virtual")
     if isinstance(virtual, list):
         for item in virtual[:MAX_VIRTUAL]:
@@ -110,6 +117,7 @@ def dump_overrides(overrides: dict[str, Any]) -> dict[str, Any]:
         "virtual": [dict(item) for item in overrides.get("virtual", [])],
         "ports": dict(overrides.get("ports", {})),
         "not_hubs": list(overrides.get("not_hubs", [])),
+        "aps": list(overrides.get("aps", [])),
     }
 
 
@@ -231,6 +239,7 @@ def _restore_auto(hosts: list[dict[str, Any]]) -> None:
     """Stellt die automatisch erkannte Zuordnung wieder her (nach frueherer manueller Zuordnung)."""
     for host in hosts:
         host.pop("not_hub", None)
+        host.pop("via_ap", None)
         if host.get("manual_hub"):
             # Eine fruehere manuelle Zwischenstation zuruecknehmen; apply_mesh_switches setzt sie neu.
             host.pop("manual_hub", None)
@@ -266,6 +275,32 @@ def would_cycle(members: list[dict[str, Any]], child: str, parent: str) -> bool:
         seen.add(ref)
         node = by_id.get(node.get("via_id")) or by_alias.get(_clean_ref(node.get("via_id")))
     return False
+
+
+def _mark_access_points(
+    hosts: list[dict[str, Any]], switches: list[dict[str, Any]], ap_refs: list[str]
+) -> None:
+    """Kennzeichnet WLAN-Access-Points (``ap``) und die Geraete dahinter (``via_ap``, 2.4.0).
+
+    Die FRITZ!Box sieht einen Access Point nur als Kabelgeraet; die Geraete dahinter erscheinen
+    deshalb als LAN. Der Nutzer erklaert die Station zum Access Point (Dienst ``set_mesh_ap``),
+    die Karte zeigt die Geraete dahinter dann als WLAN. Aendert nichts an der Box.
+    """
+    for switch in switches:
+        switch.pop("ap", None)
+    if not ap_refs:
+        return
+    wanted = set(ap_refs)
+    ap_ids: set[str] = set()
+    for switch in switches:
+        if _switch_refs(switch) & wanted:
+            switch["ap"] = True
+            ap_ids.update(_switch_refs(switch))
+    if not ap_ids:
+        return
+    for host in hosts:
+        if _clean_ref(host.get("via_id")) in ap_ids:
+            host["via_ap"] = True
 
 
 def apply_manual_topology(
@@ -312,6 +347,7 @@ def apply_manual_topology(
 
     parents: dict[str, str] = overrides.get("parents", {})
     if not parents:
+        _mark_access_points(hosts, effective, list(overrides.get("aps", [])))
         return effective
 
     members = members_factory(hosts, effective)
@@ -363,4 +399,5 @@ def apply_manual_topology(
         if child_member is not None:
             child_member["via_id"] = via_id
             child_member["connected_via"] = via_name
+    _mark_access_points(hosts, effective, list(overrides.get("aps", [])))
     return effective

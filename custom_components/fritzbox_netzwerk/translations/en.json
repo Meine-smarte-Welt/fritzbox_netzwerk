@@ -452,6 +452,10 @@
         "lost_ignore": {
           "name": "Ignore offline status",
           "description": "Switches off the “lost” mark for this device (e.g. for a device that is only rarely at home)."
+        },
+        "hidden": {
+          "name": "Hide",
+          "description": "Hides the device in the card (stored in Home Assistant only, the FRITZ!Box is not changed). It then appears only under the “Hidden” filter."
         }
       }
     },
@@ -728,6 +732,24 @@
         "port": {
           "name": "Port",
           "description": "E.g. 3 or LAN2; empty removes the note."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Only needed if several FRITZ!Boxes are set up."
+        }
+      }
+    },
+    "set_mesh_ap": {
+      "name": "Mark Wi-Fi access point",
+      "description": "Marks a station as a Wi-Fi access point (e.g. OpenWrt). The card then shows the devices behind it as Wi-Fi instead of LAN. Stored in Home Assistant only. Administrators only.",
+      "fields": {
+        "child": {
+          "name": "Station",
+          "description": "MAC address or ID of the station."
+        },
+        "enabled": {
+          "name": "Access point",
+          "description": "On: the station is a Wi-Fi access point. Off: ordinary station."
         },
         "config_entry": {
           "name": "FRITZ!Box (config entry)",

@@ -452,6 +452,10 @@
         "lost_ignore": {
           "name": "Offline-status negeren",
           "description": "Schakelt de markering „verloren” voor dit apparaat uit (bijv. voor een apparaat dat maar zelden thuis is)."
+        },
+        "hidden": {
+          "name": "Verbergen",
+          "description": "Verbergt het apparaat in de kaart (alleen opgeslagen in Home Assistant, de FRITZ!Box wordt niet gewijzigd). Het verschijnt dan alleen onder het filter „Verborgen“."
         }
       }
     },
@@ -732,6 +736,24 @@
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
           "description": "Alleen nodig als meerdere FRITZ!Boxen zijn ingesteld."
+        }
+      }
+    },
+    "set_mesh_ap": {
+      "name": "Wifi-toegangspunt markeren",
+      "description": "Markeert een station als wifi-toegangspunt (bijv. OpenWrt). De kaart toont de apparaten erachter dan als wifi in plaats van LAN. Alleen opgeslagen in Home Assistant. Alleen voor beheerders.",
+      "fields": {
+        "child": {
+          "name": "Station",
+          "description": "MAC-adres of ID van het station."
+        },
+        "enabled": {
+          "name": "Toegangspunt",
+          "description": "Aan: het station is een wifi-toegangspunt. Uit: gewoon station."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Alleen nodig als er meerdere FRITZ!Boxen zijn ingesteld."
         }
       }
     }

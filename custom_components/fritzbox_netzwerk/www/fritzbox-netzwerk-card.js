@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 280c8cf41866938105734e1ea4303b5feb04ee96c2242ade7f08db9ba710a095
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1c7f769c980df19d7433c7d9ca82da3100821ec424d87d3b763f1559ef752296
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.3.7";
+const FBN_VERSION = "2.4.0";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -119,6 +119,7 @@ const CONFIG_DEFAULTS = {
   filter_lange_offline: true,
   // 2.0.2: nur sichtbar, wenn die Integration "Verloren nach (Tagen)" eingeschaltet hat.
   filter_verloren: true,
+  filter_ausgeblendet: true,
   // 2.0.2: Knopf "Ungenutzte IPs freigeben" (braucht die Option der Integration).
   show_cleanup: true,
   // Welcher Filter beim Laden/Neuöffnen aktiv ist. Standardmäßig
@@ -232,6 +233,8 @@ const FILTERS = [
   { key: "neu", label: "Neu (7 Tage)", icon: "mdi:new-box" },
   { key: "lange_offline", label: "Lange offline", icon: "mdi:clock-remove-outline" },
   { key: "verloren", label: "Verloren", icon: "mdi:lan-pending" },
+  // 2.4.0: Vom Nutzer ausgeblendete Geräte (Rückmeldung "Geräte löschen"); nur sichtbar, wenn es welche gibt.
+  { key: "ausgeblendet", label: "Ausgeblendet", icon: "mdi:eye-off-outline" },
 ];
 
 // 2.3.6 (experimentell, Wunsch aus den Rückmeldungen): Diese Filter lassen sich mit einem
@@ -249,6 +252,8 @@ const I18N = {
   de: {
     "tab.wlan": "WLAN",
     "field.quality": "WLAN-Qualität",
+    "conn.via_ap": "WLAN (Access Point)", "assign.ap": "Ist ein WLAN-Access-Point", "assign.ap_hint": "Die Geräte dahinter zeigt die Karte als WLAN statt als LAN. Nur in Home Assistant gespeichert.",
+    "field.signal_dbm": "Signalstärke", "field.link_rates": "Raten", "field.link_rates_v": "Senden {tx} · Empfangen {rx}",
     "field.port": "Port",
     "wl.intro": "Bewertung je WLAN-Gerät aus Signalstärke und Datenrate (0–100).",
     "wl.q4": "sehr gut",
@@ -322,6 +327,7 @@ const I18N = {
     "flt.not": "nicht {name}", "flt.invert_hint": "Klicken zum Filtern, nochmal klicken zum Umkehren", "flt.invert_tip": "Nochmal klicken: Filter umkehren", "flt.gast": "Gast", "flt.gesperrt": "Gesperrt", "flt.update": "Update", "flt.fest": "Feste IP", "flt.vpn": "VPN", "flt.neu": "Neu (7 Tage)", "flt.lange_offline": "Lange offline", "flt.verloren": "Verloren",
     "badge.lost": "Verloren", "field.lost": "Verloren", "lost.since": "seit {n} Tagen keine Nachricht",
     "note.lost_ignore": "Offline-Status ignorieren (nie als verloren markieren)",
+    "note.hidden": "Gerät in der Liste ausblenden", "note.hidden_hint": "Nur in Home Assistant gespeichert, die FRITZ!Box wird nicht verändert. Zu finden unter dem Filter „Ausgeblendet“.", "note.hidden_yes": "Ausgeblendet", "field.hidden": "Sichtbarkeit", "flt.ausgeblendet": "Ausgeblendet",
     "note.lost_ignore_yes": "Offline-Status wird ignoriert",
     "field.lost_ignore": "Verloren-Prüfung",
     "btn.cleanup": "Ungenutzte IPs freigeben",
@@ -406,6 +412,8 @@ const I18N = {
   en: {
     "tab.wlan": "Wi-Fi",
     "field.quality": "Wi-Fi quality",
+    "conn.via_ap": "Wi-Fi (access point)", "assign.ap": "Is a Wi-Fi access point", "assign.ap_hint": "The card shows the devices behind it as Wi-Fi instead of LAN. Stored in Home Assistant only.",
+    "field.signal_dbm": "Signal strength", "field.link_rates": "Rates", "field.link_rates_v": "Send {tx} · Receive {rx}",
     "field.port": "Port",
     "wl.intro": "Rating per Wi-Fi device from signal strength and data rate (0–100).",
     "wl.q4": "very good",
@@ -479,6 +487,7 @@ const I18N = {
     "flt.not": "not {name}", "flt.invert_hint": "Click to filter, click again to invert", "flt.invert_tip": "Click again: invert the filter", "flt.gast": "Guest", "flt.gesperrt": "Blocked", "flt.update": "Update", "flt.fest": "Fixed IP", "flt.vpn": "VPN", "flt.neu": "New (7 days)", "flt.lange_offline": "Long offline", "flt.verloren": "Lost",
     "badge.lost": "Lost", "field.lost": "Lost", "lost.since": "no message for {n} days",
     "note.lost_ignore": "Ignore offline status (never mark as lost)",
+    "note.hidden": "Hide device in the list", "note.hidden_hint": "Stored in Home Assistant only, the FRITZ!Box is not changed. Find it under the “Hidden” filter.", "note.hidden_yes": "Hidden", "field.hidden": "Visibility", "flt.ausgeblendet": "Hidden",
     "note.lost_ignore_yes": "Offline status is ignored",
     "field.lost_ignore": "Lost check",
     "btn.cleanup": "Release unused IPs",
@@ -563,6 +572,8 @@ const I18N = {
   nl: {
     "tab.wlan": "Wifi",
     "field.quality": "Wifi-kwaliteit",
+    "conn.via_ap": "Wifi (toegangspunt)", "assign.ap": "Is een wifi-toegangspunt", "assign.ap_hint": "De kaart toont de apparaten erachter als wifi in plaats van LAN. Alleen opgeslagen in Home Assistant.",
+    "field.signal_dbm": "Signaalsterkte", "field.link_rates": "Snelheden", "field.link_rates_v": "Verzenden {tx} · Ontvangen {rx}",
     "field.port": "Poort",
     "wl.intro": "Beoordeling per wifi-apparaat op signaalsterkte en datasnelheid (0–100).",
     "wl.q4": "zeer goed",
@@ -636,6 +647,7 @@ const I18N = {
     "flt.not": "niet {name}", "flt.invert_hint": "Klik om te filteren, nogmaals klikken om om te keren", "flt.invert_tip": "Nogmaals klikken: filter omkeren", "flt.gast": "Gast", "flt.gesperrt": "Geblokkeerd", "flt.update": "Update", "flt.vpn": "VPN", "flt.fest": "Vast IP", "flt.neu": "Nieuw (7 dagen)", "flt.lange_offline": "Lang offline", "flt.verloren": "Verloren",
     "badge.lost": "Verloren", "field.lost": "Verloren", "lost.since": "{n} dagen geen bericht",
     "note.lost_ignore": "Offline-status negeren (nooit als verloren markeren)",
+    "note.hidden": "Apparaat in de lijst verbergen", "note.hidden_hint": "Alleen opgeslagen in Home Assistant, de FRITZ!Box wordt niet gewijzigd. Te vinden onder het filter „Verborgen“.", "note.hidden_yes": "Verborgen", "field.hidden": "Zichtbaarheid", "flt.ausgeblendet": "Verborgen",
     "note.lost_ignore_yes": "Offline-status wordt genegeerd",
     "field.lost_ignore": "Verloren-controle",
     "btn.cleanup": "Ongebruikte IP's vrijgeven",
@@ -1502,7 +1514,37 @@ function mswEinstellungen(info) {
 const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
-const EXPERIMENTAL = [];
+const EXPERIMENTAL = [
+  {
+    key: "link_signal",
+    since: "2.4.0",
+    icon: "mdi:signal",
+    where: "popup entities",
+    label: {
+      de: "Signalstärke (dBm) und Raten hinter Repeatern",
+      en: "Signal strength (dBm) and rates behind repeaters",
+      nl: "Signaalsterkte (dBm) en snelheden achter repeaters",
+    },
+  },
+  {
+    key: "hide_devices",
+    since: "2.4.0",
+    icon: "mdi:eye-off-outline",
+    where: "popup list",
+    label: { de: "Geräte in der Liste ausblenden", en: "Hide devices in the list", nl: "Apparaten in de lijst verbergen" },
+  },
+  {
+    key: "ap_wlan",
+    since: "2.4.0",
+    icon: "mdi:access-point",
+    where: "popup mesh",
+    label: {
+      de: "Station als WLAN-Access-Point markieren",
+      en: "Mark a station as Wi-Fi access point",
+      nl: "Station als wifi-toegangspunt markeren",
+    },
+  },
+];
 
 class FritzboxNetzwerkCard extends HTMLElement {
   constructor() {
@@ -1654,6 +1696,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
     return Math.min(12, 3 + Math.ceil(rows / 3));
   }
 
+  /** Sections-Layout: volle Breite, Hoehe automatisch; bei festen Zeilen scrollt die Liste. */
+  getGridOptions() {
+    return { columns: 12, rows: "auto", min_columns: 6, min_rows: 4 };
+  }
+
   /** Aktuelle Sprache (Konfig-Override oder HA-Einstellung). */
   _lang() {
     return resolveLang(this._config, this._hass);
@@ -1668,7 +1715,9 @@ class FritzboxNetzwerkCard extends HTMLElement {
   _connLabel(host) {
     const kind = host.connection;
     let base;
-    if (kind === "lan") base = host.port ? `LAN ${host.port}` : "LAN";
+    // 2.4.0: Geräte hinter einem als Access Point markierten Switch (Wunsch aus #46) zeigen WLAN.
+    if (kind === "lan" && host.via_ap) base = this._t("conn.via_ap");
+    else if (kind === "lan") base = host.port ? `LAN ${host.port}` : "LAN";
     else if (kind === "wlan") base = "WLAN";
     else if (kind === "powerline") base = "Powerline";
     else base = "—";
@@ -1914,6 +1963,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
           host.port,
           host.wifi ? this._qualityLevel(host.wifi.score) : 0,
           Math.round(Number(host.link_mbit) / 50) * 50,
+          host.link_signal_dbm,
           host.ha_name,
           host.static_ip,
           host.blocked ? 1 : 0,
@@ -1924,6 +1974,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
           host.reserved ? 1 : 0,
           host.lost ? 1 : 0,
           host.lost_ignore ? 1 : 0,
+          host.hidden ? 1 : 0,
           host.ip_class,
           Math.round(Number(host.traffic_week) / 1e7), // 10-MB-Schritte, kein Neuzeichnen bei jedem Messwert
         ].join("|")
@@ -1969,10 +2020,16 @@ class FritzboxNetzwerkCard extends HTMLElement {
     // Wer ausdrücklich "Inaktiv" oder "Lange offline" wählt, will Offline-Geräte
     // sehen - dort würde das Ausblenden die Liste sonst leer lassen (Issue #24).
     const inactiveView =
-      this._filter === "inaktiv" || this._filter === "lange_offline" || this._filter === "verloren";
+      this._filter === "inaktiv" ||
+      this._filter === "lange_offline" ||
+      this._filter === "verloren" ||
+      this._filter === "ausgeblendet";
     if (this._config.hide_inactive && !inactiveView && !(options && options.ignoreHideInactive)) {
       hosts = hosts.filter((host) => host.active);
     }
+
+    // 2.4.0: Ausgeblendete Geräte erscheinen nur im Filter "Ausgeblendet".
+    hosts = this._filter === "ausgeblendet" ? hosts.filter((host) => host.hidden) : hosts.filter((host) => !host.hidden);
 
     const beforeFilter = hosts;
     switch (this._filter) {
@@ -2170,6 +2227,12 @@ class FritzboxNetzwerkCard extends HTMLElement {
     const scroll = this._scrollEl;
     const top = keepScroll && scroll ? scroll.scrollTop : 0;
     const left = keepScroll && scroll ? scroll.scrollLeft : 0;
+    // 2.4.0: Der Filter "Ausgeblendet" erscheint erst, wenn es ausgeblendete Geräte gibt.
+    const anyHidden = this._hosts().some((host) => host.hidden);
+    if (anyHidden !== this._anyHidden) {
+      this._anyHidden = anyHidden;
+      this._buildFilters();
+    }
     this._renderSummary();
     this._renderBody();
     if (keepScroll && scroll) {
@@ -2257,7 +2320,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
     return FILTERS.filter(
       (filter) =>
         this._config[`filter_${filter.key}`] !== false &&
-        (filter.key !== "verloren" || this._lostEnabled())
+        (filter.key !== "verloren" || this._lostEnabled()) &&
+        (filter.key !== "ausgeblendet" || this._filter === "ausgeblendet" || this._hosts().some((host) => host.hidden))
     );
   }
 
@@ -3428,6 +3492,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         macKey: macKeyOf(h.mac),
         parentRef: parents.get(h) ? refOf(parents.get(h)) : "",
         manual: !!h.manual,
+        ap: !!h.ap,
         isBox: h === root,
         // 2.3.6: automatisch erkannte Switches lassen sich im Popup abwählen.
         autoSwitch: h !== root && h.role === "switch" && !h.manual && !h.virtual,
@@ -4882,6 +4947,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
           note: host.note || "",
           reserved: !!host.reserved,
           lost_ignore: !!host.lost_ignore,
+          hidden: !!host.hidden,
         };
         this._renderPopupContent(host);
         const input = this._popup.querySelector(".fbn-note-label-input");
@@ -4904,6 +4970,12 @@ class FritzboxNetzwerkCard extends HTMLElement {
     if (noteReservedInput) {
       noteReservedInput.addEventListener("change", () => {
         this._popupNoteDraft.reserved = noteReservedInput.checked;
+      });
+    }
+    const noteHiddenInput = this._popup.querySelector(".fbn-note-hidden-input");
+    if (noteHiddenInput) {
+      noteHiddenInput.addEventListener("change", () => {
+        this._popupNoteDraft.hidden = noteHiddenInput.checked;
       });
     }
     const noteLostInput = this._popup.querySelector(".fbn-note-lost-input");
@@ -5047,6 +5119,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         note: draft.note,
         reserved: !!draft.reserved,
         lost_ignore: !!draft.lost_ignore,
+        hidden: !!draft.hidden,
       })
       .then(() => {
         this._popupEditingNote = false;
@@ -5056,6 +5129,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         host.note = String(draft.note || "").trim();
         host.reserved = !!draft.reserved;
         host.lost_ignore = !!draft.lost_ignore;
+        host.hidden = !!draft.hidden;
         if (host.lost_ignore) host.lost = false;
         this._renderPopupContent(host);
       })
@@ -5335,6 +5409,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
             </label>`
                 : ""
             }
+            <label class="fbn-note-reserved">
+              <input class="fbn-note-hidden-input" type="checkbox"${d.hidden ? " checked" : ""}>
+              <span>${t("note.hidden")}</span>
+            </label>
+            <div class="fbn-note-hint">${t("note.hidden_hint")} <span data-msw="hide_devices"></span></div>
             <div class="fbn-note-actions">
               <button class="fbn-namebtn fbn-note-save" type="button"
                       title="${t("btn.save")}" aria-label="${t("btn.save")}">
@@ -5365,10 +5444,15 @@ class FritzboxNetzwerkCard extends HTMLElement {
           "note.lost_ignore_yes"
         )}</div></div>`
       : "";
+    const hiddenRow = host.hidden
+      ? `<div class="fbn-drow"><div class="fbn-dt">${t("field.hidden")}</div><div class="fbn-dd">${t(
+          "note.hidden_yes"
+        )}</div></div>`
+      : "";
     return `
       <div class="fbn-drow"><div class="fbn-dt">${t("field.label")}</div><div class="fbn-dd">${label}${edit}</div></div>
       <div class="fbn-drow"><div class="fbn-dt">${t("field.note")}</div><div class="fbn-dd">${note}</div></div>
-      ${reserved}${lostIgnore}`;
+      ${reserved}${lostIgnore}${hiddenRow}`;
   }
 
   /**
@@ -5455,6 +5539,14 @@ class FritzboxNetzwerkCard extends HTMLElement {
       add(this._t("field.connected_via"), escapeHtml(this._viaName(host) + rate));
     }
     if (host.wifi) add(this._t("field.quality"), escapeHtml(this._qualityText(host.wifi)));
+    // 2.4.0 (Issue #51): Signalstärke und getrennte Raten aus der Mesh-Liste, auch hinter Repeatern.
+    if (host.link_signal_dbm != null) {
+      add(this._t("field.signal_dbm"), `${escapeHtml(`${host.link_signal_dbm} dBm`)}<span data-msw="link_signal"></span>`);
+    }
+    if (host.link_tx_mbit || host.link_rx_mbit) {
+      const fmt = (v) => (v ? formatSpeed(v) : "–");
+      add(this._t("field.link_rates"), escapeHtml(this._t("field.link_rates_v", { tx: fmt(host.link_tx_mbit), rx: fmt(host.link_rx_mbit) })));
+    }
     if (host.port) add(this._t("field.port"), escapeHtml(host.port));
     const assignRows = this._assignRowsHtml(host);
     if (assignRows) rows.push(assignRows);
@@ -6001,6 +6093,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
         ? `<label class="fbn-note-reserved"><input class="fbn-assign-hub" type="checkbox"${checked ? " checked" : ""}><span>${t("assign.hub")}</span></label>
            <div class="fbn-hint">${hubHint}</div>${auto || host.not_hub ? `<span data-msw="switch_detection"></span>` : ""}`
         : `<div class="fbn-hint">${t("assign.is_hub")}</div>`;
+    // 2.4.0: Eine Station lässt sich zum WLAN-Access-Point erklären (z. B. OpenWrt).
+    const apBox = info.own
+      ? `<label class="fbn-note-reserved"><input class="fbn-assign-ap" type="checkbox"${info.own.ap ? " checked" : ""}><span>${t("assign.ap")}</span></label>
+         <div class="fbn-hint">${t("assign.ap_hint")}</div><span data-msw="ap_wlan"></span>`
+      : "";
     return `<div class="fbn-drow fbn-assign"><div class="fbn-dt">${t("assign.title")}</div>
       <div class="fbn-dd fbn-assign-box">
         <select class="fbn-assign-select" aria-label="${t("assign.parent")}">
@@ -6008,6 +6105,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         </select>
         ${host.manual_parent ? `<div class="fbn-hint">${t("mm.pinned")}</div>` : ""}
         ${hubBox}
+        ${apBox}
         <span data-msw="mesh_assign"></span>
         <button class="fbn-btn fbn-assign-port" type="button"><ha-icon icon="mdi:ethernet"></ha-icon>${escapeHtml(
           host.port ? this._t("assign.port_set", { v: host.port }) : this._t("assign.port")
@@ -6030,6 +6128,23 @@ class FritzboxNetzwerkCard extends HTMLElement {
     }
     const port = this._popup.querySelector(".fbn-assign-port");
     if (port) port.addEventListener("click", () => this._askPort(info.childRef, host.port));
+    const ap = this._popup.querySelector(".fbn-assign-ap");
+    if (ap) {
+      ap.addEventListener("change", () => {
+        ap.disabled = true;
+        this._hass
+          .callService("fritzbox_netzwerk", "set_mesh_ap", this._serviceData({ child: info.childRef, enabled: ap.checked }))
+          .then(() => this._notify(this._t("assign.saved")))
+          .catch((err) => {
+            ap.checked = !ap.checked;
+            this._notify(this._errText(err));
+          })
+          .then(() => {
+            ap.disabled = false;
+            this._meshSig = "";
+          });
+      });
+    }
     const hub = this._popup.querySelector(".fbn-assign-hub");
     if (hub) {
       hub.addEventListener("change", () => {
@@ -6134,9 +6249,9 @@ class FritzboxNetzwerkCard extends HTMLElement {
   /** Aufruf zur Rückmeldung (immer sichtbar) und darunter die Liste aller experimentellen Funktionen. */
   _experimentalAccordion() {
     const groups = {
-      wlan: ["wlan_6ghz", "wlan_quality", "wlan_channel"],
-      mesh: ["mesh_switches_ports", "mesh_assign", "switch_detection", "cascade", "repeater_rate"],
-      devices: ["filter_invert", "device_photos", "tracker_filter", "vpn_peers", "data_usage", "parental", "internet_access", "static_ip", "change_ip", "remove_unused"],
+      wlan: ["wlan_6ghz", "wlan_quality", "wlan_channel", "link_signal"],
+      mesh: ["mesh_switches_ports", "mesh_assign", "switch_detection", "cascade", "repeater_rate", "ap_wlan"],
+      devices: ["filter_invert", "hide_devices", "device_photos", "tracker_filter", "vpn_peers", "data_usage", "parental", "internet_access", "static_ip", "change_ip", "remove_unused"],
       box: ["controls", "mac_filter", "reboot_mesh", "system_stats", "online_monitor", "volume_month", "external_ipv6", "dns_settings", "web_session"],
     };
     const grouped = new Set(Object.values(groups).flat());
@@ -6224,6 +6339,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
   _qualityText(wifi) {
     const parts = [`${this._t(`wl.q${this._qualityLevel(wifi.score)}`)} (${wifi.score})`];
     if (wifi.signal != null) parts.push(this._t("wl.signal", { v: wifi.signal }));
+    if (wifi.signal_dbm != null) parts.push(`${wifi.signal_dbm} dBm`);
     if (wifi.mbit) parts.push(`${String(wifi.mbit).replace(".", ",")} Mbit/s`);
     return parts.join(" · ");
   }
@@ -7083,8 +7199,24 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-ctl-chip:focus-visible, .fbn-ctl-btn:focus-visible {
         outline: 2px solid var(--fbn-accent); outline-offset: 2px;
       }
+      /* 2.4.0: Ist die Kartenhoehe begrenzt (Raster-Zeilen im Abschnitte-Layout, Panel,
+         feste Hoehe), fuellt die Karte den Platz und die Geraeteliste scrollt senkrecht
+         mit einem Balken am rechten Rand. Ohne Begrenzung aendert sich nichts. */
+      fritzbox-netzwerk-card { display: block; height: 100%; }
+      .fbn-card { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+      .fbn-card > .fbn-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      .fbn-root > * { flex: 0 0 auto; }
+      .fbn-root > .fbn-scrollwrap { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      .fbn-root > .fbn-online, .fbn-root > .fbn-meshmap, .fbn-root > .fbn-wlan, .fbn-root > .fbn-controls {
+        flex: 0 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      }
       .fbn-scrollwrap { position: relative; }
-      .fbn-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .fbn-scroll {
+        overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        flex: 0 1 auto; min-height: 0; scrollbar-width: thin; scrollbar-gutter: auto;
+      }
+      .fbn-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+      .fbn-scroll::-webkit-scrollbar-thumb { background: rgba(127, 127, 127, .45); border-radius: 4px; }
       .fbn-arrow {
         position: absolute; top: 0; bottom: 0; width: 34px; z-index: 5;
         border: none; cursor: pointer; display: flex; align-items: center;
@@ -7262,6 +7394,13 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-photo-img:not([src]) { visibility: hidden; }
       .fbn-photo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
       .fbn-photo-status { flex-basis: 100%; }
+      .fbn-assign { flex-direction: column; gap: 6px; }
+      .fbn-assign .fbn-assign-box {
+        display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+        gap: 6px; text-align: left; width: 100%; min-width: 0; word-break: normal; overflow-wrap: anywhere;
+      }
+      .fbn-assign .fbn-assign-box .fbn-note-reserved { align-items: flex-start; text-align: left; }
+      .fbn-assign-box .fbn-btn { align-self: flex-start; white-space: normal; }
       .fbn-assign-select { width: 100%; max-width: 100%; padding: 6px 8px; border-radius: 8px; box-sizing: border-box; }
       .fbn-hint { font-size: 0.8em; opacity: .75; margin-top: 4px; }
       .fbn-dt { color: var(--secondary-text-color, #727272); font-size: 0.9em; flex: 0 0 auto; }
@@ -7466,6 +7605,7 @@ const EDITOR_SCHEMA = [
       { name: "filter_neu", selector: { boolean: {} } },
       { name: "filter_lange_offline", selector: { boolean: {} } },
       { name: "filter_verloren", selector: { boolean: {} } },
+      { name: "filter_ausgeblendet", selector: { boolean: {} } },
       {
         name: "default_filter",
         selector: {
@@ -7567,6 +7707,7 @@ const EDITOR_LABELS = {
   filter_neu: "Button „Neu (7 Tage)“",
   filter_lange_offline: "Button „Lange offline“",
   filter_verloren: "Button „Verloren“",
+  filter_ausgeblendet: "Button „Ausgeblendet“",
   hide_inactive: "Nicht verbundene Geräte ausblenden",
   compact: "Kompakte Zeilen",
   show_details_popup: "Klick öffnet ein Detail-Popup",
@@ -7597,6 +7738,7 @@ const EDITOR_HELPERS = {
   show_icon: "Zeigt das Icon der Integration (256 × 256 px, wird mit 28 px dargestellt) vor dem Titel.",
   show_rates: "Zeigt rechts neben dem Titel den aktuellen Download (Pfeil nach unten) und Upload (Pfeil nach oben) der FRITZ!Box. Braucht die Verbindungsdaten der Integration.",
   show_cleanup: "Zeigt in der Werkzeugleiste den Knopf „Ungenutzte IPs freigeben“. Er erscheint nur, wenn „Ungenutzte Verbindungen entfernen erlauben“ in den Integrationsoptionen eingeschaltet ist, und fragt vor dem Ausführen nach.",
+  filter_ausgeblendet: "Zeigt die Geräte, die du im Geräte-Popup ausgeblendet hast. Der Button erscheint nur, wenn es solche Geräte gibt.",
   filter_verloren: "Zeigt Geräte, die offline sind und länger als „Verloren nach (Tagen)“ in den Integrationsoptionen keine Nachricht gesendet haben. Der Button erscheint nur, wenn dort ein Wert über 0 steht.",
   ip_filter: "Zeigt nur Geräte, deren IP-Adresse passt – so lässt sich das Netz auf mehrere Karten verteilen (z. B. eine Karte „192.168.2.*“ für Drucker, eine „192.168.3.*“ für Lichter). „*“ steht für beliebig viele, „?“ für genau ein Zeichen. Mehrere Muster mit Komma oder Leerzeichen trennen; ein „!“ davor schließt aus (z. B. „192.168.1.* !192.168.1.1“). Leer = alle Geräte. Geräte ohne IP-Adresse werden bei gesetztem Filter nicht angezeigt. Die Zusammenfassung zählt dann nur diese Geräte.",
   show_ip_type: "Braucht die eingeschaltete IP-Typ-Erfassung in den Einstellungen der Integration.",
@@ -7634,7 +7776,7 @@ const EDITOR_TX = {
     lang_auto: "Automatisch (Home Assistant)",
   },
   en: {
-    entity: "Sensor with the device list", title: "Title", show_title: "Show title", show_icon: "Show icon before the title", show_rates: "Show FRITZ!Box download/upload", show_cleanup: "\"Release unused IPs\" button", filter_verloren: '"Lost" button',
+    entity: "Sensor with the device list", title: "Title", show_title: "Show title", show_icon: "Show icon before the title", show_rates: "Show FRITZ!Box download/upload", show_cleanup: "\"Release unused IPs\" button", filter_verloren: '"Lost" button', filter_ausgeblendet: '"Hidden" button',
     language: "Card language",
     ip_filter: "IP filter (wildcards allowed)",
     help_ip_filter: "Shows only devices whose IP address matches, so the network can be split across several cards (e.g. one card \"192.168.2.*\" for printers, one \"192.168.3.*\" for lights). \"*\" stands for any number of characters, \"?\" for exactly one. Separate several patterns with a comma or space; a leading \"!\" excludes (e.g. \"192.168.1.* !192.168.1.1\"). Empty = all devices. With a filter set, devices without an IP address are not shown. The summary then counts only these devices.",
@@ -7702,6 +7844,7 @@ const EDITOR_TX = {
     help_show_icon: "Shows the integration icon (256 × 256 px, displayed at 28 px) before the title.",
     help_show_rates: "Shows the FRITZ!Box's current download (arrow down) and upload (arrow up) to the right of the title. Needs the integration's connection data.",
     help_show_cleanup: "Shows the \"Release unused IPs\" button in the toolbar. It only appears when \"Allow removing unused connections\" is enabled in the integration options, and asks for confirmation before running.",
+    help_filter_ausgeblendet: "Shows the devices you hid in the device popup. The button only appears when there are such devices.",
     help_filter_verloren: "Shows devices that are offline and have not sent a message for longer than \"Lost after (days)\" in the integration options. The button only appears when that value is above 0.",
     help_show_ip_type: "Requires IP type tracking enabled in the integration settings.",
     help_show_ha_name: "Shows the device name from Home Assistant if the device has a MAC address there. Clicking the name goes straight to the device.",
@@ -7731,7 +7874,7 @@ const EDITOR_TX = {
     color_cat_alle: "Icon category \"All\"", color_cat_aktiv: "Icon category \"Active\"", color_cat_inaktiv: "Icon category \"Inactive\"", color_cat_gast: "Icon category \"Guest\"", color_cat_gesperrt: "Icon category \"Blocked\"", color_cat_update: "Icon category \"Update\"", color_cat_fest: "Icon category \"Fixed IP\"", color_cat_vpn: "Icon category \"VPN\"",
   },
   nl: {
-    entity: "Sensor met de apparaatlijst", title: "Titel", show_title: "Titel tonen", show_icon: "Pictogram voor de titel tonen", show_rates: "Download/upload van de FRITZ!Box tonen", show_cleanup: "Knop \"Ongebruikte IP's vrijgeven\"", filter_verloren: 'Knop "Verloren"',
+    entity: "Sensor met de apparaatlijst", title: "Titel", show_title: "Titel tonen", show_icon: "Pictogram voor de titel tonen", show_rates: "Download/upload van de FRITZ!Box tonen", show_cleanup: "Knop \"Ongebruikte IP's vrijgeven\"", filter_verloren: 'Knop "Verloren"', filter_ausgeblendet: 'Knop "Verborgen"',
     language: "Taal van de kaart",
     ip_filter: "IP-filter (jokertekens toegestaan)",
     help_ip_filter: "Toont alleen apparaten waarvan het IP-adres overeenkomt, zodat het netwerk over meerdere kaarten kan worden verdeeld (bijv. een kaart \"192.168.2.*\" voor printers, een kaart \"192.168.3.*\" voor lampen). \"*\" staat voor een willekeurig aantal tekens, \"?\" voor precies één teken. Scheid meerdere patronen met een komma of spatie; een \"!\" ervoor sluit uit (bijv. \"192.168.1.* !192.168.1.1\"). Leeg = alle apparaten. Bij een ingesteld filter worden apparaten zonder IP-adres niet getoond. De samenvatting telt dan alleen deze apparaten.",
@@ -7799,6 +7942,7 @@ const EDITOR_TX = {
     help_show_icon: "Toont het pictogram van de integratie (256 × 256 px, weergegeven met 28 px) voor de titel.",
     help_show_rates: "Toont rechts van de titel de huidige download (pijl omlaag) en upload (pijl omhoog) van de FRITZ!Box. Heeft de verbindingsgegevens van de integratie nodig.",
     help_show_cleanup: "Toont de knop \"Ongebruikte IP's vrijgeven\" in de werkbalk. Verschijnt alleen als \"Ongebruikte verbindingen verwijderen toestaan\" in de integratieopties aan staat en vraagt om bevestiging.",
+    help_filter_ausgeblendet: "Toont de apparaten die je in de apparaat-popup hebt verborgen. De knop verschijnt alleen als er zulke apparaten zijn.",
     help_filter_verloren: "Toont apparaten die offline zijn en langer dan \"Verloren na (dagen)\" in de integratieopties geen bericht hebben gestuurd. De knop verschijnt alleen bij een waarde boven 0.",
     help_show_ip_type: "Vereist dat het bijhouden van het IP-type is ingeschakeld in de integratie-instellingen.",
     help_show_ha_name: "Toont de apparaatnaam uit Home Assistant als het apparaat daar een MAC-adres heeft. Klikken op de naam gaat direct naar het apparaat.",

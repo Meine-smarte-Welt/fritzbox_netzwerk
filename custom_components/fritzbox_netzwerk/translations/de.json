@@ -452,6 +452,10 @@
         "lost_ignore": {
           "name": "Offline-Status ignorieren",
           "description": "Schaltet die Kennzeichnung „verloren“ für dieses Gerät ab (z. B. für ein Gerät, das nur selten im Haus ist)."
+        },
+        "hidden": {
+          "name": "Ausblenden",
+          "description": "Blendet das Gerät in der Karte aus (nur in Home Assistant, die FRITZ!Box wird nicht verändert). Es erscheint dann nur noch im Filter „Ausgeblendet“."
         }
       }
     },
@@ -728,6 +732,24 @@
         "port": {
           "name": "Port",
           "description": "Z. B. 3 oder LAN2; leer entfernt die Angabe."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind."
+        }
+      }
+    },
+    "set_mesh_ap": {
+      "name": "WLAN-Access-Point markieren",
+      "description": "Erklärt eine Station zum WLAN-Access-Point (z. B. OpenWrt). Die Geräte dahinter zeigt die Karte dann als WLAN statt als LAN. Nur in Home Assistant gespeichert. Nur für Administratoren.",
+      "fields": {
+        "child": {
+          "name": "Station",
+          "description": "MAC-Adresse oder Kennung der Station."
+        },
+        "enabled": {
+          "name": "Access Point",
+          "description": "An: Station ist ein WLAN-Access-Point. Aus: normale Station."
         },
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 45d4f669987ba813b9d3dfe465b66e0a0fd0612a5f72af15cc727c8fce27b9bc
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 5aad44d68364af7a806f0ae226a85f08dfcac050eb83a923cdf59f59f1869f6b
 """Die Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -51,6 +51,7 @@ from .const import (
     ATTR_SWITCH_ID,
     SERVICE_ADD_MESH_SWITCH,
     SERVICE_REMOVE_MESH_SWITCH,
+    SERVICE_SET_MESH_AP,
     SERVICE_SET_MESH_PORT,
     ATTR_MAC,
     ATTR_MINUTES,
@@ -58,6 +59,7 @@ from .const import (
     ATTR_NOTE,
     ATTR_OVERWRITE,
     ATTR_PROFILE,
+    ATTR_HIDDEN,
     ATTR_LOST_IGNORE,
     ATTR_RESERVED,
     CARD_FILENAME,
@@ -172,6 +174,7 @@ DEVICE_NOTE_SCHEMA = vol.Schema(
         vol.Optional(ATTR_NOTE): cv.string,
         vol.Optional(ATTR_RESERVED): cv.boolean,
         vol.Optional(ATTR_LOST_IGNORE): cv.boolean,
+        vol.Optional(ATTR_HIDDEN): cv.boolean,
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
     }
 )
@@ -200,6 +203,14 @@ ADD_MESH_SWITCH_SCHEMA = vol.Schema(
 REMOVE_MESH_SWITCH_SCHEMA = vol.Schema(
     {vol.Required(ATTR_SWITCH_ID): cv.string, vol.Optional(ATTR_CONFIG_ENTRY): cv.string}
 )
+SET_MESH_AP_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CHILD): cv.string,
+        vol.Required(ATTR_ENABLED): cv.boolean,
+        vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+    }
+)
+
 SET_MESH_PORT_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_CHILD): cv.string,
@@ -421,7 +432,8 @@ async def async_unload_entry(
             SERVICE_RESET_MESH_TOPOLOGY,
             SERVICE_ADD_MESH_SWITCH,
             SERVICE_REMOVE_MESH_SWITCH,
-            SERVICE_SET_MESH_PORT,
+            SERVICE_SET_MESH_AP,
+    SERVICE_SET_MESH_PORT,
             SERVICE_SET_STATIC_IP,
             SERVICE_INSTALL_BLUEPRINTS,
         ):
@@ -774,6 +786,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
             note=call.data.get(ATTR_NOTE),
             reserved=call.data.get(ATTR_RESERVED),
             lost_ignore=call.data.get(ATTR_LOST_IGNORE),
+            hidden=call.data.get(ATTR_HIDDEN),
         )
 
     async def _handle_set_mesh_parent(call: ServiceCall) -> dict[str, Any]:
@@ -798,6 +811,11 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     async def _handle_remove_mesh_switch(call: ServiceCall) -> None:
         await _resolve_coordinator(call.data).async_remove_mesh_switch(call.data[ATTR_SWITCH_ID])
+
+    async def _handle_set_mesh_ap(call: ServiceCall) -> dict[str, Any]:
+        return await _resolve_coordinator(call.data).async_set_mesh_ap(
+            call.data[ATTR_CHILD], bool(call.data[ATTR_ENABLED])
+        )
 
     async def _handle_set_mesh_port(call: ServiceCall) -> dict[str, Any]:
         return await _resolve_coordinator(call.data).async_set_mesh_port(
@@ -899,6 +917,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         (SERVICE_ADD_MESH_SWITCH, _handle_add_mesh_switch, ADD_MESH_SWITCH_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_REMOVE_MESH_SWITCH, _handle_remove_mesh_switch, REMOVE_MESH_SWITCH_SCHEMA, SupportsResponse.NONE),
         (SERVICE_SET_MESH_PORT, _handle_set_mesh_port, SET_MESH_PORT_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_SET_MESH_AP, _handle_set_mesh_ap, SET_MESH_AP_SCHEMA, SupportsResponse.OPTIONAL),
     ):
         if not hass.services.has_service(DOMAIN, name):
             async_register_admin_service(

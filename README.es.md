@@ -14,7 +14,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.3.7-blue)
+![Version](https://img.shields.io/badge/Version-2.4.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -473,6 +473,15 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.4.0 – barra de desplazamiento, intensidad de señal tras repetidores, ocultar dispositivos, puntos de acceso
+
+- **Nuevo:** Si la altura de la tarjeta está limitada, la lista de dispositivos se desplaza verticalmente con una barra en el borde (comentario de usuarios).
+- **Corregido (#50):** El campo «Asignación mesh» de la ventana del dispositivo ya no se comprime; lista, casilla, nota y botón de puerto aparecen uno bajo otro.
+- **Nuevo (experimental, #51):** Intensidad de señal (dBm) y velocidades de envío/recepción por separado para dispositivos Wi-Fi según la lista mesh, también tras repetidores: ventana, atributo `wifi`, atributos del sensor «velocidad de enlace» del repetidor. Sin el valor porcentual de la caja, el valor en dBm cuenta en la valoración Wi-Fi.
+- **Nuevo (experimental, comentario «eliminar dispositivos»):** Ocultar dispositivos en la lista (ventana, servicio `set_device_note` con `hidden`), filtro «Oculto». Solo se guarda en Home Assistant; TR-064 no puede eliminar dispositivos sueltos en la caja.
+- **Nuevo (experimental, petición de #46):** Marcar una estación como punto de acceso Wi-Fi (servicio `set_mesh_ap`, casilla en la ventana); los dispositivos detrás aparecen como Wi-Fi.
+- Aún no probado en una FRITZ!Box real ni en un Home Assistant en funcionamiento; la tarjeta solo se comprobó en un navegador con datos de prueba.
 
 ### 2.3.7 – comentarios evaluados: cuatro funciones verificadas
 

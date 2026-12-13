@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ebde25cd3e7ddff486111bc1b446048cf8ec60b93bccf28e0d0e40f7f9c8dab7
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): a065f254ee5e37c49d9cb48348e84dc102c2c9cf5bac8fb10ba5b8471dd6a1c3
 """Mesh-Topologie ueber ``fritzconnection.lib.fritztopology`` (Idee 5 aus feature-ideen.md).
 
 Eigenes, von Home Assistant unabhaengiges Modul - wie ``connection.py`` -
@@ -115,15 +115,59 @@ def _connected(device: Any) -> list[Any]:
     return [c for c in device.get_connections() if c.state == "CONNECTED"]
 
 
+def rcpi_to_dbm(value: Any) -> int | None:
+    """Rechnet einen RCPI-Wert (IEEE 802.11k, 0 bis 220) in dBm um: ``RCPI / 2 - 110``.
+
+    0 (kein Wert) und Werte ausserhalb von 1 bis 220 gelten als unbekannt.
+    """
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not 0 < number <= 220:
+        return None
+    return round(number / 2 - 110)
+
+
+def link_signal_dbm(connection: Any) -> int | None:
+    """Signalstaerke in dBm aus den RCPI-Feldern der Mesh-Verbindung (Issue #51).
+
+    ANNAHME (nicht an echter Hardware geprueft): Die Mesh-Liste der Box fuehrt je WLAN-Verbindung
+    ``rx_rcpi``/``tx_rcpi``. Welche Richtung die "Signalstaerke" der FRITZ!Box-Oberflaeche ist,
+    steht nicht in der Dokumentation; deshalb zaehlt der staerkere der beiden Werte. Fehlen die
+    Felder (aeltere FRITZ!OS-Staende, Kabelverbindung), bleibt es ``None``.
+    """
+    link = getattr(connection, "interface_link", None)
+    values = [
+        dbm
+        for name in ("rx_rcpi", "tx_rcpi")
+        if (dbm := rcpi_to_dbm(getattr(link, name, None))) is not None
+    ]
+    return max(values) if values else None
+
+
 def _link_record(connection: Any) -> dict[str, Any]:
     target = connection.target
-    return {
+    record = {
         "connected_via": str(getattr(target, "name", "") or "").strip(),
         "via_id": device_id(target),
         "link_mbit": link_rate_mbit(connection),
         "band": link_band(connection),
         "type": str(getattr(connection, "type", "") or "").upper(),
     }
+    # 2.4.0 (Issue #51): getrennte Sende-/Empfangsraten und Signalstaerke fuer WLAN-Geraete,
+    # auch hinter Repeatern. Sicht des Geraets: "tx" sendet das Geraet zur Station.
+    tx = mesh_link_mbit(getattr(connection, "cur_tx", None))
+    rx = mesh_link_mbit(getattr(connection, "cur_rx", None))
+    if tx:
+        record["tx_mbit"] = tx
+    if rx:
+        record["rx_mbit"] = rx
+    if record["type"] == "WLAN":
+        dbm = link_signal_dbm(connection)
+        if dbm is not None:
+            record["signal_dbm"] = dbm
+    return record
 
 
 # Kosten einer aktiven Verbindung bei der Wegsuche. Eine Verbindung MIT gemeldeter aktueller
@@ -401,6 +445,10 @@ def describe_topology(topology: FritzMeshTopology, cascade: bool = False) -> dic
                     "to": index[target.uid],
                     "type": str(getattr(connection, "type", "") or "").upper(),
                     "state": str(getattr(connection, "state", "") or ""),
+                    "signal_dbm": link_signal_dbm(connection),
+                    "rcpi_fields": sorted(
+                        name for name in ("rx_rcpi", "tx_rcpi") if hasattr(connection.interface_link, name)
+                    ),
                     "cur_mbit": max(
                         mesh_link_mbit(getattr(connection, "cur_tx", None)) or 0.0,
                         mesh_link_mbit(getattr(connection, "cur_rx", None)) or 0.0,

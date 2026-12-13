@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e0c25ab0dad782da7d9f17c3f9b513b3db259104ad820c92ad57d5006f511566
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): e8df2ec98666707f23c96e6914d337ff21b895dfdf9d3878f62fa0154f93f4b5
 """WLAN-Qualitaet je Geraet und Funkkanaele (2.3.0).
 
 Ohne Home-Assistant-Importe, mit einfachen Dictionaries pruefbar.
@@ -61,6 +61,13 @@ def score(signal: Any, mbit: Any, band: str) -> int | None:
     return round(0.65 * strength + 0.35 * rate)
 
 
+def dbm_to_percent(dbm: Any) -> int | None:
+    """Naeherung der Signalstaerke in Prozent aus dBm: -50 dBm und besser = 100, -100 dBm = 0 (2.4.0)."""
+    if not isinstance(dbm, (int, float)) or isinstance(dbm, bool) or not -110 <= dbm <= 0:
+        return None
+    return max(1, min(100, round(2 * (dbm + 100))))
+
+
 def apply_quality(
     hosts: list[dict[str, Any]],
     values: dict[str, dict[str, int]] | None,
@@ -80,8 +87,17 @@ def apply_quality(
         if not wireless:
             continue
         mbit = entry.get("mbit") or host.get("link_mbit")
-        value = score(entry.get("signal"), mbit, band)
+        # 2.4.0 (Issue #51): Ohne Prozentwert der Box (Geraet hinter einem Repeater) zaehlt die
+        # Signalstaerke aus der Mesh-Liste, umgerechnet aus dBm.
+        signal = entry.get("signal")
+        if signal is None:
+            signal = dbm_to_percent(host.get("link_signal_dbm"))
+        value = score(signal, mbit, band)
         if value is None:
             continue
         host["wifi"] = {"score": value, "signal": entry.get("signal"), "mbit": mbit, "band": band}
+        # 2.4.0 (Issue #51): Signalstaerke in dBm und getrennte Raten (Mesh-Liste; auch hinter Repeatern).
+        for name, field in (("signal_dbm", "link_signal_dbm"), ("tx_mbit", "link_tx_mbit"), ("rx_mbit", "link_rx_mbit")):
+            if host.get(field) is not None:
+                host["wifi"][name] = host[field]
     return hosts

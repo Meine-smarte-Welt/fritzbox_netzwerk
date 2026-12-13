@@ -1,8 +1,8 @@
 # Experimentelle Funktionen – FRITZ!Box Netzwerk
 
-Stand: 2026-12-13 · Version: 2.3.7
+Stand: 2026-12-13 · Version: 2.4.0
 
-Community-Rückmeldungen: Stand 2026-12-13 (Abruf zu 2.3.6), Meldungen zu 2.3.0 bis 2.3.6; „keine“ heißt: keine eingegangen.
+Community-Rückmeldungen: Stand 2026-12-13 (Abruf zu 2.3.6), Meldungen zu 2.3.0 bis 2.3.6; „–“ heißt: keine eingegangen, die Funktionen sind neu in 2.4.0.
 
 Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen nachgebaute Daten getestet, nicht an einer echten FRITZ!Box. Bestätigt Thorsten eine Funktion, wandert sie in die Historie unten.
 
@@ -10,7 +10,11 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 
 ## Offen (noch zu prüfen)
 
-Zurzeit ist keine Funktion experimentell. Neue Funktionen erscheinen hier und in der Karte, bis eine Rückmeldung „funktioniert“ vorliegt.
+| Funktion | Schlüssel | Seit | Warum experimentell | Was zu prüfen ist | Community-Rückmeldungen | Status |
+|---|---|---|---|---|---|---|
+| Signalstärke (dBm) und Raten hinter Repeatern (Issue #51) | `link_signal` | 2.4.0 | Neu; liest `rx_rcpi`/`tx_rcpi` und die Raten aus der Mesh-Liste, an keiner echten Box geprüft | 1. Gerät hinter einem Repeater öffnen: Zeilen „Signalstärke“ und „Raten“ erscheinen. 2. Vergleich mit der FRITZ!Box-Oberfläche (Signalstärke, Sende-/Empfangsrate). 3. Attribut `wifi` des Geräts und Attribute des Repeater-Sensors „Verbindungsrate“ ansehen | – | offen |
+| Geräte in der Liste ausblenden (Rückmeldung „Geräte löschen“) | `hide_devices` | 2.4.0 | Neu; nur gegen Testdaten geprüft | 1. Popup → Stift → „Gerät in der Liste ausblenden“ → Speichern. 2. Gerät fehlt in der Liste, Filter „Ausgeblendet“ erscheint und zeigt es. 3. Haken wieder entfernen: Gerät ist zurück. 4. Nach Neustart von Home Assistant bleibt es ausgeblendet | – | offen |
+| Station als WLAN-Access-Point markieren (Wunsch aus Issue #46) | `ap_wlan` | 2.4.0 | Neu; nur gegen Testdaten geprüft | 1. Popup einer Zwischenstation (z. B. OpenWrt) → Mesh-Zuordnung → „Ist ein WLAN-Access-Point“. 2. Geräte dahinter zeigen „WLAN (Access Point)“ statt „LAN“. 3. Haken entfernen: wieder „LAN“. 4. Dienst `set_mesh_ap` mit `child` und `enabled` | – | offen |
 
 
 ## Geprüft (Historie)

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2530f9e685b83e0cf830c49237f986a2f3d9921b714649fe161d2cf7c9749561
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6a1953bbb19409c5bb66820f9038d704deb296d5f7c4184cbf1dcbe4e2f98c45
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -2758,6 +2758,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         note: Any = None,
         reserved: Any = None,
         lost_ignore: Any = None,
+        hidden: Any = None,
     ) -> dict[str, Any] | None:
         """Setzt Etikett, Notiz und "reserviert" eines Geraets (alles leer = loeschen).
 
@@ -2773,6 +2774,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             current.get("note") if note is None else note,
             current.get("reserved") if reserved is None else reserved,
             current.get("lost_ignore") if lost_ignore is None else lost_ignore,
+            current.get("hidden") if hidden is None else hidden,
         )
         if entry:
             self._notes[key] = entry
@@ -2790,6 +2792,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 host["note"] = (entry or {}).get("note", "")
                 host["reserved"] = bool((entry or {}).get("reserved"))
                 host["lost_ignore"] = bool((entry or {}).get("lost_ignore"))
+                host["hidden"] = bool((entry or {}).get("hidden"))
                 apply_lost([host], self.lost_after_days)
                 host["ip_class"] = classify_ip_with_reserved(host, pool)
             self.async_set_updated_data(
@@ -2829,7 +2832,11 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             key = mac_key(host.get("mac"))
             current = self._notes.get(key, {})
             entry = make_note_entry(
-                current.get("label"), current.get("note"), reserved, current.get("lost_ignore")
+                current.get("label"),
+                current.get("note"),
+                reserved,
+                current.get("lost_ignore"),
+                current.get("hidden"),
             )
             if entry:
                 self._notes[key] = entry
@@ -3013,6 +3020,23 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._save_topology()
         self._publish_topology()
         return {"child": ref, "port": text}
+
+    async def async_set_mesh_ap(self, ref: Any, enabled: bool) -> dict[str, Any]:
+        """Erklaert eine Station zum WLAN-Access-Point (oder nimmt es zurueck); nur in Home Assistant."""
+        key = mac_key(self._resolve_ref(ref))
+        if not key or key == "box":
+            raise HomeAssistantError(f"Unbekannte Station: {ref}")
+        aps: list[str] = self._topology.setdefault("aps", [])
+        if enabled:
+            if key not in aps:
+                if len(aps) >= 500:
+                    raise HomeAssistantError("Zu viele Access Points (Grenze: 500)")
+                aps.append(key)
+        elif key in aps:
+            aps.remove(key)
+        self._save_topology()
+        self._publish_topology()
+        return {"ref": key, "ap": bool(enabled)}
 
     @property
     def virtual_switches(self) -> list[dict[str, str]]:

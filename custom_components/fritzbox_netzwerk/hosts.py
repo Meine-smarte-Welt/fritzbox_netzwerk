@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 18553d163450e7d67818a24d93063adae653fc1d262e49a8527ca52ed233deb7
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 66cd0e0fda5cd2fe992d3b868da14c4db71ce568a0eec42e12e2ebbd18e0b959
 """Aufbereitung der FRITZ!Box-Hostliste.
 
 Dieses Modul enthaelt bewusst KEINE Home-Assistant- und keine
@@ -423,6 +423,8 @@ def normalize_host(raw: dict[str, Any]) -> dict[str, Any]:
         "lost": False,
         "lost_days": None,
         "lost_ignore": False,
+        # 2.4.0 (Rueckmeldung "Geraete loeschen"): vom Nutzer in Home Assistant ausgeblendet (apply_notes).
+        "hidden": False,
     }
 
 
@@ -1217,6 +1219,8 @@ def mesh_members(
                 "port": switch.get("port") or "",
                 "manual_parent": bool(switch.get("manual_parent")),
                 "auto_connected_via": switch.get("auto_connected_via") or "",
+                # 2.4.0: Station ist ein WLAN-Access-Point (Dienst set_mesh_ap).
+                "ap": bool(switch.get("ap")),
             }
         )
     return members
@@ -1414,6 +1418,10 @@ def _set_mesh_link(host: dict[str, Any], link: dict[str, Any]) -> None:
     # 2.3.0 (Issue #43): Datenrate je Funkband zum selben Uplink.
     if link.get("band_rates"):
         host["band_rates"] = dict(link["band_rates"])
+    # 2.4.0 (Issue #51): Sende-/Empfangsrate und Signalstaerke aus der Mesh-Liste.
+    for field in ("tx_mbit", "rx_mbit", "signal_dbm"):
+        if link.get(field) is not None:
+            host[f"link_{field}"] = link[field]
 
 
 def apply_mesh_repeaters(
@@ -1598,7 +1606,11 @@ def clean_text(value: Any, limit: int) -> str:
 
 
 def make_note_entry(
-    label: Any = None, note: Any = None, reserved: Any = None, lost_ignore: Any = None
+    label: Any = None,
+    note: Any = None,
+    reserved: Any = None,
+    lost_ignore: Any = None,
+    hidden: Any = None,
 ) -> dict[str, Any] | None:
     """Baut einen Speichereintrag; ``None``, wenn nichts (mehr) zu merken ist.
 
@@ -1608,11 +1620,14 @@ def make_note_entry(
     clean_note = clean_text(note, MAX_NOTE_LENGTH)
     flag = as_bool(reserved)
     ignore = as_bool(lost_ignore)
-    if not clean_label and not clean_note and not flag and not ignore:
+    hide = as_bool(hidden)
+    if not clean_label and not clean_note and not flag and not ignore and not hide:
         return None
     entry: dict[str, Any] = {"label": clean_label, "note": clean_note, "reserved": flag}
     if ignore:
         entry["lost_ignore"] = True
+    if hide:
+        entry["hidden"] = True
     return entry
 
 
@@ -1630,6 +1645,7 @@ def apply_notes(
         host["note"] = str(entry.get("note") or "")
         host["reserved"] = bool(entry.get("reserved"))
         host["lost_ignore"] = bool(entry.get("lost_ignore"))
+        host["hidden"] = bool(entry.get("hidden"))
     return hosts
 
 
@@ -1643,7 +1659,11 @@ def load_notes(stored: Any) -> dict[str, dict[str, Any]]:
         if not isinstance(value, dict) or not re.fullmatch(r"[0-9a-f]{12}", normalized):
             continue
         entry = make_note_entry(
-            value.get("label"), value.get("note"), value.get("reserved"), value.get("lost_ignore")
+            value.get("label"),
+            value.get("note"),
+            value.get("reserved"),
+            value.get("lost_ignore"),
+            value.get("hidden"),
         )
         if entry:
             notes[normalized] = entry

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2b76d3a82a48de39f7c985df37697f19cd04e29d955209d7684be2dc507f777a
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0f7225003b8130231d8498daa2d545daabea65cc7f7426b608930ca7d6201ec8
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -350,6 +350,14 @@ class FritzboxNetzwerkRepeaterLinkRate(CoordinatorEntity[FritzboxNetzwerkCoordin
             attrs["verbindung"] = host["link_type"]
         if host.get("band_rates"):
             attrs["raten_je_band"] = {f"{band} GHz": rate for band, rate in sorted(host["band_rates"].items())}
+        # 2.4.0 (Issue #51): getrennte Raten und Signalstaerke (dBm) der Mesh-Verbindung.
+        for field, name in (
+            ("link_tx_mbit", "senderate_mbit"),
+            ("link_rx_mbit", "empfangsrate_mbit"),
+            ("link_signal_dbm", "signalstaerke_dbm"),
+        ):
+            if host.get(field) is not None:
+                attrs[name] = host[field]
         return attrs
 
 

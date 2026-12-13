@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 057b0ce5a57c9218999c7c887ef4812062b4d65a8cdc4b5291926a02be161145
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f069794d65a6edeae13282a1e73e44d3e85b330e2c27d85bea4eaaf4ab37e33f
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.3.7"
+VERSION: Final = "2.4.0"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -195,6 +195,7 @@ ATTR_LABEL: Final = "label"
 ATTR_NOTE: Final = "note"
 ATTR_RESERVED: Final = "reserved"
 ATTR_LOST_IGNORE: Final = "lost_ignore"
+ATTR_HIDDEN: Final = "hidden"
 # Optionales Feld in allen Diensten (Idee 14 aus feature-ideen.md): ohne
 # Angabe wirkt ein Dienst weiterhin auf die zuerst geladene Box (bisheriges
 # Verhalten, siehe README "Bekannte Einschränkungen").
@@ -255,9 +256,14 @@ SUPPORT_URL: Final = "https://meinesmartewelt.de/linktree"
 SERVICE_ADD_MESH_SWITCH: Final = "add_mesh_switch"
 SERVICE_REMOVE_MESH_SWITCH: Final = "remove_mesh_switch"
 SERVICE_SET_MESH_PORT: Final = "set_mesh_port"
+SERVICE_SET_MESH_AP: Final = "set_mesh_ap"
 ATTR_PORT: Final = "port"
 ATTR_SWITCH_ID: Final = "switch_id"
 
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
-EXPERIMENTAL_FEATURES: Final = {}
+EXPERIMENTAL_FEATURES: Final = {
+    "link_signal": "2.4.0",  # Signalstaerke (dBm) und getrennte Raten hinter Repeatern (Issue #51)
+    "hide_devices": "2.4.0",  # Geraete in der Liste ausblenden (Rueckmeldung "Geraete loeschen")
+    "ap_wlan": "2.4.0",  # Station als WLAN-Access-Point markieren (Wunsch aus Issue #46)
+}

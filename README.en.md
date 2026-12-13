@@ -14,7 +14,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.3.7-blue)
+![Version](https://img.shields.io/badge/Version-2.4.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -489,6 +489,15 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.4.0 – scroll bar, signal strength behind repeaters, hiding devices, access points
+
+- **New:** When the card height is limited, the device list scrolls vertically with a bar at the edge (feedback).
+- **Fixed (#50):** The “Mesh assignment” field in the device popup is no longer squeezed; select, checkbox, hint and port button now stack.
+- **New (experimental, #51):** Signal strength (dBm) and separate send/receive rates for Wi-Fi devices from the mesh list, also behind repeaters: popup, `wifi` attribute, attributes of the repeater “link rate” sensor. Without the box's percentage value, the dBm figure feeds the Wi-Fi rating.
+- **New (experimental, feedback “delete devices”):** Hide devices in the list (popup, service `set_device_note` with `hidden`), “Hidden” filter. Stored in Home Assistant only; TR-064 cannot delete single devices on the box.
+- **New (experimental, request from #46):** Mark a station as Wi-Fi access point (service `set_mesh_ap`, checkbox in the popup); devices behind it show as Wi-Fi.
+- Not yet tried on a real FRITZ!Box or a running Home Assistant; the card was only checked in a browser with test data.
 
 ### 2.3.7 – feedback reviewed: four features verified
 

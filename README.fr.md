@@ -14,7 +14,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.3.7-blue)
+![Version](https://img.shields.io/badge/Version-2.4.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -473,6 +473,15 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.4.0 – barre de défilement, puissance du signal derrière les répéteurs, masquer des appareils, points d'accès
+
+- **Nouveau :** Lorsque la hauteur de la carte est limitée, la liste des appareils défile verticalement avec une barre sur le bord (retour d'utilisateur).
+- **Corrigé (#50) :** Le champ « Affectation mesh » de la fenêtre de l'appareil n'est plus écrasé ; liste, case, indication et bouton de port sont empilés.
+- **Nouveau (expérimental, #51) :** Puissance du signal (dBm) et débits d'émission/réception séparés pour les appareils Wi-Fi d'après la liste mesh, aussi derrière les répéteurs : fenêtre, attribut `wifi`, attributs du capteur « débit de liaison » du répéteur. Sans valeur en pourcentage de la box, la valeur en dBm entre dans l'évaluation Wi-Fi.
+- **Nouveau (expérimental, retour « supprimer des appareils ») :** Masquer des appareils dans la liste (fenêtre, service `set_device_note` avec `hidden`), filtre « Masqué ». Enregistré uniquement dans Home Assistant ; TR-064 ne peut pas supprimer d'appareils isolés sur la box.
+- **Nouveau (expérimental, demande de #46) :** Marquer une station comme point d'accès Wi-Fi (service `set_mesh_ap`, case dans la fenêtre) ; les appareils derrière s'affichent en Wi-Fi.
+- Pas encore essayé sur une vraie FRITZ!Box ni sur un Home Assistant en fonctionnement ; la carte n'a été vérifiée que dans un navigateur avec des données de test.
 
 ### 2.3.7 – retours évalués : quatre fonctions vérifiées
 

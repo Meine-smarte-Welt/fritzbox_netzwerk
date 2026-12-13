@@ -20,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.7-blue)
+![Version](https://img.shields.io/badge/Version-2.4.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -865,6 +865,12 @@ unter *Filter-Buttons* den *Standardfilter beim Laden* um bzw. setzt im YAML
 `default_filter: alle`. Ist der Button des Standardfilters ausgeblendet, fällt die Karte auf
 *Alle* zurück.
 
+Seit 2.4.0 (experimentell) gibt es den Filter **Ausgeblendet**. Er erscheint nur, wenn du Geräte
+ausgeblendet hast (Detail-Popup → Stift → „Gerät in der Liste ausblenden“). Ausgeblendete Geräte
+fehlen in allen anderen Ansichten der Karte. Gespeichert wird nur in Home Assistant, die FRITZ!Box
+bleibt unverändert; sie wirklich zu löschen kann TR-064 nicht (dafür gibt es weiter „Alle ungenutzten
+Verbindungen entfernen“ und das Löschen eines Geräts auf der Geräteseite in Home Assistant).
+
 Seit 2.3.6 (geprüft seit 2.3.7) kehrt ein zweiter Klick auf einen aktiven Filter ihn um: „Gast“ wird
 zu „nicht Gast“, „Feste IP“ zu „nicht Feste IP“. Das geht bei Gast, Gesperrt, Update, Feste IP,
 VPN, Neu und Verloren; „Alle“, „Aktiv“, „Inaktiv“ und „Lange offline“ haben schon ihr Gegenstück.
@@ -1153,6 +1159,13 @@ weiterhin über HACS. Weicht die Version der Karte von der der Integration ab (a
 Browser-Cache), erscheint ein roter Hinweis – dann die Seite neu laden (Strg+F5). Ausblenden:
 `show_version: false`.
 
+### Begrenzte Kartenhöhe: Scrollbalken (seit 2.4.0)
+
+Ist die Höhe der Karte begrenzt (feste Zeilenzahl im Abschnitte-Layout, Panel-Ansicht oder
+`card_mod`), füllt die Karte den Platz, Kopf, Filter und Tabellenüberschrift bleiben stehen und
+die Geräteliste scrollt senkrecht mit einem Balken am rechten Rand. Ohne Begrenzung ändert sich
+nichts; `max_visible_rows` (feste Zeilenzahl) funktioniert wie bisher.
+
 ### Etikett, Notiz und „reserviert“
 
 Im Detail-Popup lassen sich je Gerät ein **Etikett**, eine **Notiz** und die Markierung
@@ -1160,7 +1173,8 @@ Im Detail-Popup lassen sich je Gerät ein **Etikett**, eine **Notiz** und die Ma
 wird nicht verändert. Etikett und Notiz gibt es auch als Spalten (`show_label`, `show_note`,
 Standard aus) und in der Suche. „Reserviert“ lässt das Gerät als „fest“ zählen und schließt damit
 die Lücke bei Reservierungen innerhalb des DHCP-Bereichs (rein manuell). Per Dienst:
-`fritzbox_netzwerk.set_device_note`.
+`fritzbox_netzwerk.set_device_note`. Seit 2.4.0 (experimentell) kennt der Dienst auch `hidden: true`
+(Gerät in der Liste ausblenden).
 
 ### Gruppieren, CSV-Export und gemerkte Ansicht
 
@@ -1501,6 +1515,11 @@ Seit 2.3.6 wirkt `enabled: false` auch bei einem automatisch erkannten Switch: E
 „kein Switch“, bis `enabled: true` die Erkennung wieder einschaltet;
 `reset_mesh_topology` löscht alle manuellen Zuordnungen. Ein Gerät kann nicht unter sich selbst
 oder eines seiner Kinder gehängt werden.
+
+`set_mesh_ap` (`child`, `enabled`, seit 2.4.0, experimentell) erklärt eine Station zum
+**WLAN-Access-Point** (z. B. OpenWrt). Die FRITZ!Box sieht einen Access Point nur als Kabelgerät;
+die Geräte dahinter zeigt die Karte dann als „WLAN (Access Point)“ statt „LAN“. Im Detail-Popup
+gibt es dafür unter „Mesh-Zuordnung“ den Haken „Ist ein WLAN-Access-Point“.
 
 ### `fritzbox_netzwerk.mark_devices_reserved`
 
@@ -1884,6 +1903,9 @@ language: nl   # "" = automatisch, sonst de | en | nl
 
 Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENTELL.md).
 
+- **Signalstärke und Raten hinter Repeatern (seit 2.4.0, experimentell).** Die Werte kommen aus der Mesh-Liste der Box (`rx_rcpi`/`tx_rcpi`, umgerechnet nach `RCPI / 2 − 110` dBm; Sende- und Empfangsrate je Verbindung). Dass die Box diese Felder wirklich liefert und welche Richtung der „Signalstärke“ der FRITZ!Box-Oberfläche entspricht, ist an keiner echten Box geprüft; fehlen die Felder, bleibt die Anzeige leer. Fehlt der Prozentwert der Box, zählt die Signalstärke in dBm (umgerechnet) für die WLAN-Bewertung.
+- **Ausblenden statt Löschen (seit 2.4.0, experimentell).** TR-064 hat keine Aktion, einzelne Geräte aus der Liste der FRITZ!Box zu löschen; ausgeblendet wird nur in Home Assistant.
+- **WLAN-Access-Point (seit 2.4.0, experimentell)** ist eine reine Anzeige in Home Assistant; die FRITZ!Box und die Zuordnung der Geräte bleiben unverändert.
 - **Datenmenge pro Monat (seit 2.3.6, geprüft seit 2.3.7)** zählt aus den TR-064-Gesamtzählern der Box. Startet die Box neu, fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte und können vom Online-Zähler der Box abweichen. Der erste erfasste Monat ist unvollständig.
 - **Einfache (nicht verwaltete) Switches** sieht die FRITZ!Box nicht. Die automatische Erkennung findet nur Knoten mit mehreren Kabelverbindungen in den Mesh-Daten; alles andere legst du unter „Eigene Switches“ an. Fehlerkennungen lassen sich seit 2.3.6 im Geräte-Popup abwählen.
 - **„Alle ungenutzten Verbindungen entfernen“ (seit 2.0.2).** TR-064 kennt keine Aktion dafür. Die Integration nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8). Die Anfrage wurde an einer FRITZ!Box 5690 Pro im Browser beobachtet; die Funktion gilt seit 2.3.2 als geprüft. Ältere FRITZ!OS-Stände kennen die Route womöglich nicht – dann wird nichts geändert und der Fehler gemeldet.
@@ -1953,11 +1975,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `ee64c752a4d61e33db0c2963839e7efb2af7a99de849f83f2de46ea03efe377c` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `ac7eaf985b82eef058db5617c6f644e91765d82e2d985edada02776726538168` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `3265aeed7306f3b04ebaac26319eb64bd07a3c122606a8d9f901123a745663be` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `3090e67cca46cdfd80a588b01358fbbcbce80f490a8140ee6e93dfef9c11d5be` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `58efbcb3adfeabedb1d994faaec02bd97ab74c1dc6222444a0cb47d030430194` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `016a4de6dfcf2fb56819e356abe2e1931c7cc897e0a1dfdb61bcd61f848276fd` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `a94b4fd1360f4530b34a342e437aaba02d5878023cd7cd727539f48fb41cdf34` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `44cbcd0803ed07d5ffdf0ec64dfd178ccf8c2f23f12fa5c634539b0f9ae55fed` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `cec4ebbd7870a46e0260c9aa2fbe809478ec94b9122783c4fc37a0a5bba0a4c7` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `03e3d1c2a81c6e688760e206af9e2b4e851a48a2544889c6f7b43acb093c6880` |
 
 ## Entwicklung und Tests
 
@@ -1995,6 +2017,16 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.4.0 – Scrollbalken, Signalstärke hinter Repeatern, Ausblenden, Access Points
+
+- **Neu:** Bei begrenzter Kartenhöhe scrollt die Geräteliste senkrecht mit Balken am Rand (Rückmeldung).
+- **Behoben (#50):** Das Feld „Mesh-Zuordnung“ im Detail-Popup wird nicht mehr gestaucht; Auswahl, Haken, Hinweis und Port-Knopf stehen untereinander.
+- **Neu (experimentell, #51):** Signalstärke (dBm) sowie Sende- und Empfangsrate für WLAN-Geräte aus der Mesh-Liste, auch hinter Repeatern: Popup, Attribut `wifi`, Attribute des Repeater-Sensors „Verbindungsrate“. Ohne Prozentwert der Box fließt die Signalstärke in die WLAN-Bewertung ein.
+- **Neu (experimentell, Rückmeldung „Geräte löschen“):** Geräte in der Liste ausblenden (Popup, Dienst `set_device_note` mit `hidden`), Filter „Ausgeblendet“.
+- **Neu (experimentell, Wunsch aus #46):** Station als WLAN-Access-Point markieren (Dienst `set_mesh_ap`, Haken im Popup); Geräte dahinter erscheinen als WLAN.
+- Die Rückmeldungen „funktioniert“ zu Switch-Erkennung und Datenmenge pro Monat (2.3.6) sind mit 2.3.7 erledigt.
+- Noch nicht an einer echten FRITZ!Box oder einem laufenden Home Assistant erprobt; Karte nur im Browser mit Testdaten geprüft.
 
 ### 2.3.7 – Rückmeldungen ausgewertet: vier Funktionen geprüft
 

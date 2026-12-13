@@ -14,7 +14,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.3.7-blue)
+![Version](https://img.shields.io/badge/Version-2.4.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -491,6 +491,15 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.4.0 – schuifbalk, signaalsterkte achter repeaters, apparaten verbergen, toegangspunten
+
+- **Nieuw:** Bij een beperkte kaarthoogte scrolt de apparatenlijst verticaal met een balk aan de rand (feedback).
+- **Opgelost (#50):** Het veld „Mesh-toewijzing” in de apparaatpopup wordt niet meer samengeperst; keuzelijst, vinkje, hint en poortknop staan onder elkaar.
+- **Nieuw (experimenteel, #51):** Signaalsterkte (dBm) en aparte verzend-/ontvangstsnelheid voor wifi-apparaten uit de meshlijst, ook achter repeaters: popup, attribuut `wifi`, attributen van de repeater-sensor „Verbindingssnelheid”. Zonder percentagewaarde van de box telt de dBm-waarde mee in de wifi-beoordeling.
+- **Nieuw (experimenteel, feedback „apparaten verwijderen”):** Apparaten in de lijst verbergen (popup, dienst `set_device_note` met `hidden`), filter „Verborgen”. Alleen opgeslagen in Home Assistant; TR-064 kan geen losse apparaten op de box verwijderen.
+- **Nieuw (experimenteel, wens uit #46):** Een station als wifi-toegangspunt markeren (dienst `set_mesh_ap`, vinkje in de popup); apparaten erachter verschijnen als wifi.
+- Nog niet getest op een echte FRITZ!Box of een draaiende Home Assistant; de kaart is alleen in een browser met testgegevens gecontroleerd.
 
 ### 2.3.7 – feedback beoordeeld: vier functies gecontroleerd
 
