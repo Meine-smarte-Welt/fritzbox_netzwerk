@@ -14,7 +14,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.3.6-blue)
+![Version](https://img.shields.io/badge/Version-2.3.7-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -192,7 +192,7 @@ Mediante *Configurar* en la integración:
 | `sensor.<name>_externe_ip` | Dirección IPv4 | IP pública actual |
 | `sensor.<name>_externe_ipv6` | Dirección IPv6 | Dirección IPv6 pública de la caja; atributos `prefix`, `prefix_length` (desde 2.1.0) |
 | `sensor.<name>_online_seit` | Marca de tiempo | Desde cuándo está activa la conexión |
-| `sensor.<name>_download_diesen_monat` | Volumen (GB) | Descarga de Internet en el mes en curso, a partir de los contadores TR-064 de la caja; atributos `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (experimental, desde 2.3.6) |
+| `sensor.<name>_download_diesen_monat` | Volumen (GB) | Descarga de Internet en el mes en curso, a partir de los contadores TR-064 de la caja; atributos `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (verificado desde 2.3.7) |
 | `sensor.<name>_upload_diesen_monat` | Volumen (GB) | Subida en el mes en curso, como arriba (experimental, desde 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Conectado/No conectado | ¿Está la caja en línea? |
 
@@ -435,7 +435,7 @@ Las acciones de escritura requieren derechos de administrador; las entradas se v
 
 Las funciones sin verificar, con pasos de prueba, figuran en [EXPERIMENTELL.md](EXPERIMENTELL.md) (alemán).
 
-- **El volumen mensual (desde 2.3.6, experimental)** se cuenta a partir de los contadores totales TR-064 de la caja. Si la caja se reinicia, falta el tráfico desde la última consulta; son valores mínimos y pueden diferir del contador en línea de la caja. El primer mes registrado está incompleto.
+- **El volumen mensual (desde 2.3.6, verificado desde 2.3.7)** se cuenta a partir de los contadores totales TR-064 de la caja. Si la caja se reinicia, falta el tráfico desde la última consulta; son valores mínimos y pueden diferir del contador en línea de la caja. El primer mes registrado está incompleto.
 - **Los switches simples (no gestionados)** son invisibles para la FRITZ!Box. La detección automática solo encuentra nodos con varias conexiones por cable en los datos mesh; añade los demás en «Switches propios». Desde 2.3.6, una detección errónea se puede desmarcar en la ventana de detalles.
 - **«Eliminar todas las conexiones no utilizadas» (desde 2.0.2):** TR-064 no tiene una acción para ello; la integración usa la interfaz REST de la interfaz web. La petición se observó en una FRITZ!Box 5690 Pro real; verificado desde 2.3.2.
 - **«Perdido» (desde 2.0.2)** se basa en la hora «última conexión» que la propia integración registra; sin ella un dispositivo nunca está perdido. Probado solo con datos de prueba.
@@ -473,6 +473,12 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.3.7 – comentarios evaluados: cuatro funciones verificadas
+
+- **Verificadas (ya no experimentales):** detección de switch con «no es un switch», invertir filtros, volumen mensual (sensores «Descarga/Subida este mes»), sesión web reutilizada. Base: comentarios «funciona» para 2.3.6 sin informe de error abierto; el único informe sobre la detección de switch (2.3.2) quedó atendido con «no es un switch» en 2.3.6.
+- **Cambiado:** Ya no queda ninguna función experimental; la lista en los ajustes de la tarjeta desaparece, «Dar opinión» y «Proponer un deseo» se mantienen.
+- Aún no probado en una FRITZ!Box real ni en un Home Assistant en funcionamiento.
 
 ### 2.3.6 – comentarios aplicados: invertir filtros, volumen mensual, «no es un switch»
 

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1c59654d51659f370e8ab1158f9f2a7fcae91cf25c66ced617bd8688ede4941d
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 057b0ce5a57c9218999c7c887ef4812062b4d65a8cdc4b5291926a02be161145
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.3.6"
+VERSION: Final = "2.3.7"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -260,9 +260,4 @@ ATTR_SWITCH_ID: Final = "switch_id"
 
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
-EXPERIMENTAL_FEATURES: Final = {
-    "web_session": "2.1.0",
-    "switch_detection": "2.3.6",
-    "filter_invert": "2.3.6",
-    "volume_month": "2.3.6",
-}
+EXPERIMENTAL_FEATURES: Final = {}

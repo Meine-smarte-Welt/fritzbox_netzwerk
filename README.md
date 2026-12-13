@@ -20,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.3.6-blue)
+![Version](https://img.shields.io/badge/Version-2.3.7-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -280,7 +280,7 @@ spart die Aufrufe vollständig.
 | `sensor.<name>_externe_ip` | IPv4-Adresse | Aktuelle öffentliche IP der Internetverbindung |
 | `sensor.<name>_externe_ipv6` | IPv6-Adresse | Öffentliche IPv6-Adresse der Box; Attribute `prefix`, `prefix_length` (seit 2.1.0) |
 | `sensor.<name>_online_seit` | Zeitstempel | Seit wann die aktuelle Internetverbindung steht |
-| `sensor.<name>_download_diesen_monat` | Datenmenge (GB) | Download der Internetverbindung im laufenden Monat, aus den TR-064-Zählern der Box; Attribute `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (experimentell, seit 2.3.6) |
+| `sensor.<name>_download_diesen_monat` | Datenmenge (GB) | Download der Internetverbindung im laufenden Monat, aus den TR-064-Zählern der Box; Attribute `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (geprüft seit 2.3.7) |
 | `sensor.<name>_upload_diesen_monat` | Datenmenge (GB) | Upload im laufenden Monat, wie oben (experimentell, seit 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Verbunden/Nicht verbunden | Hat die FRITZ!Box aktuell eine Internetverbindung aufgebaut? |
 
@@ -865,7 +865,7 @@ unter *Filter-Buttons* den *Standardfilter beim Laden* um bzw. setzt im YAML
 `default_filter: alle`. Ist der Button des Standardfilters ausgeblendet, fällt die Karte auf
 *Alle* zurück.
 
-Seit 2.3.6 (experimentell) kehrt ein zweiter Klick auf einen aktiven Filter ihn um: „Gast“ wird
+Seit 2.3.6 (geprüft seit 2.3.7) kehrt ein zweiter Klick auf einen aktiven Filter ihn um: „Gast“ wird
 zu „nicht Gast“, „Feste IP“ zu „nicht Feste IP“. Das geht bei Gast, Gesperrt, Update, Feste IP,
 VPN, Neu und Verloren; „Alle“, „Aktiv“, „Inaktiv“ und „Lange offline“ haben schon ihr Gegenstück.
 Ein dritter Klick hebt die Umkehr auf. Mit „Ansicht merken“ bleibt die Umkehr gespeichert.
@@ -1884,7 +1884,7 @@ language: nl   # "" = automatisch, sonst de | en | nl
 
 Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENTELL.md).
 
-- **Datenmenge pro Monat (seit 2.3.6, experimentell)** zählt aus den TR-064-Gesamtzählern der Box. Startet die Box neu, fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte und können vom Online-Zähler der Box abweichen. Der erste erfasste Monat ist unvollständig.
+- **Datenmenge pro Monat (seit 2.3.6, geprüft seit 2.3.7)** zählt aus den TR-064-Gesamtzählern der Box. Startet die Box neu, fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte und können vom Online-Zähler der Box abweichen. Der erste erfasste Monat ist unvollständig.
 - **Einfache (nicht verwaltete) Switches** sieht die FRITZ!Box nicht. Die automatische Erkennung findet nur Knoten mit mehreren Kabelverbindungen in den Mesh-Daten; alles andere legst du unter „Eigene Switches“ an. Fehlerkennungen lassen sich seit 2.3.6 im Geräte-Popup abwählen.
 - **„Alle ungenutzten Verbindungen entfernen“ (seit 2.0.2).** TR-064 kennt keine Aktion dafür. Die Integration nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8). Die Anfrage wurde an einer FRITZ!Box 5690 Pro im Browser beobachtet; die Funktion gilt seit 2.3.2 als geprüft. Ältere FRITZ!OS-Stände kennen die Route womöglich nicht – dann wird nichts geändert und der Fehler gemeldet.
 - **„Verloren“ (seit 2.0.2)** beruht auf dem von der Integration selbst geschriebenen Zeitpunkt „zuletzt online“; Geräte ohne diesen Zeitpunkt gelten nie als verloren. Nur gegen Testdaten geprüft.
@@ -1953,7 +1953,7 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `c2a16d03ab03664b8983879db31edec64dd74e045ccbaf2bbc29260ad6b9dfc9` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `ee64c752a4d61e33db0c2963839e7efb2af7a99de849f83f2de46ea03efe377c` |
 | `custom_components/fritzbox_netzwerk/strings.json` | `ac7eaf985b82eef058db5617c6f644e91765d82e2d985edada02776726538168` |
 | `custom_components/fritzbox_netzwerk/translations/de.json` | `3265aeed7306f3b04ebaac26319eb64bd07a3c122606a8d9f901123a745663be` |
 | `custom_components/fritzbox_netzwerk/translations/en.json` | `3090e67cca46cdfd80a588b01358fbbcbce80f490a8140ee6e93dfef9c11d5be` |
@@ -1995,6 +1995,12 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.3.7 – Rückmeldungen ausgewertet: vier Funktionen geprüft
+
+- **Geprüft (nicht mehr experimentell):** Switch-Erkennung mit „kein Switch“, Filter umkehren, Datenmenge pro Monat (Sensoren „Download/Upload diesen Monat“), wiederverwendete Web-Sitzung. Grundlage: Rückmeldungen „funktioniert“ zu 2.3.6 ohne offene Fehlermeldung; die einzelne Fehlermeldung zur Switch-Erkennung (2.3.2) ist durch die Abwahl „kein Switch“ aus 2.3.6 behoben.
+- **Geändert:** Es gibt jetzt keine experimentelle Funktion mehr; die Liste in den Karten-Einstellungen entfällt, „Rückmeldung geben“ und „Wunsch vorschlagen“ bleiben.
+- Noch nicht an einer echten FRITZ!Box oder einem laufenden Home Assistant erprobt.
 
 ### 2.3.6 – Rückmeldungen umgesetzt: Filter umkehren, Datenmenge pro Monat, „kein Switch“
 

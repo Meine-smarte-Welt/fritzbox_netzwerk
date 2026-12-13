@@ -14,7 +14,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.3.6-blue)
+![Version](https://img.shields.io/badge/Version-2.3.7-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -193,7 +193,7 @@ Via *Configureren* bij de integratie:
 | `sensor.<name>_externe_ip` | IPv4-adres | Actueel publiek IP |
 | `sensor.<name>_externe_ipv6` | IPv6-adres | Openbaar IPv6-adres van de box; attributen `prefix`, `prefix_length` (sinds 2.1.0) |
 | `sensor.<name>_online_seit` | Tijdstempel | Sinds wanneer de verbinding actief is |
-| `sensor.<name>_download_diesen_monat` | Datahoeveelheid (GB) | Internetdownload in de lopende maand, uit de TR-064-tellers van de box; attributen `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (experimenteel, sinds 2.3.6) |
+| `sensor.<name>_download_diesen_monat` | Datahoeveelheid (GB) | Internetdownload in de lopende maand, uit de TR-064-tellers van de box; attributen `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (gecontroleerd sinds 2.3.7) |
 | `sensor.<name>_upload_diesen_monat` | Datahoeveelheid (GB) | Upload in de lopende maand, zoals hierboven (experimenteel, sinds 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Verbonden/Niet verbonden | Is de box online? |
 
@@ -453,7 +453,7 @@ Schrijfacties vereisen beheerdersrechten; invoer wordt in de backend gecontrolee
 
 Ongeteste functies met teststappen staan in [EXPERIMENTELL.md](EXPERIMENTELL.md) (Duits).
 
-- **Datahoeveelheid per maand (sinds 2.3.6, experimenteel)** wordt geteld uit de TR-064-totaaltellers van de box. Herstart de box, dan ontbreekt het verkeer sinds de laatste opvraging; de waarden zijn minimumwaarden en kunnen afwijken van de eigen onlineteller van de box. De eerste maand is onvolledig.
+- **Datahoeveelheid per maand (sinds 2.3.6, gecontroleerd sinds 2.3.7)** wordt geteld uit de TR-064-totaaltellers van de box. Herstart de box, dan ontbreekt het verkeer sinds de laatste opvraging; de waarden zijn minimumwaarden en kunnen afwijken van de eigen onlineteller van de box. De eerste maand is onvolledig.
 - **Eenvoudige (onbeheerde) switches** zijn onzichtbaar voor de FRITZ!Box. De automatische herkenning vindt alleen knooppunten met meerdere kabelverbindingen in de meshgegevens; voeg andere toe onder „Eigen switches”. Sinds 2.3.6 kun je foutieve herkenningen in het detailvenster uitvinken.
 - **Notification Center (sinds 2.0.0)** is alleen getest tegen een gesimuleerde gebeurtenisbus, niet tegen een echt Notification Center of echte hardware; de schakelaars bestaan alleen in het dialoogvenster Configureren, niet in de kaart, zie [Notification Center](#notification-center-optioneel).
 - **„Alle ongebruikte verbindingen verwijderen” (sinds 2.0.2):** TR-064 heeft daarvoor geen actie; de integratie gebruikt de REST-interface van de webinterface. Het verzoek is op een echte FRITZ!Box 5690 Pro waargenomen; getest sinds 2.3.2.
@@ -491,6 +491,12 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.3.7 – feedback beoordeeld: vier functies gecontroleerd
+
+- **Gecontroleerd (niet meer experimenteel):** switch-herkenning met „geen switch”, filters omkeren, datahoeveelheid per maand (sensoren „Download/Upload deze maand”), hergebruikte websessie. Basis: „werkt”-feedback bij 2.3.6 zonder openstaande foutmelding; de enige foutmelding over switch-herkenning (2.3.2) is met „geen switch” in 2.3.6 opgevangen.
+- **Gewijzigd:** Er is geen experimentele functie meer; de lijst in de kaartinstellingen vervalt, „Feedback geven” en „Wens indienen” blijven.
+- Nog niet getest op een echte FRITZ!Box of een draaiende Home Assistant.
 
 ### 2.3.6 – feedback verwerkt: filters omkeren, datahoeveelheid per maand, „geen switch”
 

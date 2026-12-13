@@ -14,7 +14,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.3.6-blue)
+![Version](https://img.shields.io/badge/Version-2.3.7-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -193,7 +193,7 @@ Via *Configure* on the integration:
 | `sensor.<name>_externe_ip` | IPv4 address | Current public IP |
 | `sensor.<name>_externe_ipv6` | IPv6 address | Public IPv6 address of the box; attributes `prefix`, `prefix_length` (since 2.1.0) |
 | `sensor.<name>_online_seit` | Timestamp | Since when the connection is up |
-| `sensor.<name>_download_diesen_monat` | Data size (GB) | Internet download in the current month, from the box's TR-064 counters; attributes `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (experimental, since 2.3.6) |
+| `sensor.<name>_download_diesen_monat` | Data size (GB) | Internet download in the current month, from the box's TR-064 counters; attributes `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (verified since 2.3.7) |
 | `sensor.<name>_upload_diesen_monat` | Data size (GB) | Upload in the current month, as above (experimental, since 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Connected/Not connected | Is the box online? |
 
@@ -451,7 +451,7 @@ Write actions need administrator rights; inputs are validated in the backend; te
 
 Unverified features with test steps are listed in [EXPERIMENTELL.md](EXPERIMENTELL.md) (German).
 
-- **Monthly data volume (since 2.3.6, experimental)** is counted from the box's TR-064 total counters. If the box restarts, traffic since the last poll is missing; values are minimums and may differ from the box's own online counter. The first recorded month is incomplete.
+- **Monthly data volume (since 2.3.6, verified since 2.3.7)** is counted from the box's TR-064 total counters. If the box restarts, traffic since the last poll is missing; values are minimums and may differ from the box's own online counter. The first recorded month is incomplete.
 - **Simple (unmanaged) switches** are invisible to the FRITZ!Box. Automatic detection only finds nodes with several wired links in the mesh data; add others under “Own switches”. Since 2.3.6, false detections can be unticked in the device popup.
 - **“Remove all unused connections” (since 2.0.2):** TR-064 has no action for it; the integration uses the web UI's REST interface. The request was observed on a real FRITZ!Box 5690 Pro; confirmed since 2.3.2.
 - **“Lost” (since 2.0.2)** is based on the “last online” time the integration records itself; devices without it are never lost. Tested against test data only.
@@ -489,6 +489,12 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.3.7 – feedback reviewed: four features verified
+
+- **Verified (no longer experimental):** switch detection with “not a switch”, invert filters, monthly data volume (sensors “Download/Upload this month”), reused web session. Basis: “works” feedback for 2.3.6 with no open error report; the single error report on switch detection (2.3.2) was addressed by the “not a switch” option in 2.3.6.
+- **Changed:** No experimental feature is left; the list in the card settings is gone, while “Give feedback” and “Suggest a wish” stay.
+- Not yet tested on a real FRITZ!Box or a running Home Assistant.
 
 ### 2.3.6 – feedback implemented: invert filters, monthly data volume, “not a switch”
 

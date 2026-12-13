@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ded9f1af338bfb6470dc1b4cf3349495fc60d5159d6e2f0f17fb934abec7e4d0
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 280c8cf41866938105734e1ea4303b5feb04ee96c2242ade7f08db9ba710a095
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.3.6";
+const FBN_VERSION = "2.3.7";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -1502,12 +1502,7 @@ function mswEinstellungen(info) {
 const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
-const EXPERIMENTAL = [
-  { key: "web_session", where: "background", since: "2.1.0", icon: "mdi:key-chain", label: { de: "Wiederverwendete Web-Sitzung", en: "Reused web session", nl: "Hergebruikte websessie" } },
-  { key: "switch_detection", where: "mesh popup", since: "2.3.6", icon: "mdi:switch", label: { de: "Switch-Erkennung („kein Switch“ abwählbar)", en: "Switch detection (untick “not a switch”)", nl: "Switch-herkenning („geen switch” uit te vinken)" } },
-  { key: "filter_invert", where: "filter bar", since: "2.3.6", icon: "mdi:filter-remove-outline", label: { de: "Filter umkehren (zweiter Klick)", en: "Invert filter (second click)", nl: "Filter omkeren (tweede klik)" } },
-  { key: "volume_month", where: "sensors", since: "2.3.6", icon: "mdi:swap-vertical", label: { de: "Download/Upload diesen Monat (Sensoren)", en: "Download/upload this month (sensors)", nl: "Download/upload deze maand (sensoren)" } },
-];
+const EXPERIMENTAL = [];
 
 class FritzboxNetzwerkCard extends HTMLElement {
   constructor() {
@@ -6160,8 +6155,11 @@ class FritzboxNetzwerkCard extends HTMLElement {
         <p class="fbn-om-hint">${escapeHtml(this._t("exp.call", { n: EXPERIMENTAL.length }))}</p>
         <div data-msw-settings></div>
       </div>`;
-    const list = this._accordion("experimental", "mdi:flask-outline", this._t("exp.title"), String(EXPERIMENTAL.length), body, "", true);
-    return `${call}${list}<div class="fbn-msw-welt" data-msw-welt></div>`;
+    // Ohne experimentelle Funktionen entfällt die Liste; Rückmeldung und „Meine smarte Welt“ bleiben.
+    const list = EXPERIMENTAL.length
+      ? this._accordion("experimental", "mdi:flask-outline", this._t("exp.title"), String(EXPERIMENTAL.length), body, "", true)
+      : "";
+    return `${EXPERIMENTAL.length ? call : `<div data-msw-settings></div>`}${list}<div class="fbn-msw-welt" data-msw-welt></div>`;
   }
 
   _switchAccordion(mesh) {
