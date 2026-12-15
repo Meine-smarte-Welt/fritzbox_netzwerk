@@ -1536,6 +1536,79 @@ oder eines seiner Kinder gehängt werden.
 die Geräte dahinter zeigt die Karte dann als „WLAN (Access Point)“ statt „LAN“. Im Detail-Popup
 gibt es dafür unter „Mesh-Zuordnung“ den Haken „Ist ein WLAN-Access-Point“.
 
+#### WLAN-Daten von externen Access Points (z. B. OpenWrt)
+
+Seit Version 2.4.0 können externe WLAN-Access-Points mit
+`set_mesh_ap` gekennzeichnet werden.
+
+Mit `set_mesh_parent` lassen sich zusätzlich folgende
+Informationen übergeben:
+
+- `band`: WLAN-Band (2.4, 5 oder 6 GHz)
+- `link_mbit`: TX-Linkrate in Mbit/s
+- `source`: Datenquelle, beispielsweise OpenWrt
+
+Die Informationen können über eine Home-Assistant-Automation
+aus einer anderen Integration übernommen werden.
+
+#### Beispiel: OpenWrt-Clients synchronisieren
+
+Voraussetzung ist ein Sensor `sensor.openwrt_wlan_clients`,
+dessen Attribut `clients` die MAC-Adresse, das WLAN-Band
+und die TX-Linkrate enthält.
+
+```yaml
+alias: OpenWrt - Mesh-Synchronisierung
+description: Überträgt WLAN-Daten an die FRITZ!Box-Netzwerkintegration
+
+triggers:
+  - trigger: state
+    entity_id: sensor.openwrt_wlan_clients
+
+actions:
+  - variables:
+      clients: >-
+        {{ state_attr('sensor.openwrt_wlan_clients', 'clients')
+           | default([], true) }}
+
+  - repeat:
+      for_each: "{{ clients }}"
+      sequence:
+        - variables:
+            client_mac: "{{ repeat.item.mac }}"
+            client_band: >-
+              {{ repeat.item.band | replace(' GHz', '') | trim }}
+            client_speed: >-
+              {{ (repeat.item.tx_rate | float(0) / 1000) | round(1) }}
+
+        - action: fritzbox_netzwerk.set_mesh_parent
+          data:
+            child: "{{ client_mac }}"
+            parent: "B8:EC:A3:DC:7A:18"
+            band: "{{ client_band }}"
+            link_mbit: "{{ client_speed }}"
+            source: "OpenWrt"
+
+mode: queued
+max: 10
+```
+
+Die MAC-Adresse `B8:EC:A3:DC:7A:18` muss durch die
+MAC-Adresse des eigenen Access Points ersetzt werden.
+
+Der Access Point muss zusätzlich über `set_mesh_ap`
+oder das Geräte-Popup als WLAN-Access-Point markiert sein.
+
+**Hinweise:**
+
+- Alle zusätzlichen Parameter sind optional.
+- Die TX-Linkrate wird im Beispiel von kbit/s in Mbit/s umgerechnet.
+- Die Automation aktualisiert aktuell verbundene Clients.
+- Entfernte Clients werden in diesem vereinfachten Beispiel
+  nicht automatisch zurückgesetzt.
+- Die FRITZ!Box-Konfiguration wird nicht verändert.
+- Auch andere Access Points können diese Schnittstelle verwenden.
+
 ### `fritzbox_netzwerk.mark_devices_reserved`
 
 Markiert alle Geräte, deren IP-Adresse zu einem Muster passt, auf einmal als „reserviert“ (oder hebt
