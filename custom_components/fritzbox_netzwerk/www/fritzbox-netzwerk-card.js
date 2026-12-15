@@ -3463,6 +3463,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
 
     // Geräte den Stationen zuordnen. Die Box selbst und Repeater sind keine "Geräte" in den Wolken.
     const kindOf = (host) => {
+      if (host.via_ap) return "WLAN";
       const t = String(host.link_type || "").toUpperCase();
       if (t === "WLAN" || t === "LAN") return t;
       if (host.connection === "wlan") return "WLAN";
@@ -3681,7 +3682,8 @@ class FritzboxNetzwerkCard extends HTMLElement {
       if (kindOf(h) === "LAN") parts.push("LAN");
       if (h.band) parts.push(`${h.band} GHz`);
       parts.push(h.link_mbit != null && Number(h.link_mbit) > 0 ? rateText(h.link_mbit) : "—");
-      if (h.manual_parent) parts.push(this._t("mm.pinned"));
+      // Hat der Nutzer eine Quelle angegeben (set_mesh_parent: source), steht sie statt "manuell" da.
+      if (h.manual_parent) parts.push(h.manual_source || this._t("mm.pinned"));
       if (h.port) parts.push(`Port ${h.port}`);
       return parts.join(" · ");
     };
@@ -6103,7 +6105,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         <select class="fbn-assign-select" aria-label="${t("assign.parent")}">
           <option value=""${info.current ? "" : " selected"}>${t("assign.auto")}</option>${opts}
         </select>
-        ${host.manual_parent ? `<div class="fbn-hint">${t("mm.pinned")}</div>` : ""}
+        ${host.manual_parent ? `<div class="fbn-hint">${escapeHtml(host.manual_source || t("mm.pinned"))}</div>` : ""}
         ${hubBox}
         ${apBox}
         <span data-msw="mesh_assign"></span>

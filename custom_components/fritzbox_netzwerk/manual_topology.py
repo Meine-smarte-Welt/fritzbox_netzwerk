@@ -36,7 +36,13 @@ STORAGE_VERSION = 1
 
 # Felder, in denen ein Geraet seine automatisch erkannte Zuordnung ablegt, damit sie sich
 # nach dem Aufheben einer manuellen Zuordnung ohne neue Abfrage wiederherstellen laesst.
-_AUTO_FIELDS = (("via_id", "auto_via_id"), ("connected_via", "auto_connected_via"), ("link_mbit", "auto_link_mbit"))
+_AUTO_FIELDS = (
+    ("via_id", "auto_via_id"),
+    ("connected_via", "auto_connected_via"),
+    ("link_mbit", "auto_link_mbit"),
+    ("band", "auto_band"),
+)
+MAX_SOURCE = 40
 
 
 def _clean_ref(value: Any) -> str:
@@ -58,7 +64,24 @@ def new_virtual_id() -> str:
 
 
 def empty_overrides() -> dict[str, Any]:
-    return {"parents": {}, "hubs": [], "virtual": [], "ports": {}, "not_hubs": [], "aps": []}
+    return {"parents": {}, "parent_meta": {}, "hubs": [], "virtual": [], "ports": {}, "not_hubs": [], "aps": []}
+
+
+def clean_meta(band: Any = None, source: Any = None, link_mbit: Any = None) -> dict[str, Any]:
+    """Bereinigt die optionalen Angaben zu einer manuellen Zuordnung (Band, Quelle, Linkrate).
+
+    Unbrauchbare oder leere Werte entfallen; ist nichts uebrig, ist das Ergebnis leer.
+    """
+    meta: dict[str, Any] = {}
+    band_text = str(band or "").strip()
+    if band_text in ("2.4", "5", "6"):
+        meta["band"] = band_text
+    source_text = clean_text(source, MAX_SOURCE)
+    if source_text:
+        meta["source"] = source_text
+    if isinstance(link_mbit, (int, float)) and not isinstance(link_mbit, bool) and 0 <= link_mbit <= 100000:
+        meta["link_mbit"] = float(link_mbit)
+    return meta
 
 
 def load_overrides(stored: Any) -> dict[str, Any]:
@@ -72,6 +95,15 @@ def load_overrides(stored: Any) -> dict[str, Any]:
             c, p = _clean_ref(child), _clean_ref(parent)
             if c and p and c != ROOT_REF and c != p:
                 result["parents"][c] = p
+    # 2.4.x: optionale Angaben (Band, Quelle, Linkrate) zu einer manuellen Zuordnung.
+    parent_meta = stored.get("parent_meta")
+    if isinstance(parent_meta, dict):
+        for child, meta in list(parent_meta.items())[:MAX_ENTRIES]:
+            ref = _clean_ref(child)
+            if ref and ref in result["parents"] and isinstance(meta, dict):
+                cleaned = clean_meta(meta.get("band"), meta.get("source"), meta.get("link_mbit"))
+                if cleaned:
+                    result["parent_meta"][ref] = cleaned
     hubs = stored.get("hubs")
     if isinstance(hubs, list):
         for item in hubs[:MAX_ENTRIES]:
@@ -113,6 +145,7 @@ def load_overrides(stored: Any) -> dict[str, Any]:
 def dump_overrides(overrides: dict[str, Any]) -> dict[str, Any]:
     return {
         "parents": dict(overrides.get("parents", {})),
+        "parent_meta": {ref: dict(meta) for ref, meta in overrides.get("parent_meta", {}).items()},
         "hubs": list(overrides.get("hubs", [])),
         "virtual": [dict(item) for item in overrides.get("virtual", [])],
         "ports": dict(overrides.get("ports", {})),
@@ -252,6 +285,7 @@ def _restore_auto(hosts: list[dict[str, Any]]) -> None:
             if backup in host:
                 host[field] = host.pop(backup)
         host.pop("manual_parent", None)
+        host.pop("manual_source", None)
 
 
 def would_cycle(members: list[dict[str, Any]], child: str, parent: str) -> bool:
@@ -346,6 +380,7 @@ def apply_manual_topology(
         switch.pop("manual_parent", None)
 
     parents: dict[str, str] = overrides.get("parents", {})
+    parent_meta: dict[str, dict[str, Any]] = overrides.get("parent_meta", {})
     if not parents:
         _mark_access_points(hosts, effective, list(overrides.get("aps", [])))
         return effective
@@ -384,6 +419,14 @@ def apply_manual_topology(
             host.update({"via_id": via_id, "connected_via": via_name, "manual_parent": True})
             if host.get("auto_via_id") != via_id or host.get("auto_connected_via") != via_name:
                 host["link_mbit"] = None
+            # Angaben des Nutzers (z. B. von einem Access Point) haben Vorrang vor der Box.
+            meta = parent_meta.get(child_key) or {}
+            if meta.get("band"):
+                host["band"] = meta["band"]
+            if meta.get("link_mbit") is not None:
+                host["link_mbit"] = meta["link_mbit"]
+            if meta.get("source"):
+                host["manual_source"] = meta["source"]
         if switch is not None:
             switch.update(
                 {

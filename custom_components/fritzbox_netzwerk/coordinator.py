@@ -120,6 +120,7 @@ from .manual_topology import (
     new_virtual_id,
     apply_manual_topology,
     dump_overrides,
+    clean_meta,
     empty_overrides,
     load_overrides,
     would_cycle,
@@ -2903,10 +2904,20 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return str(member.get("ref") or key)
         return key
 
-    async def async_set_mesh_parent(self, child: Any, parent: Any = None) -> dict[str, Any]:
+    async def async_set_mesh_parent(
+        self,
+        child: Any,
+        parent: Any = None,
+        *,
+        band: Any = None,
+        source: Any = None,
+        link_mbit: Any = None,
+    ) -> dict[str, Any]:
         """Haengt ein Geraet unter eine Station der Mesh-Gruppe; ohne ``parent`` wieder automatisch.
 
-        Nur in Home Assistant gespeichert - die FRITZ!Box wird nicht veraendert.
+        Nur in Home Assistant gespeichert - die FRITZ!Box wird nicht veraendert. Optional lassen
+        sich ``band`` (2.4/5/6), ``link_mbit`` und ``source`` (Kurzname, z. B. eines Access Points)
+        angeben; sie ueberschreiben, was die Box ueber die Verbindung meldet.
         """
         child_ref = self._resolve_ref(child)
         if not child_ref or child_ref == "box":
@@ -2914,6 +2925,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         parent_text = str(parent or "").strip()
         if not parent_text:
             self._topology["parents"].pop(child_ref, None)
+            self._topology["parent_meta"].pop(child_ref, None)
             self._save_topology()
             self._publish_topology()
             return {"child": child_ref, "parent": None}
@@ -2930,9 +2942,15 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if len(self._topology["parents"]) >= 500 and child_ref not in self._topology["parents"]:
             raise HomeAssistantError("Zu viele manuelle Zuordnungen (Grenze: 500)")
         self._topology["parents"][child_ref] = parent_ref
+        # Ohne Angaben (z. B. Ziehen in der Karte) entfallen fruehere Angaben zu diesem Geraet.
+        meta = clean_meta(band, source, link_mbit)
+        if meta:
+            self._topology["parent_meta"][child_ref] = meta
+        else:
+            self._topology["parent_meta"].pop(child_ref, None)
         self._save_topology()
         self._publish_topology()
-        return {"child": child_ref, "parent": parent_ref}
+        return {"child": child_ref, "parent": parent_ref, **meta}
 
     async def async_set_mesh_hub(self, mac: Any, enabled: bool) -> dict[str, Any]:
         """Erklaert ein Geraet zur Zwischenstation (Switch, kaskadierte FRITZ!Box) oder nimmt es zurueck."""

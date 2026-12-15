@@ -659,6 +659,18 @@
           "name": "Doel",
           "description": "MAC-adres of mesh-ID van het doelstation; \"box\" staat voor de FRITZ!Box. Leeg = automatisch."
         },
+        "band": {
+          "name": "Frequentieband",
+          "description": "Radioband van de verbinding (2.4, 5 of 6 GHz) als de box die niet kent, bijv. gemeld door een access point. Alleen met een doel."
+        },
+        "link_mbit": {
+          "name": "Linksnelheid (Mbit/s)",
+          "description": "Verbindingssnelheid in Mbit/s als de box die niet kent. Alleen met een doel."
+        },
+        "source": {
+          "name": "Bron",
+          "description": "Korte naam van de bron (bijv. OpenWrt); de kaart toont die in plaats van „handmatig”. Alleen met een doel."
+        },
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
           "description": "Alleen nodig als meerdere FRITZ!Boxen zijn ingesteld."

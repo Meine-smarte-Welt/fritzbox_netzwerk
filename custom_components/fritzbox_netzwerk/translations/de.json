@@ -659,6 +659,18 @@
           "name": "Ziel",
           "description": "MAC-Adresse oder Mesh-Kennung der Zielstation; „box“ steht für die FRITZ!Box. Leer = automatisch."
         },
+        "band": {
+          "name": "Frequenzband",
+          "description": "Funkband der Verbindung (2.4, 5 oder 6 GHz), wenn sie die Box nicht kennt, z. B. von einem Access Point gemeldet. Nur mit Ziel."
+        },
+        "link_mbit": {
+          "name": "Linkrate (Mbit/s)",
+          "description": "Verbindungsrate in Mbit/s, wenn sie die Box nicht kennt. Nur mit Ziel."
+        },
+        "source": {
+          "name": "Quelle",
+          "description": "Kurzer Name der Quelle (z. B. OpenWrt); die Karte zeigt ihn statt „manuell“. Nur mit Ziel."
+        },
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
           "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind."

@@ -351,6 +351,29 @@ set_mesh_parent:
       example: "box"
       selector:
         text:
+    band:
+      required: false
+      example: "5"
+      selector:
+        select:
+          options:
+            - "2.4"
+            - "5"
+            - "6"
+    link_mbit:
+      required: false
+      example: 866
+      selector:
+        number:
+          min: 0
+          max: 100000
+          unit_of_measurement: "Mbit/s"
+          mode: box
+    source:
+      required: false
+      example: "OpenWrt"
+      selector:
+        text:
     config_entry:
       required: false
       selector:
