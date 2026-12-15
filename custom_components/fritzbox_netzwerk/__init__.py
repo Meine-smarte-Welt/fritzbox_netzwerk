@@ -190,7 +190,7 @@ SET_MESH_PARENT_SCHEMA = vol.Schema(
         vol.Required(ATTR_CHILD): cv.string,
         vol.Optional(ATTR_PARENT): vol.Any(None, cv.string),
         # 2.4.x, optional: Angaben zur Verbindung, die die Box nicht kennt (z. B. von einem Access Point).
-        vol.Optional(ATTR_BAND): vol.Any(None, vol.In(("2.4", "5", "6"))),
+        vol.Optional(ATTR_BAND): vol.Any(None, vol.All(vol.Coerce(str), vol.In(("2.4", "5", "6")))),
         vol.Optional(ATTR_SOURCE): vol.Any(None, vol.All(cv.string, vol.Length(max=40))),
         vol.Optional(ATTR_LINK_MBIT): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=100000))),
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,

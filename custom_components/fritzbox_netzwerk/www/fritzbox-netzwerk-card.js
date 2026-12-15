@@ -3463,6 +3463,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
 
     // Geräte den Stationen zuordnen. Die Box selbst und Repeater sind keine "Geräte" in den Wolken.
     const kindOf = (host) => {
+      if (host.via_ap) return "WLAN";
       const t = String(host.link_type || "").toUpperCase();
       if (t === "WLAN" || t === "LAN") return t;
       if (host.connection === "wlan") return "WLAN";
