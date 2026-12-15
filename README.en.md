@@ -219,6 +219,7 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 - **Loop protection:** a station cannot be attached below itself or one of its own children.
 - **Reset:** “Automatic” resets one device, **“Reset all”** all manual assignments. Manual ones are marked “manual”.
 - **Services:** `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (administrators only).
+- **Optional details:** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit` and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
 
 **Device photos.** The device popup has a **“Photo”** section (upload/remove for administrators only). The browser scales the image to at most 320 px (longest edge) and sends a JPEG; the server re-encodes it and strips EXIF/GPS. On Android and iOS/iPadOS there is also a **“Camera”** button that opens the device's camera app (`<input type="file" capture>`) – this works over **http and https** because the page needs no camera access of its own. On desktop there is only **“Upload”**. Stored in `<config>/fritzbox_netzwerk/images/<entry_id>/<mac>.jpg`.
 

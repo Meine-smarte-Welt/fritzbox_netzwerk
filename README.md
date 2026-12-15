@@ -1510,6 +1510,21 @@ data:
 Seit 2.3.0 gibt es dazu `add_mesh_switch` (`name`), `remove_mesh_switch` (`switch_id`) und
 `set_mesh_port` (`child`, `port`; leer entfernt die Angabe).
 
+`set_mesh_parent` nimmt zusätzlich optional `band` (`2.4`, `5`, `6`), `link_mbit` und `source` (Kurzname, z. B. `OpenWrt`) an.
+Damit lassen sich Angaben eintragen, die die FRITZ!Box nicht kennt, etwa von einem Access Point gemeldet. Sie ersetzen
+Band und Linkrate des Geräts, die Karte zeigt die Quelle statt „manuell“. Ohne diese Angaben (auch beim Ziehen in der
+Karte) gelten wieder die Werte der Box; „Automatisch“ löscht sie.
+
+```yaml
+action: fritzbox_netzwerk.set_mesh_parent
+data:
+  child: "3C:A6:F6:00:11:22"
+  parent: "b8eca3dc7a18"   # Access Point, der als Zwischenstation angelegt ist
+  band: "5"
+  link_mbit: 866
+  source: "OpenWrt"
+```
+
 `set_mesh_hub` (`mac`, `enabled`) macht ein Gerät zur Zwischenstation oder nimmt es zurück.
 Seit 2.3.6 wirkt `enabled: false` auch bei einem automatisch erkannten Switch: Er gilt dann als
 „kein Switch“, bis `enabled: true` die Erkennung wieder einschaltet;

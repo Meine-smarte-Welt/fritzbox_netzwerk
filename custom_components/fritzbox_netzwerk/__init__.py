@@ -36,11 +36,14 @@ from .connection import create_connection
 from .const import (
     IMAGES_DIRNAME,
     USER_DATA_DIRNAME,
+    ATTR_BAND,
     ATTR_BLOCKED_PARAM,
     ATTR_CONFIG_ENTRY,
     ATTR_DRY_RUN,
     ATTR_IP_FILTER,
+    ATTR_LINK_MBIT,
     ATTR_SERVICE,
+    ATTR_SOURCE,
     SERVICE_MARK_RESERVED,
     SERVICE_REMOVE_UNUSED,
     ATTR_CHILD,
@@ -186,6 +189,10 @@ SET_MESH_PARENT_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_CHILD): cv.string,
         vol.Optional(ATTR_PARENT): vol.Any(None, cv.string),
+        # 2.4.x, optional: Angaben zur Verbindung, die die Box nicht kennt (z. B. von einem Access Point).
+        vol.Optional(ATTR_BAND): vol.Any(None, vol.In(("2.4", "5", "6"))),
+        vol.Optional(ATTR_SOURCE): vol.Any(None, vol.All(cv.string, vol.Length(max=40))),
+        vol.Optional(ATTR_LINK_MBIT): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=100000))),
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
     }
 )
@@ -792,7 +799,11 @@ def _async_register_services(hass: HomeAssistant) -> None:
     async def _handle_set_mesh_parent(call: ServiceCall) -> dict[str, Any]:
         """Haengt ein Geraet unter eine Station der Mesh-Gruppe (nur in Home Assistant gespeichert)."""
         return await _resolve_coordinator(call.data).async_set_mesh_parent(
-            call.data[ATTR_CHILD], call.data.get(ATTR_PARENT)
+            call.data[ATTR_CHILD],
+            call.data.get(ATTR_PARENT),
+            band=call.data.get(ATTR_BAND),
+            source=call.data.get(ATTR_SOURCE),
+            link_mbit=call.data.get(ATTR_LINK_MBIT),
         )
 
     async def _handle_set_mesh_hub(call: ServiceCall) -> dict[str, Any]:

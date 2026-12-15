@@ -659,6 +659,18 @@
           "name": "Target",
           "description": "MAC address or mesh ID of the target station; \"box\" stands for the FRITZ!Box. Empty = automatic."
         },
+        "band": {
+          "name": "Band",
+          "description": "Radio band of the connection (2.4, 5 or 6 GHz) when the box does not know it, e.g. reported by an access point. Only together with a target."
+        },
+        "link_mbit": {
+          "name": "Link rate (Mbit/s)",
+          "description": "Connection rate in Mbit/s when the box does not know it. Only together with a target."
+        },
+        "source": {
+          "name": "Source",
+          "description": "Short name of the source (e.g. OpenWrt); the card shows it instead of “manual”. Only together with a target."
+        },
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
           "description": "Only needed if several FRITZ!Boxes are set up."
