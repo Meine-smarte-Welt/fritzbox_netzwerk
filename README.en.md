@@ -221,6 +221,79 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 - **Services:** `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (administrators only).
 - **Optional details:** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit` and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
 
+#### WLAN metadata from external access points (e.g. OpenWrt)
+
+Since version 2.4.0, external WLAN access points can be marked
+using `set_mesh_ap`.
+
+The extended `set_mesh_parent` service allows additional
+connection metadata to be provided:
+
+- `band`: WLAN frequency band (2.4, 5 or 6 GHz)
+- `link_mbit`: TX link rate in Mbit/s
+- `source`: Data source, for example OpenWrt
+
+This information can be supplied by a Home Assistant automation
+using data from another integration.
+
+##### Example: Synchronizing OpenWrt WLAN clients
+
+This example requires a sensor named `sensor.openwrt_wlan_clients`
+with a `clients` attribute containing the MAC address, WLAN band
+and TX link rate of each connected client.
+
+```yaml
+alias: OpenWrt - Mesh Client Synchronization
+description: Synchronize OpenWrt WLAN clients with FRITZ!Box Netzwerk
+
+triggers:
+  - trigger: state
+    entity_id: sensor.openwrt_wlan_clients
+
+actions:
+  - variables:
+      clients: >-
+        {{ state_attr('sensor.openwrt_wlan_clients', 'clients')
+           | default([], true) }}
+
+  - repeat:
+      for_each: "{{ clients }}"
+      sequence:
+        - variables:
+            client_mac: "{{ repeat.item.mac }}"
+            client_band: >-
+              {{ repeat.item.band | replace(' GHz', '') | trim }}
+            client_speed: >-
+              {{ (repeat.item.tx_rate | float(0) / 1000) | round(1) }}
+
+        - action: fritzbox_netzwerk.set_mesh_parent
+          data:
+            child: "{{ client_mac }}"
+            parent: "B8:EC:A3:DC:7A:18"
+            band: "{{ client_band }}"
+            link_mbit: "{{ client_speed }}"
+            source: "OpenWrt"
+
+mode: queued
+max: 10
+```
+
+Replace `B8:EC:A3:DC:7A:18` with the MAC address of your
+own access point.
+
+The access point must also be marked as a WLAN access point
+using `set_mesh_ap` or the device popup.
+
+**Notes:**
+
+- All additional parameters are optional.
+- The example converts TX link rates from kbit/s to Mbit/s.
+- The automation synchronizes currently connected clients.
+- Disconnected clients are not automatically reset by this simplified example.
+- The sensor structure and TX rate units depend on the external integration.
+- Other access points can use the same service.
+- The FRITZ!Box configuration is not modified.
+
 **Device photos.** The device popup has a **“Photo”** section (upload/remove for administrators only). The browser scales the image to at most 320 px (longest edge) and sends a JPEG; the server re-encodes it and strips EXIF/GPS. On Android and iOS/iPadOS there is also a **“Camera”** button that opens the device's camera app (`<input type="file" capture>`) – this works over **http and https** because the page needs no camera access of its own. On desktop there is only **“Upload”**. Stored in `<config>/fritzbox_netzwerk/images/<entry_id>/<mac>.jpg`.
 
 > **Test status:** device photos are confirmed since 2.3.3, manual mesh assignment since 2.3.4 (community feedback). Camera capture and touch dragging are not confirmed separately.
