@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f069794d65a6edeae13282a1e73e44d3e85b330e2c27d85bea4eaaf4ab37e33f
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7cfd3eae4983a1467810dc5eea373be02b7049209573eafd0d08e31949f021a1
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.4.0"
+VERSION: Final = "2.4.1"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -267,7 +267,7 @@ ATTR_SWITCH_ID: Final = "switch_id"
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
 EXPERIMENTAL_FEATURES: Final = {
-    "link_signal": "2.4.0",  # Signalstaerke (dBm) und getrennte Raten hinter Repeatern (Issue #51)
     "hide_devices": "2.4.0",  # Geraete in der Liste ausblenden (Rueckmeldung "Geraete loeschen")
-    "ap_wlan": "2.4.0",  # Station als WLAN-Access-Point markieren (Wunsch aus Issue #46)
+    "mesh_meta": "2.4.1",  # Band, Linkrate und Quelle bei set_mesh_parent (Pull Request #52, Issue #47)
+    "mobile_rates": "2.4.1",  # Down-/Upload-Rate bei Mobilfunk-Boxen, z. B. 6860 5G (Wunsch aus den Rueckmeldungen)
 }

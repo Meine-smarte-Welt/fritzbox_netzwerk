@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f5d88a644aa29d6d5a72c1347ee3c5eee59f949ba03b2ffb8f43810211e7d818
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6141f2fcef027befddf870cacb0153aedbef1b52179629be510bda290c9ae17c
 """Manuelle Mesh-Zuordnung (2.2.0): Mutter-Kind-Verbindungen per Hand festlegen.
 
 Die FRITZ!Box meldet ihre Topologie nur fuer AVM-Mesh-Geraete verlaesslich. Kaskadierte
@@ -67,14 +67,29 @@ def empty_overrides() -> dict[str, Any]:
     return {"parents": {}, "parent_meta": {}, "hubs": [], "virtual": [], "ports": {}, "not_hubs": [], "aps": []}
 
 
+def normalize_band(value: Any) -> str | None:
+    """Funkband als ``"2.4"``, ``"5"`` oder ``"6"``; auch ``5``, ``"5.0"`` und ``"5 GHz"`` sind erlaubt (2.4.1)."""
+    if value is None or isinstance(value, bool):
+        return None
+    text = str(value).strip().lower().replace("ghz", "").replace(",", ".").strip()
+    try:
+        number = float(text)
+    except ValueError:
+        return None
+    for band in ("2.4", "5", "6"):
+        if number == float(band):
+            return band
+    return None
+
+
 def clean_meta(band: Any = None, source: Any = None, link_mbit: Any = None) -> dict[str, Any]:
     """Bereinigt die optionalen Angaben zu einer manuellen Zuordnung (Band, Quelle, Linkrate).
 
     Unbrauchbare oder leere Werte entfallen; ist nichts uebrig, ist das Ergebnis leer.
     """
     meta: dict[str, Any] = {}
-    band_text = str(band or "").strip()
-    if band_text in ("2.4", "5", "6"):
+    band_text = normalize_band(band)
+    if band_text:
         meta["band"] = band_text
     source_text = clean_text(source, MAX_SOURCE)
     if source_text:

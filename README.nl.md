@@ -14,7 +14,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.4.0-blue)
+![Version](https://img.shields.io/badge/Version-2.4.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -491,6 +491,13 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.4.1 – feedback beoordeeld, pull request #52, mobiele snelheden
+
+- **Gecontroleerd (niet meer experimenteel):** signaalsterkte en snelheden achter repeaters (#51) en een station als wifi-toegangspunt markeren (#46). Basis: feedback „werkt” bij 2.4.0 zonder openstaande foutmelding.
+- **Overgenomen uit pull request #52 (experimenteel, dank @Grandman1701, issue #47):** `set_mesh_parent` accepteert optioneel `band`, `link_mbit` en `source` (bijv. gemeld door een OpenWrt-toegangspunt); de kaart toont de bron in plaats van „handmatig”. Voorbeelden staan in de Duitse en Engelse README. Aangepast: `band` mag ook `5`, `5.0` of `5 GHz` zijn.
+- **Nieuw (experimenteel, wens uit de feedback):** download-/uploadsnelheid bij mobiele boxen (bijv. FRITZ!Box 6860 5G). Meldt de box via TR-064 geen of alleen nulsnelheden, dan berekent de integratie de snelheid uit de totaaltellers.
+- Nog niet getest op een echte FRITZ!Box of een draaiende Home Assistant.
 
 ### 2.4.0 – schuifbalk, signaalsterkte achter repeaters, apparaten verbergen, toegangspunten
 

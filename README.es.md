@@ -14,7 +14,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.4.0-blue)
+![Version](https://img.shields.io/badge/Version-2.4.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -473,6 +473,13 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.4.1 – comentarios evaluados, pull request #52, velocidades de cajas móviles
+
+- **Verificado (ya no experimental):** intensidad de señal y velocidades tras repetidores (#51) y marcar una estación como punto de acceso Wi-Fi (#46). Base: comentarios «funciona» de 2.4.0 sin error abierto.
+- **Incorporado de la pull request #52 (experimental, gracias @Grandman1701, issue #47):** `set_mesh_parent` acepta opcionalmente `band`, `link_mbit` y `source` (p. ej. notificados por un punto de acceso OpenWrt); la tarjeta muestra la fuente en lugar de «manual». Ejemplos en los README alemán e inglés. Ajustado: `band` también puede ser `5`, `5.0` o `5 GHz`.
+- **Nuevo (experimental, deseo de los comentarios):** velocidad de descarga/subida en cajas móviles (p. ej. FRITZ!Box 6860 5G). Si la caja no notifica velocidades o solo 0 por TR-064, la integración la calcula a partir de los contadores totales.
+- Aún no probado en una FRITZ!Box real ni en un Home Assistant en funcionamiento.
 
 ### 2.4.0 – barra de desplazamiento, intensidad de señal tras repetidores, ocultar dispositivos, puntos de acceso
 

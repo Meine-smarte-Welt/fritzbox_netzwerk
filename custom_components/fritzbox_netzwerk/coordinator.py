@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6a1953bbb19409c5bb66820f9038d704deb296d5f7c4184cbf1dcbe4e2f98c45
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ba3fcbe1b871e56e817059d9eae79e2d32684ab2dae7a6d551ed2dedab60f3c0
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -171,6 +171,7 @@ from .hosts import (
 )
 from .blueprints_install import install_blueprints
 from .mesh_topology import fetch_mesh
+from .mobile_rates import CounterRate, needs_counter_rate
 from .wifi_quality import apply_quality, signal_values
 from .online_monitor import (
     SERIES_POINTS,
@@ -321,6 +322,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # 2.3.3: Ersatz ohne Weboberflaeche (z. B. FRITZ!OS 7.x): Gesamtraten und Gesamtvolumen.
         self._rate_history: list[tuple[float, float]] = []
         self._wan_totals: dict[str, int] = {}
+        self._counter_rate = CounterRate()  # 2.4.1: Rate aus den Zaehlern (mobile_rates)
         self._online_extras_scan: float | None = None
         self._online_extras_errors: list[str] = []
         self._address_source_scan: datetime | None = None
@@ -889,6 +891,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # 2.3.6: Gesamtzaehler bei jedem Abruf (Monatsmenge), nicht mehr nur als Ersatzanzeige.
         if connection:
             self._fetch_wan_totals()
+            self._apply_counter_rates(connection)
         wlan = self._fetch_wlan() if self._controls_enabled else {}
         if self.track_wlan_band or self.wlan_quality_enabled:
             if self._slow_due("bands"):
@@ -1778,9 +1781,6 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if self._fritz_status is None:
                 self._fritz_status = FritzStatus(fc=self.fritz_hosts.fc)
             up_bytes, down_bytes = self._fritz_status.transmission_rate
-            if self._max_rates_cache is None or self._slow_due("max_rates"):
-                self._max_rates_cache = self._fritz_status.max_bit_rate
-            up_max_bits, down_max_bits = self._max_rates_cache
         except FritzServiceError:
             # Dieser FRITZ!Box fehlt der WAN-Dienst (z. B. Access-Point-Modus).
             self._connection_supported = False
@@ -1792,6 +1792,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except FritzConnectionException as err:
             _LOGGER.debug("Verbindungsdaten momentan nicht abrufbar: %s", err)
             return None
+        up_max_bits, down_max_bits = self._fetch_max_rates()
         self._rate_history = [*self._rate_history, (down_bytes, up_bytes)][-SERIES_POINTS:]
         return {
             "down_rate": to_kbytes_per_s(down_bytes),
@@ -1803,6 +1804,35 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "online": self._fetch_is_connected(),
             "uptime": self._fetch_connection_uptime(),
         }
+
+    def _fetch_max_rates(self) -> tuple[Any, Any]:
+        """Leitungs-Sync-Raten ``(up, down)`` in Bit/s; fehlen sie (z. B. Mobilfunk), bleiben nur sie leer.
+
+        Seit 2.4.1 getrennt von den aktuellen Raten: Eine Box, die keine Sync-Raten meldet, darf
+        die Down-/Upload-Rate nicht mehr mit in den Abgrund ziehen.
+        """
+        try:
+            if self._max_rates_cache is None or self._slow_due("max_rates"):
+                self._max_rates_cache = self._fritz_status.max_bit_rate
+        except Exception as err:  # noqa: BLE001 - jede Box-Antwort darf hier scheitern
+            _LOGGER.debug("Sync-Raten momentan nicht abrufbar: %s", err)
+            self._max_rates_cache = self._max_rates_cache or (None, None)
+        return self._max_rates_cache
+
+    def _apply_counter_rates(self, connection: dict[str, Any]) -> None:
+        """Ersetzt unbrauchbare TR-064-Raten (leer oder 0) durch die aus den Gesamtzaehlern berechnete Rate.
+
+        2.4.1, experimentell (``mobile_rates``): Mobilfunk-Boxen wie die FRITZ!Box 6860 5G melden
+        die aktuelle Rate ueber ``GetAddonInfos`` laut Rueckmeldung nicht. Meldet die Box brauchbare
+        Raten, bleibt alles wie bisher. Nur ein Ersatz: nie ein Wert, wenn der Zaehler fehlt.
+        """
+        rate = self._counter_rate.update(self._wan_totals, time.monotonic())
+        if rate is None or not needs_counter_rate(connection.get("down_rate"), connection.get("up_rate")):
+            return
+        connection["down_rate"] = to_kbytes_per_s(rate[0])
+        connection["up_rate"] = to_kbytes_per_s(rate[1])
+        connection["rate_source"] = "counters"
+        self._rate_history[-1:] = [(rate[0], rate[1])]
 
     def _external_ip(self) -> str | None:
         """Externe IP, hoechstens alle SLOW_FETCH_INTERVAL Sekunden neu gelesen."""

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 5aad44d68364af7a806f0ae226a85f08dfcac050eb83a923cdf59f59f1869f6b
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 032678c090f7c8c1f726eefb2a10be97d1957ee1d03eff666d0bb02bdfa24c14
 """Die Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -99,6 +99,7 @@ from .const import (
     VERSION,
 )
 from .coordinator import FritzboxNetzwerkCoordinator
+from .manual_topology import normalize_band
 from .dns_settings import CHANGE_FIELDS, FIELD_MAP
 from .hosts import normalize_mac
 from .image_view import DeviceImageView
@@ -185,12 +186,20 @@ DEVICE_NOTE_SCHEMA = vol.Schema(
 UPDATE_OUI_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
 
 # 2.2.0: manuelle Mesh-Zuordnung (nur Administratoren). Ohne "parent" gilt wieder die Erkennung.
+def _band_value(value: Any) -> str:
+    """Prueft das Funkband von ``set_mesh_parent`` (2.4, 5 oder 6; auch ``5.0`` und ``5 GHz``)."""
+    band = normalize_band(value)
+    if band is None:
+        raise vol.Invalid("band muss 2.4, 5 oder 6 sein")
+    return band
+
+
 SET_MESH_PARENT_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_CHILD): cv.string,
         vol.Optional(ATTR_PARENT): vol.Any(None, cv.string),
         # 2.4.x, optional: Angaben zur Verbindung, die die Box nicht kennt (z. B. von einem Access Point).
-        vol.Optional(ATTR_BAND): vol.Any(None, vol.All(vol.Coerce(str), vol.In(("2.4", "5", "6")))),
+        vol.Optional(ATTR_BAND): vol.Any(None, vol.All(_band_value)),
         vol.Optional(ATTR_SOURCE): vol.Any(None, vol.All(cv.string, vol.Length(max=40))),
         vol.Optional(ATTR_LINK_MBIT): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=100000))),
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,

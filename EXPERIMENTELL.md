@@ -1,8 +1,8 @@
 # Experimentelle Funktionen – FRITZ!Box Netzwerk
 
-Stand: 2026-12-13 · Version: 2.4.0
+Stand: 2026-12-15 · Version: 2.4.1
 
-Community-Rückmeldungen: Stand 2026-12-13 (Abruf zu 2.3.6), Meldungen zu 2.3.0 bis 2.3.6; „–“ heißt: keine eingegangen, die Funktionen sind neu in 2.4.0.
+Community-Rückmeldungen: Stand 2026-12-15 (Abruf zu 2.3.6 und 2.4.0); „–“ heißt: keine eingegangen, die Funktion ist neu.
 
 Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen nachgebaute Daten getestet, nicht an einer echten FRITZ!Box. Bestätigt Thorsten eine Funktion, wandert sie in die Historie unten.
 
@@ -12,9 +12,9 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 
 | Funktion | Schlüssel | Seit | Warum experimentell | Was zu prüfen ist | Community-Rückmeldungen | Status |
 |---|---|---|---|---|---|---|
-| Signalstärke (dBm) und Raten hinter Repeatern (Issue #51) | `link_signal` | 2.4.0 | Neu; liest `rx_rcpi`/`tx_rcpi` und die Raten aus der Mesh-Liste, an keiner echten Box geprüft | 1. Gerät hinter einem Repeater öffnen: Zeilen „Signalstärke“ und „Raten“ erscheinen. 2. Vergleich mit der FRITZ!Box-Oberfläche (Signalstärke, Sende-/Empfangsrate). 3. Attribut `wifi` des Geräts und Attribute des Repeater-Sensors „Verbindungsrate“ ansehen | – | offen |
 | Geräte in der Liste ausblenden (Rückmeldung „Geräte löschen“) | `hide_devices` | 2.4.0 | Neu; nur gegen Testdaten geprüft | 1. Popup → Stift → „Gerät in der Liste ausblenden“ → Speichern. 2. Gerät fehlt in der Liste, Filter „Ausgeblendet“ erscheint und zeigt es. 3. Haken wieder entfernen: Gerät ist zurück. 4. Nach Neustart von Home Assistant bleibt es ausgeblendet | – | offen |
-| Station als WLAN-Access-Point markieren (Wunsch aus Issue #46) | `ap_wlan` | 2.4.0 | Neu; nur gegen Testdaten geprüft | 1. Popup einer Zwischenstation (z. B. OpenWrt) → Mesh-Zuordnung → „Ist ein WLAN-Access-Point“. 2. Geräte dahinter zeigen „WLAN (Access Point)“ statt „LAN“. 3. Haken entfernen: wieder „LAN“. 4. Dienst `set_mesh_ap` mit `child` und `enabled` | – | offen |
+| Band, Linkrate und Quelle bei der Mesh-Zuordnung (Pull Request #52, Issue #47) | `mesh_meta` | 2.4.1 | Neu, aus einem fremden Pull Request übernommen; der Verfasser hat sie mit einem Zyxel NWA50AX unter OpenWrt erprobt, Thorsten nicht | 1. Dienst `set_mesh_parent` mit `child`, `parent`, `band`, `link_mbit`, `source` aufrufen (Beispiel in der README). 2. Gerät zeigt Band, Rate und die Quelle statt „manuell“. 3. Aufruf ohne diese Angaben oder „Automatisch“: Werte der Box gelten wieder. 4. Nach Neustart von Home Assistant bleiben die Angaben | – | offen |
+| Download-/Upload-Rate bei Mobilfunk-Boxen (Wunsch aus den Rückmeldungen, FRITZ!Box 6860 5G) | `mobile_rates` | 2.4.1 | Neu; Annahme: die Box meldet über TR-064 keine aktuelle Rate, die Gesamtzähler laufen aber; an keiner Mobilfunk-Box geprüft | 1. Sensoren „Download“ und „Upload“ zeigen beim Surfen Werte statt „unbekannt“ oder 0. 2. Vergleich mit der Oberfläche der Box (Verbindungsübersicht). 3. Attribut der Verbindung `rate_source: counters` zeigt, dass die Rate aus den Zählern stammt | – | offen |
 
 
 ## Geprüft (Historie)
@@ -51,5 +51,7 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 | Switch-Erkennung mit Abwahl „kein Switch“, `switch_detection` | 2026-12-13 | 2.3.7 | Thorsten (Regel 0.12); Community: mindestens 25× funktioniert zu 2.3.6 · die Fehlermeldung zu 2.3.2 ist durch die Abwahl behoben |
 | Filter umkehren (zweiter Klick), `filter_invert` | 2026-12-13 | 2.3.7 | Thorsten (Regel 0.12); Community: mindestens 6× funktioniert zu 2.3.6 |
 | Sensoren „Download/Upload diesen Monat“, `volume_month` | 2026-12-13 | 2.3.7 | Thorsten (Regel 0.12); Community: mindestens 13× funktioniert zu 2.3.6 · Verhalten nach Neueinwahl je Modell weiter beobachten |
+| Signalstärke (dBm) und Raten hinter Repeatern (Issue #51), `link_signal` | 2026-12-15 | 2.4.1 | Thorsten (Regel 0.12); Community: 3× funktioniert zu 2.4.0 |
+| Station als WLAN-Access-Point markieren (Wunsch aus Issue #46), `ap_wlan` | 2026-12-15 | 2.4.1 | Thorsten (Regel 0.12); Community: 1× funktioniert zu 2.4.0 |
 
-Hinweis: `wlan_6ghz` und `online_monitor` waren nach Fehlermeldungen in 2.3.3 und 2.3.4 wieder offen. `switch_detection` war seit 2.3.4 geprüft, seit 2.3.6 nach Fehlermeldungen und der neuen Abwahl „kein Switch“ wieder offen und ist seit 2.3.7 wieder geprüft.
+Hinweis: `wlan_6ghz` und `online_monitor` waren nach Fehlermeldungen in 2.3.3 und 2.3.4 wieder offen. `switch_detection` war seit 2.3.4 geprüft, seit 2.3.6 nach Fehlermeldungen und der neuen Abwahl „kein Switch“ wieder offen und ist seit 2.3.7 wieder geprüft. Zu 2.4.1: Eine Fehlermeldung (2.3.6) nennt eine FRITZ!Box 7560 als Switch/Access Point hinter einer 7590, die nicht richtig erkannt wird. Ohne Diagnosedaten ist sie nicht nachvollziehbar und bleibt offen; `switch_detection` bleibt geprüft. Abhilfe: Option „Kaskadierte FRITZ!Boxen als Zwischenstation“ (`cascade`) oder im Popup „Als Zwischenstation behandeln“.

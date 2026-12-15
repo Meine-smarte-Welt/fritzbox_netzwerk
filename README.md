@@ -20,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.4.0-blue)
+![Version](https://img.shields.io/badge/Version-2.4.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -1510,7 +1510,7 @@ data:
 Seit 2.3.0 gibt es dazu `add_mesh_switch` (`name`), `remove_mesh_switch` (`switch_id`) und
 `set_mesh_port` (`child`, `port`; leer entfernt die Angabe).
 
-`set_mesh_parent` nimmt zusätzlich optional `band` (`2.4`, `5`, `6`), `link_mbit` und `source` (Kurzname, z. B. `OpenWrt`) an.
+(Experimentell seit 2.4.1, Beitrag von @Grandman1701, PR #52.) `set_mesh_parent` nimmt zusätzlich optional `band` (`2.4`, `5`, `6`), `link_mbit` und `source` (Kurzname, z. B. `OpenWrt`) an.
 Damit lassen sich Angaben eintragen, die die FRITZ!Box nicht kennt, etwa von einem Access Point gemeldet. Sie ersetzen
 Band und Linkrate des Geräts, die Karte zeigt die Quelle statt „manuell“. Ohne diese Angaben (auch beim Ziehen in der
 Karte) gelten wieder die Werte der Box; „Automatisch“ löscht sie.
@@ -1538,7 +1538,7 @@ gibt es dafür unter „Mesh-Zuordnung“ den Haken „Ist ein WLAN-Access-Point
 
 #### WLAN-Daten von externen Access Points (z. B. OpenWrt)
 
-Seit Version 2.4.0 können externe WLAN-Access-Points mit
+Seit Version 2.4.0 (geprüft seit 2.4.1) können externe WLAN-Access-Points mit
 `set_mesh_ap` gekennzeichnet werden.
 
 Mit `set_mesh_parent` lassen sich zusätzlich folgende
@@ -1991,9 +1991,10 @@ language: nl   # "" = automatisch, sonst de | en | nl
 
 Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENTELL.md).
 
-- **Signalstärke und Raten hinter Repeatern (seit 2.4.0, experimentell).** Die Werte kommen aus der Mesh-Liste der Box (`rx_rcpi`/`tx_rcpi`, umgerechnet nach `RCPI / 2 − 110` dBm; Sende- und Empfangsrate je Verbindung). Dass die Box diese Felder wirklich liefert und welche Richtung der „Signalstärke“ der FRITZ!Box-Oberfläche entspricht, ist an keiner echten Box geprüft; fehlen die Felder, bleibt die Anzeige leer. Fehlt der Prozentwert der Box, zählt die Signalstärke in dBm (umgerechnet) für die WLAN-Bewertung.
+- **Signalstärke und Raten hinter Repeatern (seit 2.4.0, geprüft seit 2.4.1).** Die Werte kommen aus der Mesh-Liste der Box (`rx_rcpi`/`tx_rcpi`, umgerechnet nach `RCPI / 2 − 110` dBm; Sende- und Empfangsrate je Verbindung). Dass die Box diese Felder wirklich liefert und welche Richtung der „Signalstärke“ der FRITZ!Box-Oberfläche entspricht, ist an keiner echten Box geprüft; fehlen die Felder, bleibt die Anzeige leer. Fehlt der Prozentwert der Box, zählt die Signalstärke in dBm (umgerechnet) für die WLAN-Bewertung.
 - **Ausblenden statt Löschen (seit 2.4.0, experimentell).** TR-064 hat keine Aktion, einzelne Geräte aus der Liste der FRITZ!Box zu löschen; ausgeblendet wird nur in Home Assistant.
-- **WLAN-Access-Point (seit 2.4.0, experimentell)** ist eine reine Anzeige in Home Assistant; die FRITZ!Box und die Zuordnung der Geräte bleiben unverändert.
+- **WLAN-Access-Point (seit 2.4.0, geprüft seit 2.4.1)** ist eine reine Anzeige in Home Assistant; die FRITZ!Box und die Zuordnung der Geräte bleiben unverändert.
+- **Mobilfunk-Raten (seit 2.4.1, experimentell).** Liefert die Box über TR-064 keine aktuelle Rate oder nur 0, rechnet die Integration sie aus den Gesamtzählern (`rate_source: counters` im Attribut der Verbindung); sie ist dann ein Mittelwert über den Abruftakt. An keiner Mobilfunk-Box geprüft.
 - **Datenmenge pro Monat (seit 2.3.6, geprüft seit 2.3.7)** zählt aus den TR-064-Gesamtzählern der Box. Startet die Box neu, fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte und können vom Online-Zähler der Box abweichen. Der erste erfasste Monat ist unvollständig.
 - **Einfache (nicht verwaltete) Switches** sieht die FRITZ!Box nicht. Die automatische Erkennung findet nur Knoten mit mehreren Kabelverbindungen in den Mesh-Daten; alles andere legst du unter „Eigene Switches“ an. Fehlerkennungen lassen sich seit 2.3.6 im Geräte-Popup abwählen.
 - **„Alle ungenutzten Verbindungen entfernen“ (seit 2.0.2).** TR-064 kennt keine Aktion dafür. Die Integration nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8). Die Anfrage wurde an einer FRITZ!Box 5690 Pro im Browser beobachtet; die Funktion gilt seit 2.3.2 als geprüft. Ältere FRITZ!OS-Stände kennen die Route womöglich nicht – dann wird nichts geändert und der Fehler gemeldet.
@@ -2063,11 +2064,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `016a4de6dfcf2fb56819e356abe2e1931c7cc897e0a1dfdb61bcd61f848276fd` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `a94b4fd1360f4530b34a342e437aaba02d5878023cd7cd727539f48fb41cdf34` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `44cbcd0803ed07d5ffdf0ec64dfd178ccf8c2f23f12fa5c634539b0f9ae55fed` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `cec4ebbd7870a46e0260c9aa2fbe809478ec94b9122783c4fc37a0a5bba0a4c7` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `03e3d1c2a81c6e688760e206af9e2b4e851a48a2544889c6f7b43acb093c6880` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `dc8b1b74cc1f4b919170c546ea506dd50ab5d182f033235c622f5920c86e6f80` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `6601f1e0b9d7adb691c3052de6f7202705e138cf09e11c68724c32e6bf04b1ef` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `e845e4efc95190dc6cb2ba3e3319c05accac08d80cc1989fdd3cb29ad1db3829` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `39ba34a2375f97a197c4f229e52a9759e95dfc27b73bc4d75791e8504388a228` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `6e3bd2541a7151244acc4a6e34b65f052e4381a01419619cda15f996313951c1` |
 
 ## Entwicklung und Tests
 
@@ -2105,6 +2106,14 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.4.1 – Rückmeldungen ausgewertet, Pull Request #52, Mobilfunk-Raten
+
+- **Geprüft (nicht mehr experimentell):** Signalstärke und Raten hinter Repeatern (#51) und Station als WLAN-Access-Point (#46). Grundlage: Rückmeldungen „funktioniert“ zu 2.4.0 ohne offene Fehlermeldung.
+- **Übernommen aus Pull Request #52 (experimentell, danke @Grandman1701, Issue #47):** `set_mesh_parent` nimmt optional `band`, `link_mbit` und `source` an (z. B. von einem OpenWrt-Access-Point gemeldet); die Karte zeigt die Quelle statt „manuell“. Dazu zwei README-Beispiele zur Synchronisierung. Angepasst: `band` darf auch `5`, `5.0` oder `5 GHz` heißen.
+- **Neu (experimentell, Wunsch aus den Rückmeldungen):** Download-/Upload-Rate bei Mobilfunk-Boxen (z. B. FRITZ!Box 6860 5G). Meldet die Box über TR-064 keine oder nur 0-Raten, berechnet die Integration die Rate aus den Gesamtzählern; fehlen der Box nur die Sync-Raten, bleiben die aktuellen Raten erhalten.
+- Die Rückmeldungen „funktioniert“ zu Switch-Erkennung und Datenmenge pro Monat sind mit 2.3.7 erledigt; die Fehlermeldung zur FRITZ!Box 7560 hinter einer 7590 bleibt offen (Hinweis: Option „Kaskadierte FRITZ!Boxen“).
+- Noch nicht an einer echten FRITZ!Box oder einem laufenden Home Assistant erprobt.
 
 ### 2.4.0 – Scrollbalken, Signalstärke hinter Repeatern, Ausblenden, Access Points
 

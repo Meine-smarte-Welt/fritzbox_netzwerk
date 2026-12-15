@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 1c7f769c980df19d7433c7d9ca82da3100821ec424d87d3b763f1559ef752296
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 47822f238e16f30f5fbf4d67026c3468d467cbb496817f35d0acc6c19b28152f
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.4.0";
+const FBN_VERSION = "2.4.1";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -1516,17 +1516,6 @@ const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
   {
-    key: "link_signal",
-    since: "2.4.0",
-    icon: "mdi:signal",
-    where: "popup entities",
-    label: {
-      de: "Signalstärke (dBm) und Raten hinter Repeatern",
-      en: "Signal strength (dBm) and rates behind repeaters",
-      nl: "Signaalsterkte (dBm) en snelheden achter repeaters",
-    },
-  },
-  {
     key: "hide_devices",
     since: "2.4.0",
     icon: "mdi:eye-off-outline",
@@ -1534,14 +1523,25 @@ const EXPERIMENTAL = [
     label: { de: "Geräte in der Liste ausblenden", en: "Hide devices in the list", nl: "Apparaten in de lijst verbergen" },
   },
   {
-    key: "ap_wlan",
-    since: "2.4.0",
-    icon: "mdi:access-point",
+    key: "mesh_meta",
+    since: "2.4.1",
+    icon: "mdi:wifi-marker",
     where: "popup mesh",
     label: {
-      de: "Station als WLAN-Access-Point markieren",
-      en: "Mark a station as Wi-Fi access point",
-      nl: "Station als wifi-toegangspunt markeren",
+      de: "Band, Linkrate und Quelle bei der Mesh-Zuordnung (Pull Request #52)",
+      en: "Band, link rate and source for mesh assignments (pull request #52)",
+      nl: "Band, linksnelheid en bron bij de mesh-toewijzing (pull request #52)",
+    },
+  },
+  {
+    key: "mobile_rates",
+    since: "2.4.1",
+    icon: "mdi:signal-5g",
+    where: "entities",
+    label: {
+      de: "Download-/Upload-Rate bei Mobilfunk-Boxen (z. B. 6860 5G)",
+      en: "Download/upload rate on mobile-network boxes (e.g. 6860 5G)",
+      nl: "Download-/uploadsnelheid bij mobiele boxen (bijv. 6860 5G)",
     },
   },
 ];
@@ -5543,7 +5543,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
     if (host.wifi) add(this._t("field.quality"), escapeHtml(this._qualityText(host.wifi)));
     // 2.4.0 (Issue #51): Signalstärke und getrennte Raten aus der Mesh-Liste, auch hinter Repeatern.
     if (host.link_signal_dbm != null) {
-      add(this._t("field.signal_dbm"), `${escapeHtml(`${host.link_signal_dbm} dBm`)}<span data-msw="link_signal"></span>`);
+      add(this._t("field.signal_dbm"), `${escapeHtml(`${host.link_signal_dbm} dBm`)}`);
     }
     if (host.link_tx_mbit || host.link_rx_mbit) {
       const fmt = (v) => (v ? formatSpeed(v) : "–");
@@ -6098,14 +6098,14 @@ class FritzboxNetzwerkCard extends HTMLElement {
     // 2.4.0: Eine Station lässt sich zum WLAN-Access-Point erklären (z. B. OpenWrt).
     const apBox = info.own
       ? `<label class="fbn-note-reserved"><input class="fbn-assign-ap" type="checkbox"${info.own.ap ? " checked" : ""}><span>${t("assign.ap")}</span></label>
-         <div class="fbn-hint">${t("assign.ap_hint")}</div><span data-msw="ap_wlan"></span>`
+         <div class="fbn-hint">${t("assign.ap_hint")}</div>`
       : "";
     return `<div class="fbn-drow fbn-assign"><div class="fbn-dt">${t("assign.title")}</div>
       <div class="fbn-dd fbn-assign-box">
         <select class="fbn-assign-select" aria-label="${t("assign.parent")}">
           <option value=""${info.current ? "" : " selected"}>${t("assign.auto")}</option>${opts}
         </select>
-        ${host.manual_parent ? `<div class="fbn-hint">${escapeHtml(host.manual_source || t("mm.pinned"))}</div>` : ""}
+        ${host.manual_parent ? `<div class="fbn-hint">${escapeHtml(host.manual_source || t("mm.pinned"))}</div>${host.manual_source ? `<span data-msw="mesh_meta"></span>` : ""}` : ""}
         ${hubBox}
         ${apBox}
         <span data-msw="mesh_assign"></span>
@@ -6251,10 +6251,10 @@ class FritzboxNetzwerkCard extends HTMLElement {
   /** Aufruf zur Rückmeldung (immer sichtbar) und darunter die Liste aller experimentellen Funktionen. */
   _experimentalAccordion() {
     const groups = {
-      wlan: ["wlan_6ghz", "wlan_quality", "wlan_channel", "link_signal"],
-      mesh: ["mesh_switches_ports", "mesh_assign", "switch_detection", "cascade", "repeater_rate", "ap_wlan"],
+      wlan: ["wlan_6ghz", "wlan_quality", "wlan_channel"],
+      mesh: ["mesh_switches_ports", "mesh_assign", "switch_detection", "cascade", "repeater_rate", "mesh_meta"],
       devices: ["filter_invert", "hide_devices", "device_photos", "tracker_filter", "vpn_peers", "data_usage", "parental", "internet_access", "static_ip", "change_ip", "remove_unused"],
-      box: ["controls", "mac_filter", "reboot_mesh", "system_stats", "online_monitor", "volume_month", "external_ipv6", "dns_settings", "web_session"],
+      box: ["controls", "mac_filter", "reboot_mesh", "system_stats", "online_monitor", "volume_month", "external_ipv6", "dns_settings", "web_session", "mobile_rates"],
     };
     const grouped = new Set(Object.values(groups).flat());
     // Neue Schlüssel ohne Gruppe dürfen nicht unsichtbar werden.

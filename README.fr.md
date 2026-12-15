@@ -14,7 +14,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.4.0-blue)
+![Version](https://img.shields.io/badge/Version-2.4.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -473,6 +473,13 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.4.1 – retours évalués, pull request #52, débits des box mobiles
+
+- **Vérifié (plus expérimental) :** puissance du signal et débits derrière les répéteurs (#51) et marquage d'une station comme point d'accès Wi-Fi (#46). Base : retours « fonctionne » pour 2.4.0 sans erreur ouverte.
+- **Repris de la pull request #52 (expérimental, merci @Grandman1701, issue #47) :** `set_mesh_parent` accepte en option `band`, `link_mbit` et `source` (p. ex. signalés par un point d'accès OpenWrt) ; la carte affiche la source au lieu de « manuel ». Exemples dans les README allemand et anglais. Adapté : `band` peut aussi être `5`, `5.0` ou `5 GHz`.
+- **Nouveau (expérimental, souhait issu des retours) :** débit de téléchargement/envoi sur les box mobiles (p. ex. FRITZ!Box 6860 5G). Si la box ne signale aucun débit ou seulement 0 via TR-064, l'intégration le calcule à partir des compteurs totaux.
+- Pas encore essayé sur une vraie FRITZ!Box ni sur un Home Assistant en fonctionnement.
 
 ### 2.4.0 – barre de défilement, puissance du signal derrière les répéteurs, masquer des appareils, points d'accès
 

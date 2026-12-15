@@ -14,7 +14,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.4.0-blue)
+![Version](https://img.shields.io/badge/Version-2.4.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -219,7 +219,7 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 - **Loop protection:** a station cannot be attached below itself or one of its own children.
 - **Reset:** “Automatic” resets one device, **“Reset all”** all manual assignments. Manual ones are marked “manual”.
 - **Services:** `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (administrators only).
-- **Optional details:** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit` and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
+- **Optional details (experimental since 2.4.1, contributed by @Grandman1701, PR #52):** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit` and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
 
 #### WLAN metadata from external access points (e.g. OpenWrt)
 
@@ -563,6 +563,14 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.4.1 – feedback reviewed, pull request #52, mobile-network rates
+
+- **Verified (no longer experimental):** signal strength and rates behind repeaters (#51) and marking a station as Wi-Fi access point (#46). Basis: “works” feedback for 2.4.0 without an open error report.
+- **Taken over from pull request #52 (experimental, thanks @Grandman1701, issue #47):** `set_mesh_parent` optionally accepts `band`, `link_mbit` and `source` (e.g. reported by an OpenWrt access point); the card shows the source instead of “manual”. Plus two README examples for syncing. Adjusted: `band` may also be `5`, `5.0` or `5 GHz`.
+- **New (experimental, request from the feedback):** download/upload rate on mobile-network boxes (e.g. FRITZ!Box 6860 5G). If the box reports no or only zero rates over TR-064, the integration calculates the rate from the total counters; if only the sync rates are missing, the current rates are kept.
+- The “works” feedback for switch detection and monthly volume was closed with 2.3.7; the error report about a FRITZ!Box 7560 behind a 7590 stays open (hint: option “cascaded FRITZ!Boxes”).
+- Not yet tried on a real FRITZ!Box or a running Home Assistant.
 
 ### 2.4.0 – scroll bar, signal strength behind repeaters, hiding devices, access points
 
