@@ -1178,7 +1178,7 @@ function formatLastSeen(iso, lang, now) {
 /** Icon je Verbindungsart. */
 function connectionIcon(host) {
   if (!host.active) return "mdi:lan-disconnect";
-  if (host.connection === "wlan") return "mdi:wifi";
+  if (host.via_ap || host.connection === "wlan") return "mdi:wifi";
   if (host.connection === "lan") return "mdi:ethernet";
   if (host.connection === "powerline") return "mdi:power-plug";
   return "mdi:help-network-outline";
