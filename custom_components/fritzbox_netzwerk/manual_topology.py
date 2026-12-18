@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6141f2fcef027befddf870cacb0153aedbef1b52179629be510bda290c9ae17c
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): dd9f32649c01bd6cb2dba649d1223394f91d9db5298f8cc331398c6c010967b3
 """Manuelle Mesh-Zuordnung (2.2.0): Mutter-Kind-Verbindungen per Hand festlegen.
 
 Die FRITZ!Box meldet ihre Topologie nur fuer AVM-Mesh-Geraete verlaesslich. Kaskadierte
@@ -34,13 +34,15 @@ MAX_PORT = 12
 VIRTUAL_PREFIX = "02f5"
 STORAGE_VERSION = 1
 
-# Felder, in denen ein Geraet seine automatisch erkannte Zuordnung ablegt, damit sie sich
-# nach dem Aufheben einer manuellen Zuordnung ohne neue Abfrage wiederherstellen laesst.
+# Sichert automatisch erkannte Verbindungsdaten (Zuordnung, Band, Linkrate und
+# Signalstaerke), damit sie nach dem Aufheben einer manuellen Zuordnung
+# ohne erneute Abfrage wiederhergestellt werden koennen.
 _AUTO_FIELDS = (
     ("via_id", "auto_via_id"),
     ("connected_via", "auto_connected_via"),
     ("link_mbit", "auto_link_mbit"),
     ("band", "auto_band"),
+    ("link_signal_dbm", "auto_link_signal_dbm"),
 )
 MAX_SOURCE = 40
 
@@ -82,20 +84,42 @@ def normalize_band(value: Any) -> str | None:
     return None
 
 
-def clean_meta(band: Any = None, source: Any = None, link_mbit: Any = None) -> dict[str, Any]:
-    """Bereinigt die optionalen Angaben zu einer manuellen Zuordnung (Band, Quelle, Linkrate).
+def clean_meta(
+    band: Any = None,
+    source: Any = None,
+    link_mbit: Any = None,
+    signal_dbm: Any = None,
+) -> dict[str, Any]:
+    """Bereinigt optionale Angaben zur manuellen Zuordnung.
 
-    Unbrauchbare oder leere Werte entfallen; ist nichts uebrig, ist das Ergebnis leer.
+    Unterstuetzt Band, Quelle, Linkrate und Signalstaerke in dBm.
+    Unbrauchbare oder leere Werte entfallen.
     """
     meta: dict[str, Any] = {}
+
     band_text = normalize_band(band)
     if band_text:
         meta["band"] = band_text
+
     source_text = clean_text(source, MAX_SOURCE)
     if source_text:
         meta["source"] = source_text
-    if isinstance(link_mbit, (int, float)) and not isinstance(link_mbit, bool) and 0 <= link_mbit <= 100000:
+
+    if (
+        isinstance(link_mbit, (int, float))
+        and not isinstance(link_mbit, bool)
+        and 0 <= link_mbit <= 100000
+    ):
         meta["link_mbit"] = float(link_mbit)
+
+    # Optionale WLAN-Signalstaerke in dBm.
+    if (
+        isinstance(signal_dbm, (int, float))
+        and not isinstance(signal_dbm, bool)
+        and -120 <= signal_dbm <= 0
+    ):
+        meta["signal_dbm"] = int(signal_dbm)
+
     return meta
 
 
@@ -116,7 +140,12 @@ def load_overrides(stored: Any) -> dict[str, Any]:
         for child, meta in list(parent_meta.items())[:MAX_ENTRIES]:
             ref = _clean_ref(child)
             if ref and ref in result["parents"] and isinstance(meta, dict):
-                cleaned = clean_meta(meta.get("band"), meta.get("source"), meta.get("link_mbit"))
+                cleaned = clean_meta(
+                    meta.get("band"),
+                    meta.get("source"),
+                    meta.get("link_mbit"),
+                    meta.get("signal_dbm"),
+                )
                 if cleaned:
                     result["parent_meta"][ref] = cleaned
     hubs = stored.get("hubs")
@@ -298,7 +327,12 @@ def _restore_auto(hosts: list[dict[str, Any]]) -> None:
             continue
         for field, backup in _AUTO_FIELDS:
             if backup in host:
-                host[field] = host.pop(backup)
+                original = host.pop(backup)
+                if field == "link_signal_dbm" and original is None:
+                    host.pop(field, None)
+                else:
+                    host[field] = original
+
         host.pop("manual_parent", None)
         host.pop("manual_source", None)
 
@@ -440,6 +474,8 @@ def apply_manual_topology(
                 host["band"] = meta["band"]
             if meta.get("link_mbit") is not None:
                 host["link_mbit"] = meta["link_mbit"]
+            if meta.get("signal_dbm") is not None:
+                host["link_signal_dbm"] = meta["signal_dbm"]
             if meta.get("source"):
                 host["manual_source"] = meta["source"]
         if switch is not None:

@@ -369,6 +369,16 @@ set_mesh_parent:
           max: 100000
           unit_of_measurement: "Mbit/s"
           mode: box
+    signal_dbm:
+     required: false
+     example: -50
+     selector:
+       number:
+         min: -120
+         max: 0
+         step: 1
+         unit_of_measurement: "dBm"
+         mode: box
     source:
       required: false
       example: "OpenWrt"

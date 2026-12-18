@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ba3fcbe1b871e56e817059d9eae79e2d32684ab2dae7a6d551ed2dedab60f3c0
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 39a1ab29a84cb9f35a0aa446d483b4cbd3668ef75834d652f410e46e5df9d9a1
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -2942,6 +2942,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         band: Any = None,
         source: Any = None,
         link_mbit: Any = None,
+        signal_dbm: Any = None,
     ) -> dict[str, Any]:
         """Haengt ein Geraet unter eine Station der Mesh-Gruppe; ohne ``parent`` wieder automatisch.
 
@@ -2973,7 +2974,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise HomeAssistantError("Zu viele manuelle Zuordnungen (Grenze: 500)")
         self._topology["parents"][child_ref] = parent_ref
         # Ohne Angaben (z. B. Ziehen in der Karte) entfallen fruehere Angaben zu diesem Geraet.
-        meta = clean_meta(band, source, link_mbit)
+        meta = clean_meta(band, source, link_mbit, signal_dbm)
         if meta:
             self._topology["parent_meta"][child_ref] = meta
         else:

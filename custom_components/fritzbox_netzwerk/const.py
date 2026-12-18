@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7cfd3eae4983a1467810dc5eea373be02b7049209573eafd0d08e31949f021a1
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2b7537fadb29528faefd93a431040a858459d7327b9e2c8222a87889357e9c92
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -175,6 +175,7 @@ ATTR_PARENT: Final = "parent"
 ATTR_BAND: Final = "band"
 ATTR_SOURCE: Final = "source"
 ATTR_LINK_MBIT: Final = "link_mbit"
+ATTR_SIGNAL_DBM: Final = "signal_dbm"
 ATTR_IP_FILTER: Final = "ip_filter"
 ATTR_SERVICE: Final = "service"
 ATTR_DRY_RUN: Final = "dry_run"
