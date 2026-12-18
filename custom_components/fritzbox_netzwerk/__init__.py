@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 032678c090f7c8c1f726eefb2a10be97d1957ee1d03eff666d0bb02bdfa24c14
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 59288e2c5cd3573f77f7956478d903d168c7ae8e21f544a2cb8ced64c83e859f
 """Die Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -44,6 +44,7 @@ from .const import (
     ATTR_LINK_MBIT,
     ATTR_SERVICE,
     ATTR_SOURCE,
+    ATTR_SIGNAL_DBM,
     SERVICE_MARK_RESERVED,
     SERVICE_REMOVE_UNUSED,
     ATTR_CHILD,
@@ -202,6 +203,7 @@ SET_MESH_PARENT_SCHEMA = vol.Schema(
         vol.Optional(ATTR_BAND): vol.Any(None, vol.All(_band_value)),
         vol.Optional(ATTR_SOURCE): vol.Any(None, vol.All(cv.string, vol.Length(max=40))),
         vol.Optional(ATTR_LINK_MBIT): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=100000))),
+        vol.Optional(ATTR_SIGNAL_DBM): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=-120, max=0))),
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
     }
 )
@@ -813,6 +815,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
             band=call.data.get(ATTR_BAND),
             source=call.data.get(ATTR_SOURCE),
             link_mbit=call.data.get(ATTR_LINK_MBIT),
+            signal_dbm=call.data.get(ATTR_SIGNAL_DBM),
         )
 
     async def _handle_set_mesh_hub(call: ServiceCall) -> dict[str, Any]:
