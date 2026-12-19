@@ -1,8 +1,8 @@
 # Experimentelle Funktionen – FRITZ!Box Netzwerk
 
-Stand: 2026-12-15 · Version: 2.4.1
+Stand: 2026-12-19 · Version: 2.4.2
 
-Community-Rückmeldungen: Stand 2026-12-15 (Abruf zu 2.3.6 und 2.4.0); „–“ heißt: keine eingegangen, die Funktion ist neu.
+Community-Rückmeldungen: Stand 2026-12-19 (Abruf zu 2.4.1); „–“ heißt: keine eingegangen, die Funktion ist neu.
 
 Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen nachgebaute Daten getestet, nicht an einer echten FRITZ!Box. Bestätigt Thorsten eine Funktion, wandert sie in die Historie unten.
 
@@ -12,9 +12,7 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 
 | Funktion | Schlüssel | Seit | Warum experimentell | Was zu prüfen ist | Community-Rückmeldungen | Status |
 |---|---|---|---|---|---|---|
-| Geräte in der Liste ausblenden (Rückmeldung „Geräte löschen“) | `hide_devices` | 2.4.0 | Neu; nur gegen Testdaten geprüft | 1. Popup → Stift → „Gerät in der Liste ausblenden“ → Speichern. 2. Gerät fehlt in der Liste, Filter „Ausgeblendet“ erscheint und zeigt es. 3. Haken wieder entfernen: Gerät ist zurück. 4. Nach Neustart von Home Assistant bleibt es ausgeblendet | – | offen |
-| Band, Linkrate und Quelle bei der Mesh-Zuordnung (Pull Request #52, Issue #47) | `mesh_meta` | 2.4.1 | Neu, aus einem fremden Pull Request übernommen; der Verfasser hat sie mit einem Zyxel NWA50AX unter OpenWrt erprobt, Thorsten nicht | 1. Dienst `set_mesh_parent` mit `child`, `parent`, `band`, `link_mbit`, `source` aufrufen (Beispiel in der README). 2. Gerät zeigt Band, Rate und die Quelle statt „manuell“. 3. Aufruf ohne diese Angaben oder „Automatisch“: Werte der Box gelten wieder. 4. Nach Neustart von Home Assistant bleiben die Angaben | – | offen |
-| Download-/Upload-Rate bei Mobilfunk-Boxen (Wunsch aus den Rückmeldungen, FRITZ!Box 6860 5G) | `mobile_rates` | 2.4.1 | Neu; Annahme: die Box meldet über TR-064 keine aktuelle Rate, die Gesamtzähler laufen aber; an keiner Mobilfunk-Box geprüft | 1. Sensoren „Download“ und „Upload“ zeigen beim Surfen Werte statt „unbekannt“ oder 0. 2. Vergleich mit der Oberfläche der Box (Verbindungsübersicht). 3. Attribut der Verbindung `rate_source: counters` zeigt, dass die Rate aus den Zählern stammt | – | offen |
+| Signalstärke (dBm) bei manueller Mesh-Zuordnung (Pull Request #55) | `mesh_meta_signal` | 2.4.2 | Erweiterung von `mesh_meta` um `signal_dbm`; bisher nur mit simulierten Mesh-Daten und 13 automatisierten Tests geprüft, nicht im laufenden Home Assistant | 1. `set_mesh_parent` mit `signal_dbm: -50` aufrufen. 2. Prüfen, ob der Client die Signalstärke anzeigt. 3. Wert auf `-65` ändern und Aktualisierung prüfen. 4. Zuordnung auf „Automatisch“ zurücksetzen und ursprünglichen Signalwert kontrollieren. 5. Home Assistant neu starten und gespeicherte Werte prüfen | – | offen |
 
 
 ## Geprüft (Historie)
@@ -53,5 +51,8 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 | Sensoren „Download/Upload diesen Monat“, `volume_month` | 2026-12-13 | 2.3.7 | Thorsten (Regel 0.12); Community: mindestens 13× funktioniert zu 2.3.6 · Verhalten nach Neueinwahl je Modell weiter beobachten |
 | Signalstärke (dBm) und Raten hinter Repeatern (Issue #51), `link_signal` | 2026-12-15 | 2.4.1 | Thorsten (Regel 0.12); Community: 3× funktioniert zu 2.4.0 |
 | Station als WLAN-Access-Point markieren (Wunsch aus Issue #46), `ap_wlan` | 2026-12-15 | 2.4.1 | Thorsten (Regel 0.12); Community: 1× funktioniert zu 2.4.0 |
+| Geräte in der Liste ausblenden (Rückmeldung „Geräte löschen“), `hide_devices` | 2026-12-19 | 2.4.2 | Thorsten (Regel 0.12); Community: 3× funktioniert zu 2.4.0/2.4.1 |
+| Band, Linkrate und Quelle bei der Mesh-Zuordnung (Pull Request #52, Issue #47), `mesh_meta` | 2026-12-19 | 2.4.2 | Thorsten (Regel 0.12); Community: 9× funktioniert zu 2.4.1 · die Fehlermeldung zur Mesh-Gruppierung nennt keine Funktion und bleibt offen |
+| Download-/Upload-Rate bei Mobilfunk-Boxen (Wunsch aus den Rückmeldungen), `mobile_rates` | 2026-12-19 | 2.4.2 | Thorsten (Regel 0.12); Community: 3× funktioniert zu 2.4.1 |
 
 Hinweis: `wlan_6ghz` und `online_monitor` waren nach Fehlermeldungen in 2.3.3 und 2.3.4 wieder offen. `switch_detection` war seit 2.3.4 geprüft, seit 2.3.6 nach Fehlermeldungen und der neuen Abwahl „kein Switch“ wieder offen und ist seit 2.3.7 wieder geprüft. Zu 2.4.1: Eine Fehlermeldung (2.3.6) nennt eine FRITZ!Box 7560 als Switch/Access Point hinter einer 7590, die nicht richtig erkannt wird. Ohne Diagnosedaten ist sie nicht nachvollziehbar und bleibt offen; `switch_detection` bleibt geprüft. Abhilfe: Option „Kaskadierte FRITZ!Boxen als Zwischenstation“ (`cascade`) oder im Popup „Als Zwischenstation behandeln“.

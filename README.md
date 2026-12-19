@@ -20,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.4.1-blue)
+![Version](https://img.shields.io/badge/Version-2.4.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -1510,7 +1510,7 @@ data:
 Seit 2.3.0 gibt es dazu `add_mesh_switch` (`name`), `remove_mesh_switch` (`switch_id`) und
 `set_mesh_port` (`child`, `port`; leer entfernt die Angabe).
 
-(Experimentell seit 2.4.1, Beitrag von @Grandman1701, PR #52.) `set_mesh_parent` nimmt zusätzlich optional `band` (`2.4`, `5`, `6`), `link_mbit` und `source` (Kurzname, z. B. `OpenWrt`) an.
+(Geprüft seit 2.4.2, Beitrag von @Grandman1701, PR #52; `signal_dbm` experimentell seit 2.4.2, PR #55.) `set_mesh_parent` nimmt zusätzlich optional `band` (`2.4`, `5`, `6`), `link_mbit`, `signal_dbm` (−120 bis 0, Signalstärke in dBm) und `source` (Kurzname, z. B. `OpenWrt`) an.
 Damit lassen sich Angaben eintragen, die die FRITZ!Box nicht kennt, etwa von einem Access Point gemeldet. Sie ersetzen
 Band und Linkrate des Geräts, die Karte zeigt die Quelle statt „manuell“. Ohne diese Angaben (auch beim Ziehen in der
 Karte) gelten wieder die Werte der Box; „Automatisch“ löscht sie.
@@ -1994,7 +1994,7 @@ Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENT
 - **Signalstärke und Raten hinter Repeatern (seit 2.4.0, geprüft seit 2.4.1).** Die Werte kommen aus der Mesh-Liste der Box (`rx_rcpi`/`tx_rcpi`, umgerechnet nach `RCPI / 2 − 110` dBm; Sende- und Empfangsrate je Verbindung). Dass die Box diese Felder wirklich liefert und welche Richtung der „Signalstärke“ der FRITZ!Box-Oberfläche entspricht, ist an keiner echten Box geprüft; fehlen die Felder, bleibt die Anzeige leer. Fehlt der Prozentwert der Box, zählt die Signalstärke in dBm (umgerechnet) für die WLAN-Bewertung.
 - **Ausblenden statt Löschen (seit 2.4.0, experimentell).** TR-064 hat keine Aktion, einzelne Geräte aus der Liste der FRITZ!Box zu löschen; ausgeblendet wird nur in Home Assistant.
 - **WLAN-Access-Point (seit 2.4.0, geprüft seit 2.4.1)** ist eine reine Anzeige in Home Assistant; die FRITZ!Box und die Zuordnung der Geräte bleiben unverändert.
-- **Mobilfunk-Raten (seit 2.4.1, experimentell).** Liefert die Box über TR-064 keine aktuelle Rate oder nur 0, rechnet die Integration sie aus den Gesamtzählern (`rate_source: counters` im Attribut der Verbindung); sie ist dann ein Mittelwert über den Abruftakt. An keiner Mobilfunk-Box geprüft.
+- **Mobilfunk-Raten (seit 2.4.1, geprüft seit 2.4.2).** Liefert die Box über TR-064 keine aktuelle Rate oder nur 0, rechnet die Integration sie aus den Gesamtzählern (`rate_source: counters` im Attribut der Verbindung); sie ist dann ein Mittelwert über den Abruftakt. Rückmeldungen „funktioniert“ liegen vor.
 - **Datenmenge pro Monat (seit 2.3.6, geprüft seit 2.3.7)** zählt aus den TR-064-Gesamtzählern der Box. Startet die Box neu, fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte und können vom Online-Zähler der Box abweichen. Der erste erfasste Monat ist unvollständig.
 - **Einfache (nicht verwaltete) Switches** sieht die FRITZ!Box nicht. Die automatische Erkennung findet nur Knoten mit mehreren Kabelverbindungen in den Mesh-Daten; alles andere legst du unter „Eigene Switches“ an. Fehlerkennungen lassen sich seit 2.3.6 im Geräte-Popup abwählen.
 - **„Alle ungenutzten Verbindungen entfernen“ (seit 2.0.2).** TR-064 kennt keine Aktion dafür. Die Integration nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8). Die Anfrage wurde an einer FRITZ!Box 5690 Pro im Browser beobachtet; die Funktion gilt seit 2.3.2 als geprüft. Ältere FRITZ!OS-Stände kennen die Route womöglich nicht – dann wird nichts geändert und der Fehler gemeldet.
@@ -2064,11 +2064,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `dc8b1b74cc1f4b919170c546ea506dd50ab5d182f033235c622f5920c86e6f80` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `6601f1e0b9d7adb691c3052de6f7202705e138cf09e11c68724c32e6bf04b1ef` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `e845e4efc95190dc6cb2ba3e3319c05accac08d80cc1989fdd3cb29ad1db3829` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `39ba34a2375f97a197c4f229e52a9759e95dfc27b73bc4d75791e8504388a228` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `6e3bd2541a7151244acc4a6e34b65f052e4381a01419619cda15f996313951c1` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `e560d6b63fac5da7fdd04b2f36d1ab9a9c0cbc00d095de41dedad26e7cee9a8f` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `fa9f55d2d459dc7f6e213b5f72dcfb04b9da4e99faf34caa311e13cf933ff373` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `930812bf08927e5534cd9cb812cd9d4e420aab18abb5de41e9539e69e9d9da32` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `4084e8f5eacef345a4cc3ac7516fb42597d4ea5e1a38ae9e21fceb8b1b33052a` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `7d556e951da0a76f13152044928aaff2d29b36c6b9622bf80f4b56ce767dfd4c` |
 
 ## Entwicklung und Tests
 
@@ -2106,6 +2106,14 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.4.2 – Veraltete Geräteangaben, Pull Requests #53 und #55, Rückmeldungen ausgewertet
+
+- **Behoben (#54):** Home Assistant meldete, dass `DeviceInfo` per Zuweisung (`info["configuration_url"]`) und `update()` verändert wird; das ist veraltet und geht ab Home Assistant 2027.12.0 nicht mehr. Repeater-, Geräte- und Datenverbrauchs-Geräte übergeben jetzt alle Felder im Konstruktor. Nur gegen nachgebaute Daten geprüft, nicht in einem laufenden Home Assistant.
+- **Übernommen aus Pull Request #53 (danke @Grandman1701):** Geräte hinter einem als WLAN-Access-Point markierten Gerät zeigen in Tabelle und Popup das WLAN-Symbol statt des Ethernet-Symbols. Eine Zeile in der Karte, ungeprüft.
+- **Übernommen aus Pull Request #55 (experimentell, danke @Grandman1701):** `set_mesh_parent` nimmt optional `signal_dbm` (−120 bis 0) an und setzt die Signalstärke des Geräts; beim Aufheben der Zuordnung gilt wieder der Wert der Box. Angepasst: Einrückung in `services.yaml`, Übersetzungen (de, en, nl) ergänzt. Die mitgelieferten Tests liegen im Ordner `tests`.
+- **Geprüft (nicht mehr experimentell):** Geräte ausblenden (`hide_devices`), Band, Linkrate und Quelle bei der Mesh-Zuordnung (`mesh_meta`) und Mobilfunk-Raten (`mobile_rates`). Grundlage: Rückmeldungen „funktioniert“ ohne offene Fehlermeldung zur Funktion.
+- **Offen:** #51 (Signalstärke und Senderate fehlen bei einem Gerät hinter einem Repeater; die Werte stehen in der Box-Oberfläche, die Mesh-Liste liefert sie dort nicht), die Rückmeldung zur Mesh-Gruppierung und die FRITZ!Box 7560 hinter einer 7590.
 
 ### 2.4.1 – Rückmeldungen ausgewertet, Pull Request #52, Mobilfunk-Raten
 

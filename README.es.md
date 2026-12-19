@@ -14,7 +14,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.4.1-blue)
+![Version](https://img.shields.io/badge/Version-2.4.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -473,6 +473,14 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.4.2 – datos de dispositivo obsoletos, pull requests #53 y #55, comentarios evaluados
+
+- **Corregido (#54):** Home Assistant avisaba de que `DeviceInfo` se modifica mediante asignación (`info["configuration_url"]`) y `update()`, algo obsoleto que dejará de funcionar en Home Assistant 2027.12.0. Los dispositivos de repetidor, equipo y consumo de datos pasan ahora todos los campos al constructor. Solo comprobado con datos simulados, no en un Home Assistant en marcha.
+- **Incorporado de la pull request #53 (gracias @Grandman1701):** los dispositivos tras un punto de acceso marcado como WLAN muestran el icono Wi-Fi en lugar de Ethernet en la tabla y la ventana. Una línea en la tarjeta, sin probar.
+- **Incorporado de la pull request #55 (experimental, gracias @Grandman1701):** `set_mesh_parent` acepta opcionalmente `signal_dbm` (−120 a 0) y fija la intensidad de señal del dispositivo; al quitar la asignación vuelve el valor de la caja. Ajustado: sangría en `services.yaml`, traducciones (de, en, nl) añadidas. Las pruebas incluidas están en la carpeta `tests`.
+- **Comprobado (ya no experimental):** ocultar dispositivos (`hide_devices`), banda, velocidad y fuente de la asignación mesh (`mesh_meta`) y velocidades móviles (`mobile_rates`). Base: comentarios «funciona» sin error abierto para la función.
+- **Abierto:** #51 (faltan intensidad de señal y velocidad de envío en un dispositivo tras un repetidor; la interfaz de la caja los muestra, la lista mesh no), el comentario sobre la agrupación mesh y la FRITZ!Box 7560 tras una 7590.
 
 ### 2.4.1 – comentarios evaluados, pull request #52, velocidades de cajas móviles
 

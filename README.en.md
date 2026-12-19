@@ -14,7 +14,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.4.1-blue)
+![Version](https://img.shields.io/badge/Version-2.4.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -219,7 +219,7 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 - **Loop protection:** a station cannot be attached below itself or one of its own children.
 - **Reset:** “Automatic” resets one device, **“Reset all”** all manual assignments. Manual ones are marked “manual”.
 - **Services:** `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (administrators only).
-- **Optional details (experimental since 2.4.1, contributed by @Grandman1701, PR #52):** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit` and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
+- **Optional details (verified since 2.4.2, contributed by @Grandman1701, PR #52; `signal_dbm` experimental since 2.4.2, PR #55):** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit`, `signal_dbm` (−120 to 0, signal strength in dBm) and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
 
 #### WLAN metadata from external access points (e.g. OpenWrt)
 
@@ -231,6 +231,7 @@ connection metadata to be provided:
 
 - `band`: WLAN frequency band (2.4, 5 or 6 GHz)
 - `link_mbit`: TX link rate in Mbit/s
+- `signal_dbm`: WLAN signal strength in dBm (−120 to 0)
 - `source`: Data source, for example OpenWrt
 
 This information can be supplied by a Home Assistant automation
@@ -563,6 +564,14 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.4.2 – deprecated device info, pull requests #53 and #55, feedback reviewed
+
+- **Fixed (#54):** Home Assistant reported that `DeviceInfo` is changed by item assignment (`info["configuration_url"]`) and `update()`, which is deprecated and stops working in Home Assistant 2027.12.0. Repeater, device and data-usage devices now pass all fields to the constructor. Only checked against simulated data, not in a running Home Assistant.
+- **Taken over from pull request #53 (thanks @Grandman1701):** devices behind an access point marked as WLAN show the Wi-Fi icon instead of the Ethernet icon in the table and the popup. One line in the card, untested.
+- **Taken over from pull request #55 (experimental, thanks @Grandman1701):** `set_mesh_parent` optionally accepts `signal_dbm` (−120 to 0) and sets the device's signal strength; removing the assignment restores the box's value. Adjusted: indentation in `services.yaml`, translations (de, en, nl) added. The supplied tests are in the `tests` folder.
+- **Verified (no longer experimental):** hide devices (`hide_devices`), band, link rate and source for mesh assignments (`mesh_meta`) and mobile-network rates (`mobile_rates`). Basis: "works" feedback without an open error report for the feature.
+- **Open:** #51 (signal strength and transmit rate missing for a device behind a repeater; the box UI shows them, the mesh list does not), the feedback about mesh grouping and the FRITZ!Box 7560 behind a 7590.
 
 ### 2.4.1 – feedback reviewed, pull request #52, mobile-network rates
 

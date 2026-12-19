@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0f7225003b8130231d8498daa2d545daabea65cc7f7426b608930ca7d6201ec8
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 855282613747a9a44463a5e0dae5382c071359c95ddc4e2309bc6685d3506608
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -1118,14 +1118,14 @@ class FritzboxNetzwerkTrafficDeviceSensor(_TrafficSizeMixin, FritzboxNetzwerkBas
         self._period = period
         self._attr_unique_id = f"{entry.entry_id}_traffic_{period}_{self._key}"
         host = self._host() or {}
-        info = DeviceInfo(
-            connections={(dr.CONNECTION_NETWORK_MAC, self._mac)},
-            name=str(host.get("name") or self._mac),
-        )
         # 2.2.0 (Issue #44): ``via_device`` ist veraltet (ab Home Assistant 2027.8 ohne Wirkung);
         # der Helfer liefert je nach Version ``via_device_id`` oder - bei aelteren Staenden - ``via_device``.
-        info.update(via_device_info(coordinator.hass, entry))  # type: ignore[typeddict-item]
-        self._attr_device_info = info
+        # 2.4.2 (Issue #54): Felder im Konstruktor uebergeben statt ``update()`` (veraltet).
+        self._attr_device_info = DeviceInfo(
+            connections={(dr.CONNECTION_NETWORK_MAC, self._mac)},
+            name=str(host.get("name") or self._mac),
+            **via_device_info(coordinator.hass, entry),
+        )
 
     def _host(self) -> dict[str, Any] | None:
         for host in (self.coordinator.data or {}).get("hosts", []):

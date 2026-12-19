@@ -14,7 +14,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.4.1-blue)
+![Version](https://img.shields.io/badge/Version-2.4.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -491,6 +491,14 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.4.2 – verouderde apparaatgegevens, pull requests #53 en #55, feedback beoordeeld
+
+- **Opgelost (#54):** Home Assistant meldde dat `DeviceInfo` via toewijzing (`info["configuration_url"]`) en `update()` wordt gewijzigd; dat is verouderd en werkt vanaf Home Assistant 2027.12.0 niet meer. Repeater-, apparaat- en dataverbruikapparaten geven nu alle velden mee aan de constructor. Alleen getest met nagebouwde gegevens, niet in een draaiend Home Assistant.
+- **Overgenomen uit pull request #53 (dank @Grandman1701):** apparaten achter een als wifi gemarkeerd access point tonen in tabel en popup het wifi-pictogram in plaats van Ethernet. Eén regel in de kaart, niet getest.
+- **Overgenomen uit pull request #55 (experimenteel, dank @Grandman1701):** `set_mesh_parent` accepteert optioneel `signal_dbm` (−120 tot 0) en stelt de signaalsterkte van het apparaat in; bij opheffen van de toewijzing geldt weer de waarde van de box. Aangepast: inspringing in `services.yaml`, vertalingen (de, en, nl) toegevoegd. De meegeleverde tests staan in de map `tests`.
+- **Gecontroleerd (niet meer experimenteel):** apparaten verbergen (`hide_devices`), band, linksnelheid en bron bij de mesh-toewijzing (`mesh_meta`) en mobiele snelheden (`mobile_rates`). Basis: feedback „werkt” zonder open foutmelding over de functie.
+- **Open:** #51 (signaalsterkte en zendsnelheid ontbreken bij een apparaat achter een repeater; de box toont ze, de meshlijst niet), de feedback over de mesh-groepering en de FRITZ!Box 7560 achter een 7590.
 
 ### 2.4.1 – feedback beoordeeld, pull request #52, mobiele snelheden
 

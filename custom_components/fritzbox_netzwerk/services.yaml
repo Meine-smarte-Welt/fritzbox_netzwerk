@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9fde02e67dcb74f34106b746a2f1c1d7d82b191d0e87f2c34370b63b07a05c73
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0b0ca5b9e2a9a2a1a75bade20db5dd6393b02def84aee5f96f6973804330232a
 set_device_name:
   fields:
     mac:
@@ -368,6 +368,16 @@ set_mesh_parent:
           min: 0
           max: 100000
           unit_of_measurement: "Mbit/s"
+          mode: box
+    signal_dbm:
+      required: false
+      example: -50
+      selector:
+        number:
+          min: -120
+          max: 0
+          step: 1
+          unit_of_measurement: "dBm"
           mode: box
     source:
       required: false

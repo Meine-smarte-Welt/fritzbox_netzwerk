@@ -667,6 +667,10 @@
           "name": "Link rate (Mbit/s)",
           "description": "Connection rate in Mbit/s when the box does not know it. Only together with a target."
         },
+        "signal_dbm": {
+          "name": "Signal strength (dBm)",
+          "description": "WLAN signal strength in dBm (−120 to 0) when the box does not know it, e.g. reported by an access point. Only together with a target."
+        },
         "source": {
           "name": "Source",
           "description": "Short name of the source (e.g. OpenWrt); the card shows it instead of “manual”. Only together with a target."

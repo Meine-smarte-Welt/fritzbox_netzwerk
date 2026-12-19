@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7cfd3eae4983a1467810dc5eea373be02b7049209573eafd0d08e31949f021a1
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 64f558a118f834471fc430cf9320783d18c5950f86e14d814410e36df7ddeb24
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.4.1"
+VERSION: Final = "2.4.2"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -175,6 +175,7 @@ ATTR_PARENT: Final = "parent"
 ATTR_BAND: Final = "band"
 ATTR_SOURCE: Final = "source"
 ATTR_LINK_MBIT: Final = "link_mbit"
+ATTR_SIGNAL_DBM: Final = "signal_dbm"
 ATTR_IP_FILTER: Final = "ip_filter"
 ATTR_SERVICE: Final = "service"
 ATTR_DRY_RUN: Final = "dry_run"
@@ -267,7 +268,5 @@ ATTR_SWITCH_ID: Final = "switch_id"
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
 EXPERIMENTAL_FEATURES: Final = {
-    "hide_devices": "2.4.0",  # Geraete in der Liste ausblenden (Rueckmeldung "Geraete loeschen")
-    "mesh_meta": "2.4.1",  # Band, Linkrate und Quelle bei set_mesh_parent (Pull Request #52, Issue #47)
-    "mobile_rates": "2.4.1",  # Down-/Upload-Rate bei Mobilfunk-Boxen, z. B. 6860 5G (Wunsch aus den Rueckmeldungen)
+    "mesh_meta_signal": "2.4.2",  # Signalstaerke (dBm) bei set_mesh_parent (Pull Request #55)
 }

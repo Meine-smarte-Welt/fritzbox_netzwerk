@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 47822f238e16f30f5fbf4d67026c3468d467cbb496817f35d0acc6c19b28152f
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): c51ed3ccc9f633b4abc73e225332305094057a4abbce87cffb7f940d4b51d208
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.4.1";
+const FBN_VERSION = "2.4.2";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -1178,7 +1178,7 @@ function formatLastSeen(iso, lang, now) {
 /** Icon je Verbindungsart. */
 function connectionIcon(host) {
   if (!host.active) return "mdi:lan-disconnect";
-  if (host.connection === "wlan") return "mdi:wifi";
+  if (host.via_ap || host.connection === "wlan") return "mdi:wifi";
   if (host.connection === "lan") return "mdi:ethernet";
   if (host.connection === "powerline") return "mdi:power-plug";
   return "mdi:help-network-outline";
@@ -1516,32 +1516,14 @@ const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
   {
-    key: "hide_devices",
-    since: "2.4.0",
-    icon: "mdi:eye-off-outline",
-    where: "popup list",
-    label: { de: "Geräte in der Liste ausblenden", en: "Hide devices in the list", nl: "Apparaten in de lijst verbergen" },
-  },
-  {
-    key: "mesh_meta",
-    since: "2.4.1",
-    icon: "mdi:wifi-marker",
-    where: "popup mesh",
+    key: "mesh_meta_signal",
+    since: "2.4.2",
+    icon: "mdi:wifi-strength-3",
+    where: "actions",
     label: {
-      de: "Band, Linkrate und Quelle bei der Mesh-Zuordnung (Pull Request #52)",
-      en: "Band, link rate and source for mesh assignments (pull request #52)",
-      nl: "Band, linksnelheid en bron bij de mesh-toewijzing (pull request #52)",
-    },
-  },
-  {
-    key: "mobile_rates",
-    since: "2.4.1",
-    icon: "mdi:signal-5g",
-    where: "entities",
-    label: {
-      de: "Download-/Upload-Rate bei Mobilfunk-Boxen (z. B. 6860 5G)",
-      en: "Download/upload rate on mobile-network boxes (e.g. 6860 5G)",
-      nl: "Download-/uploadsnelheid bij mobiele boxen (bijv. 6860 5G)",
+      de: "Signalstärke (dBm) bei der Mesh-Zuordnung (Pull Request #55)",
+      en: "Signal strength (dBm) for mesh assignments (pull request #55)",
+      nl: "Signaalsterkte (dBm) bij de mesh-toewijzing (pull request #55)",
     },
   },
 ];
@@ -5415,7 +5397,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
               <input class="fbn-note-hidden-input" type="checkbox"${d.hidden ? " checked" : ""}>
               <span>${t("note.hidden")}</span>
             </label>
-            <div class="fbn-note-hint">${t("note.hidden_hint")} <span data-msw="hide_devices"></span></div>
+            <div class="fbn-note-hint">${t("note.hidden_hint")}</div>
             <div class="fbn-note-actions">
               <button class="fbn-namebtn fbn-note-save" type="button"
                       title="${t("btn.save")}" aria-label="${t("btn.save")}">
@@ -6105,7 +6087,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
         <select class="fbn-assign-select" aria-label="${t("assign.parent")}">
           <option value=""${info.current ? "" : " selected"}>${t("assign.auto")}</option>${opts}
         </select>
-        ${host.manual_parent ? `<div class="fbn-hint">${escapeHtml(host.manual_source || t("mm.pinned"))}</div>${host.manual_source ? `<span data-msw="mesh_meta"></span>` : ""}` : ""}
+        ${host.manual_parent ? `<div class="fbn-hint">${escapeHtml(host.manual_source || t("mm.pinned"))}</div>` : ""}
         ${hubBox}
         ${apBox}
         <span data-msw="mesh_assign"></span>
@@ -6252,9 +6234,9 @@ class FritzboxNetzwerkCard extends HTMLElement {
   _experimentalAccordion() {
     const groups = {
       wlan: ["wlan_6ghz", "wlan_quality", "wlan_channel"],
-      mesh: ["mesh_switches_ports", "mesh_assign", "switch_detection", "cascade", "repeater_rate", "mesh_meta"],
-      devices: ["filter_invert", "hide_devices", "device_photos", "tracker_filter", "vpn_peers", "data_usage", "parental", "internet_access", "static_ip", "change_ip", "remove_unused"],
-      box: ["controls", "mac_filter", "reboot_mesh", "system_stats", "online_monitor", "volume_month", "external_ipv6", "dns_settings", "web_session", "mobile_rates"],
+      mesh: ["mesh_switches_ports", "mesh_assign", "switch_detection", "cascade", "repeater_rate", "mesh_meta_signal"],
+      devices: ["filter_invert", "device_photos", "tracker_filter", "vpn_peers", "data_usage", "parental", "internet_access", "static_ip", "change_ip", "remove_unused"],
+      box: ["controls", "mac_filter", "reboot_mesh", "system_stats", "online_monitor", "volume_month", "external_ipv6", "dns_settings", "web_session"],
     };
     const grouped = new Set(Object.values(groups).flat());
     // Neue Schlüssel ohne Gruppe dürfen nicht unsichtbar werden.

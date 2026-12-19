@@ -667,6 +667,10 @@
           "name": "Linksnelheid (Mbit/s)",
           "description": "Verbindingssnelheid in Mbit/s als de box die niet kent. Alleen met een doel."
         },
+        "signal_dbm": {
+          "name": "Signaalsterkte (dBm)",
+          "description": "Wifi-signaalsterkte in dBm (−120 tot 0) als de box die niet kent, bijv. gemeld door een access point. Alleen met een doel."
+        },
         "source": {
           "name": "Bron",
           "description": "Korte naam van de bron (bijv. OpenWrt); de kaart toont die in plaats van „handmatig”. Alleen met een doel."

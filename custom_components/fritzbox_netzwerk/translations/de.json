@@ -667,6 +667,10 @@
           "name": "Linkrate (Mbit/s)",
           "description": "Verbindungsrate in Mbit/s, wenn sie die Box nicht kennt. Nur mit Ziel."
         },
+        "signal_dbm": {
+          "name": "Signalstärke (dBm)",
+          "description": "WLAN-Signalstärke in dBm (−120 bis 0), wenn sie die Box nicht kennt, z. B. von einem Access Point gemeldet. Nur mit Ziel."
+        },
         "source": {
           "name": "Quelle",
           "description": "Kurzer Name der Quelle (z. B. OpenWrt); die Karte zeigt ihn statt „manuell“. Nur mit Ziel."

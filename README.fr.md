@@ -14,7 +14,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.4.1-blue)
+![Version](https://img.shields.io/badge/Version-2.4.2-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -473,6 +473,14 @@ Les tests du centre de notifications dans 2.0.0 (`test_notification_bridge.py`, 
 Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`) ; ils s'exécutent sur des données synthétiques, pas sur du matériel réel. Les tests de 1.8.0 pour `dns_settings.py` et `static_ip.py` ne sont pas versionnés.
 
 ## Historique des versions
+
+### 2.4.2 – informations d'appareil obsolètes, pull requests #53 et #55, retours évalués
+
+- **Corrigé (#54) :** Home Assistant signalait que `DeviceInfo` est modifié par affectation (`info["configuration_url"]`) et `update()`, ce qui est obsolète et ne fonctionnera plus à partir de Home Assistant 2027.12.0. Les appareils répéteur, appareil et consommation de données transmettent désormais tous les champs au constructeur. Vérifié uniquement avec des données simulées, pas dans un Home Assistant en marche.
+- **Repris de la pull request #53 (merci @Grandman1701) :** les appareils derrière un point d'accès marqué WLAN affichent l'icône Wi-Fi au lieu d'Ethernet dans le tableau et la fenêtre. Une ligne dans la carte, non testée.
+- **Repris de la pull request #55 (expérimental, merci @Grandman1701) :** `set_mesh_parent` accepte en option `signal_dbm` (−120 à 0) et définit la puissance du signal de l'appareil ; en supprimant l'attribution, la valeur de la box est rétablie. Adapté : indentation dans `services.yaml`, traductions (de, en, nl) ajoutées. Les tests fournis se trouvent dans le dossier `tests`.
+- **Vérifié (plus expérimental) :** masquer des appareils (`hide_devices`), bande, débit et source de l'attribution mesh (`mesh_meta`) et débits mobiles (`mobile_rates`). Base : retours « fonctionne » sans signalement d'erreur ouvert pour la fonction.
+- **Ouvert :** #51 (puissance du signal et débit d'émission manquants pour un appareil derrière un répéteur ; l'interface de la box les affiche, la liste mesh non), le retour sur le regroupement mesh et la FRITZ!Box 7560 derrière une 7590.
 
 ### 2.4.1 – retours évalués, pull request #52, débits des box mobiles
 

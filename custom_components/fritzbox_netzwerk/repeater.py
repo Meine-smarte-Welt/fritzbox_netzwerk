@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6706304368b3383d7d9e65b0d42aff371c667ddba0bdd4ea948d5c2de86e5ee0
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): d9eb676e1020109ea882ebe4e68f2be5152153d811da9948225321c035efb4fa
 """Gemeinsame Bausteine fuer Repeater als eigene Home-Assistant-Geraete.
 
 AVM-Repeater im Mesh tauchen in der Hostliste der FRITZ!Box als ganz normale
@@ -94,17 +94,20 @@ def repeater_device_info(
     url = str(host.get("url") or "").strip()
     if not url.lower().startswith(("http://", "https://")):
         url = f"http://{host['ip']}" if host.get("ip") else ""
-    info = DeviceInfo(
-        identifiers={(DOMAIN, repeater_identifier(entry, key))},
-        connections={(dr.CONNECTION_NETWORK_MAC, host["mac"])},
-        manufacturer=REPEATER_MANUFACTURER,
-        model=host.get("model") or None,
-        name=host.get("name") or host["mac"],
-    )
+    # 2.4.2 (Issue #54): DeviceInfo wird in neueren Home-Assistant-Staenden als
+    # Dataclass behandelt. Item-Zuweisung und ``update()`` sind veraltet, darum
+    # werden alle Felder gesammelt und einmal im Konstruktor uebergeben.
+    fields: dict[str, Any] = {
+        "identifiers": {(DOMAIN, repeater_identifier(entry, key))},
+        "connections": {(dr.CONNECTION_NETWORK_MAC, host["mac"])},
+        "manufacturer": REPEATER_MANUFACTURER,
+        "model": host.get("model") or None,
+        "name": host.get("name") or host["mac"],
+        **via_device_info(hass, entry),
+    }
     if url:
-        info["configuration_url"] = url
-    info.update(via_device_info(hass, entry))  # type: ignore[typeddict-item]
-    return info
+        fields["configuration_url"] = url
+    return DeviceInfo(**fields)
 
 
 # ---------------------------------------------------------------------------
@@ -150,18 +153,18 @@ def host_device_info(
     vielen Smart-Home-Geraeten falsch.
     """
     key = mac_key(host["mac"])
-    info = DeviceInfo(
-        identifiers={(DOMAIN, host_identifier(entry, key))},
-        connections={(dr.CONNECTION_NETWORK_MAC, host["mac"])},
-        manufacturer=host.get("vendor") or None,
-        model=host.get("model") or None,
-        name=host.get("name") or host["mac"],
-    )
+    fields: dict[str, Any] = {
+        "identifiers": {(DOMAIN, host_identifier(entry, key))},
+        "connections": {(dr.CONNECTION_NETWORK_MAC, host["mac"])},
+        "manufacturer": host.get("vendor") or None,
+        "model": host.get("model") or None,
+        "name": host.get("name") or host["mac"],
+        **via_device_info(hass, entry),
+    }
     url = str(host.get("url") or "").strip()
     if url.lower().startswith(("http://", "https://")):
-        info["configuration_url"] = url
-    info.update(via_device_info(hass, entry))  # type: ignore[typeddict-item]
-    return info
+        fields["configuration_url"] = url
+    return DeviceInfo(**fields)
 
 
 def device_removable(
