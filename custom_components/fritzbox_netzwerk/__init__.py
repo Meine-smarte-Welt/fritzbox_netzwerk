@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 59288e2c5cd3573f77f7956478d903d168c7ae8e21f544a2cb8ced64c83e859f
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): fd54f7fbc1f72c45f781de3a2cf33601511c2a3ab497916c60a022f9d7ba0572
 """Die Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -77,6 +77,11 @@ from .const import (
     MIN_PAIRING_MINUTES,
     PLATFORMS,
     SERVICE_GAST_WLAN_INFO,
+    SERVICE_SET_WLAN_CHANNEL,
+    SERVICE_GET_DNS_FILTER,
+    SERVICE_CHANGE_DNS_FILTER,
+    SERVICE_GET_WLAN_ENVIRONMENT,
+    SERVICE_SCAN_WLAN_ENVIRONMENT,
     SERVICE_GET_DNS_SETTINGS,
     SERVICE_INSTALL_BLUEPRINTS,
     SERVICE_GET_ACCESS_PROFILE,
@@ -147,6 +152,16 @@ PAIRING_SCHEMA = vol.Schema(
         vol.Optional(ATTR_MINUTES): vol.All(
             vol.Coerce(int), vol.Range(min=MIN_PAIRING_MINUTES, max=MAX_PAIRING_MINUTES)
         ),
+        vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+    }
+)
+
+SET_WLAN_CHANNEL_SCHEMA = vol.Schema(
+    {
+        vol.Required("band"): vol.All(cv.string, vol.In(["2.4", "5", "6"])),
+        vol.Required("channel"): vol.All(vol.Coerce(int), vol.Range(min=1, max=233)),
+        vol.Optional("radio", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=2)),
+        vol.Optional(ATTR_DRY_RUN, default=False): vol.Boolean(),
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
     }
 )
@@ -274,6 +289,27 @@ SET_DNS_SCHEMA = vol.Schema(
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
     }
 )
+
+
+DNS_FILTER_SCHEMA = vol.Schema(
+    {
+        vol.Required("operation"): vol.In(
+            ["settings", "update_lists", "add_list", "set_list", "remove_list", "add_domain", "remove_domain"]
+        ),
+        vol.Optional("enabled"): cv.boolean,
+        vol.Optional("auto_update"): cv.boolean,
+        vol.Optional("interval"): vol.All(vol.Coerce(int), vol.In([0, 28800, 86400, 604800, 2592000])),
+        vol.Optional("url"): cv.string,
+        vol.Optional("name"): cv.string,
+        vol.Optional("list"): cv.string,
+        vol.Optional("domain"): cv.string,
+        vol.Optional("action"): vol.In(["allow", "deny"]),
+        vol.Optional("comment"): cv.string,
+        vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+    }
+)
+SCAN_SCHEMA = vol.Schema({vol.Required("confirm"): vol.Equal(True), vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
+ENTRY_ONLY_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
 
 
 # Ungenutzte Verbindungen entfernen (seit 2.0.2), siehe cleanup.py.
@@ -436,6 +472,11 @@ async def async_unload_entry(
             SERVICE_START_PAIRING,
             SERVICE_REBOOT_MESH,
             SERVICE_GAST_WLAN_INFO,
+            SERVICE_SET_WLAN_CHANNEL,
+            SERVICE_GET_DNS_FILTER,
+            SERVICE_CHANGE_DNS_FILTER,
+            SERVICE_GET_WLAN_ENVIRONMENT,
+            SERVICE_SCAN_WLAN_ENVIRONMENT,
             SERVICE_SET_DEVICE_NOTE,
             SERVICE_MARK_RESERVED,
             SERVICE_REMOVE_UNUSED,
@@ -743,9 +784,16 @@ def _async_register_services(hass: HomeAssistant) -> None:
             )
 
         def _fetch() -> dict[str, Any]:
-            # Dienst 3 ist nicht auf jeder Box das Gast-WLAN (Issue #20): die
-            # Nummer wird erkannt oder per Parameter "service" vorgegeben.
-            service = call.data.get(ATTR_SERVICE) or coordinator.ensure_guest_service()
+            # 2.5.0: Den Dienst bestimmt allein die Integration (Erkennung oder die Option
+            # "Gast-WLAN-Dienst", nur fuer Administratoren). ``service`` aus alten Skripten
+            # wird nur noch akzeptiert, wenn er genau diesem Dienst entspricht.
+            service = coordinator.guest_network_service()
+            wanted = call.data.get(ATTR_SERVICE)
+            if wanted and wanted != service:
+                raise HomeAssistantError(
+                    f"Dienst {wanted} ist nicht das Gast-WLAN. Der Parameter 'service' entfaellt; "
+                    "eine andere Nummer waehlst du in den Optionen unter 'Gast-WLAN-Dienst'."
+                )
             guest = FritzWLAN(fc=coordinator.fritz_hosts.fc, service=service)
             info = guest.get_info()
             enabled = bool(info.get("NewEnable"))
@@ -876,6 +924,19 @@ def _async_register_services(hass: HomeAssistant) -> None:
             call.data[ATTR_MAC], call.data[ATTR_PROFILE], call.data.get(ATTR_MINUTES)
         )
 
+    async def _handle_get_dns_filter(call: ServiceCall) -> dict[str, Any]:
+        return await _resolve_coordinator(call.data).async_get_dns_filter()
+
+    async def _handle_change_dns_filter(call: ServiceCall) -> dict[str, Any]:
+        data = {k: v for k, v in call.data.items() if k not in ("operation", ATTR_CONFIG_ENTRY)}
+        return await _resolve_coordinator(call.data).async_change_dns_filter(call.data["operation"], data)
+
+    async def _handle_get_wlan_environment(call: ServiceCall) -> dict[str, Any]:
+        return await _resolve_coordinator(call.data).async_wlan_environment()
+
+    async def _handle_scan_wlan_environment(call: ServiceCall) -> dict[str, Any]:
+        return await _resolve_coordinator(call.data).async_scan_wlan_environment()
+
     async def _handle_get_dns(call: ServiceCall) -> dict[str, Any]:
         """Liest die DNS-Einstellungen der Box (nur lesend)."""
         return await _resolve_coordinator(call.data).async_get_dns_settings()
@@ -893,6 +954,15 @@ def _async_register_services(hass: HomeAssistant) -> None:
             call.data[ATTR_MAC], call.data["ip"], bool(call.data.get(ATTR_DRY_RUN, False))
         )
 
+    async def _handle_set_wlan_channel(call: ServiceCall) -> dict[str, Any]:
+        """Setzt den Funkkanal eines Bandes (Issue #49, experimentell, Option noetig)."""
+        return await _resolve_coordinator(call.data).async_set_wlan_channel(
+            call.data["band"],
+            call.data["channel"],
+            call.data.get("radio", 1),
+            bool(call.data.get(ATTR_DRY_RUN, False)),
+        )
+
     async def _handle_remove_unused(call: ServiceCall) -> dict[str, Any]:
         """Entfernt die ungenutzten Verbindungen der Box (Option noetig)."""
         return await _resolve_coordinator(call.data).async_remove_unused_connections(
@@ -905,35 +975,41 @@ def _async_register_services(hass: HomeAssistant) -> None:
             bool(call.data.get(ATTR_OVERWRITE, False))
         )
 
+    # 2.5.0 (Sicherheitsmeldung zu 2.4.2): Nur Lesendes ohne Zugangsdaten steht allen offen.
     for name, handler, schema, response in (
-        (SERVICE_INSTALL_BLUEPRINTS, _handle_install_blueprints, INSTALL_BLUEPRINTS_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_LIST_ACCESS_PROFILES, _handle_list_profiles, LIST_PROFILES_SCHEMA, SupportsResponse.ONLY),
         (SERVICE_GET_ACCESS_PROFILE, _handle_get_profile, GET_PROFILE_SCHEMA, SupportsResponse.ONLY),
-        (SERVICE_SET_ACCESS_PROFILE, _handle_set_profile, SET_PROFILE_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_GET_DNS_SETTINGS, _handle_get_dns, GET_DNS_SCHEMA, SupportsResponse.ONLY),
-        (SERVICE_SET_DNS_SETTINGS, _handle_set_dns, SET_DNS_SCHEMA, SupportsResponse.OPTIONAL),
-        (SERVICE_SET_STATIC_IP, _handle_set_static_ip, SET_STATIC_IP_SCHEMA, SupportsResponse.OPTIONAL),
-        (SERVICE_MARK_RESERVED, _handle_mark_reserved, MARK_RESERVED_SCHEMA, SupportsResponse.OPTIONAL),
     ):
         if not hass.services.has_service(DOMAIN, name):
             hass.services.async_register(
                 DOMAIN, name, handler, schema=schema, supports_response=response
             )
 
-    # Loescht Eintraege in der Box: nur fuer Administratoren.
-    if not hass.services.has_service(DOMAIN, SERVICE_REMOVE_UNUSED):
-        async_register_admin_service(
-            hass,
-            DOMAIN,
-            SERVICE_REMOVE_UNUSED,
-            _handle_remove_unused,
-            REMOVE_UNUSED_SCHEMA,
-            supports_response=SupportsResponse.OPTIONAL,
-        )
-
-    # 2.2.0: manuelle Mesh-Zuordnung aendert nur die Darstellung in Home Assistant, ist aber
-    # Administratoren vorbehalten (die Karte zeigt die Bedienung nur ihnen).
+    # Alles, was die Box oder Home Assistant aendert, etwas sendet oder ein WLAN-Passwort
+    # herausgibt, ist Administratoren vorbehalten. Automationen ohne Benutzer laufen weiter.
+    # (2.2.0: auch die manuelle Mesh-Zuordnung.)
     for name, handler, schema, response in (
+        (SERVICE_GAST_WLAN_INFO, _handle_gast_wlan_info, GAST_WLAN_INFO_SCHEMA, SupportsResponse.ONLY),
+        (SERVICE_SET_INTERNET_ACCESS, _handle_set_internet_access, INTERNET_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_SET_MAC_FILTER, _handle_set_mac_filter, MAC_FILTER_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_START_PAIRING, _handle_start_pairing, PAIRING_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_REBOOT_MESH, _handle_reboot_mesh, REBOOT_MESH_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_SET_ACCESS_PROFILE, _handle_set_profile, SET_PROFILE_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_SET_DNS_SETTINGS, _handle_set_dns, SET_DNS_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_SET_STATIC_IP, _handle_set_static_ip, SET_STATIC_IP_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_SET_WLAN_CHANNEL, _handle_set_wlan_channel, SET_WLAN_CHANNEL_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_GET_DNS_FILTER, _handle_get_dns_filter, ENTRY_ONLY_SCHEMA, SupportsResponse.ONLY),
+        (SERVICE_CHANGE_DNS_FILTER, _handle_change_dns_filter, DNS_FILTER_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_GET_WLAN_ENVIRONMENT, _handle_get_wlan_environment, ENTRY_ONLY_SCHEMA, SupportsResponse.ONLY),
+        (SERVICE_SCAN_WLAN_ENVIRONMENT, _handle_scan_wlan_environment, SCAN_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_SET_DEVICE_NAME, _handle_set_device_name, MAC_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_WAKE_ON_LAN, _handle_wake_on_lan, MAC_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_SET_DEVICE_NOTE, _handle_set_device_note, DEVICE_NOTE_SCHEMA, SupportsResponse.NONE),
+        (SERVICE_MARK_RESERVED, _handle_mark_reserved, MARK_RESERVED_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_UPDATE_OUI, _handle_update_oui, UPDATE_OUI_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_INSTALL_BLUEPRINTS, _handle_install_blueprints, INSTALL_BLUEPRINTS_SCHEMA, SupportsResponse.OPTIONAL),
+        (SERVICE_REMOVE_UNUSED, _handle_remove_unused, REMOVE_UNUSED_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_SET_MESH_PARENT, _handle_set_mesh_parent, SET_MESH_PARENT_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_SET_MESH_HUB, _handle_set_mesh_hub, SET_MESH_HUB_SCHEMA, SupportsResponse.OPTIONAL),
         (SERVICE_RESET_MESH_TOPOLOGY, _handle_reset_mesh, RESET_MESH_SCHEMA, SupportsResponse.NONE),
@@ -946,60 +1022,3 @@ def _async_register_services(hass: HomeAssistant) -> None:
             async_register_admin_service(
                 hass, DOMAIN, name, handler, schema, supports_response=response
             )
-
-    if not hass.services.has_service(DOMAIN, SERVICE_SET_DEVICE_NAME):
-        hass.services.async_register(
-            DOMAIN, SERVICE_SET_DEVICE_NAME, _handle_set_device_name, schema=MAC_SCHEMA
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_WAKE_ON_LAN):
-        hass.services.async_register(
-            DOMAIN, SERVICE_WAKE_ON_LAN, _handle_wake_on_lan, schema=MAC_SCHEMA
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_SET_INTERNET_ACCESS):
-        hass.services.async_register(
-            DOMAIN,
-            SERVICE_SET_INTERNET_ACCESS,
-            _handle_set_internet_access,
-            schema=INTERNET_SCHEMA,
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_SET_MAC_FILTER):
-        hass.services.async_register(
-            DOMAIN,
-            SERVICE_SET_MAC_FILTER,
-            _handle_set_mac_filter,
-            schema=MAC_FILTER_SCHEMA,
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_START_PAIRING):
-        hass.services.async_register(
-            DOMAIN,
-            SERVICE_START_PAIRING,
-            _handle_start_pairing,
-            schema=PAIRING_SCHEMA,
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_REBOOT_MESH):
-        hass.services.async_register(
-            DOMAIN, SERVICE_REBOOT_MESH, _handle_reboot_mesh, schema=REBOOT_MESH_SCHEMA
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_GAST_WLAN_INFO):
-        hass.services.async_register(
-            DOMAIN,
-            SERVICE_GAST_WLAN_INFO,
-            _handle_gast_wlan_info,
-            schema=GAST_WLAN_INFO_SCHEMA,
-            supports_response=SupportsResponse.ONLY,
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_SET_DEVICE_NOTE):
-        hass.services.async_register(
-            DOMAIN,
-            SERVICE_SET_DEVICE_NOTE,
-            _handle_set_device_note,
-            schema=DEVICE_NOTE_SCHEMA,
-        )
-    if not hass.services.has_service(DOMAIN, SERVICE_UPDATE_OUI):
-        hass.services.async_register(
-            DOMAIN,
-            SERVICE_UPDATE_OUI,
-            _handle_update_oui,
-            schema=UPDATE_OUI_SCHEMA,
-            supports_response=SupportsResponse.OPTIONAL,
-        )

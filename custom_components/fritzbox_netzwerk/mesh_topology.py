@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): a065f254ee5e37c49d9cb48348e84dc102c2c9cf5bac8fb10ba5b8471dd6a1c3
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 401d1ecc5fa3ba46ee0f113ec2280239e5b2a5ba1193512ca168e874747116fc
 """Mesh-Topologie ueber ``fritzconnection.lib.fritztopology`` (Idee 5 aus feature-ideen.md).
 
 Eigenes, von Home Assistant unabhaengiges Modul - wie ``connection.py`` -
@@ -116,14 +116,18 @@ def _connected(device: Any) -> list[Any]:
 
 
 def rcpi_to_dbm(value: Any) -> int | None:
-    """Rechnet einen RCPI-Wert (IEEE 802.11k, 0 bis 220) in dBm um: ``RCPI / 2 - 110``.
+    """Liefert dBm aus einem ``rx_rcpi``/``tx_rcpi``-Wert der Mesh-Liste.
 
-    0 (kein Wert) und Werte ausserhalb von 1 bis 220 gelten als unbekannt.
+    Negative Werte (-120 bis -1) sind bereits dBm (so beschreibt es das Projekt
+    homeassistant-fritzmesh; 2.5.0, Issue #51). Positive Werte 1 bis 220 gelten als RCPI
+    (IEEE 802.11k): ``RCPI / 2 - 110``. 0, 255 und alles andere sind unbekannt.
     """
     try:
         number = float(value)
     except (TypeError, ValueError):
         return None
+    if -120 <= number < 0:
+        return round(number)
     if not 0 < number <= 220:
         return None
     return round(number / 2 - 110)
@@ -186,12 +190,16 @@ def _strict_mesh_flags(topology: FritzMeshTopology) -> bool:
     return any(getattr(d, "is_meshed", False) and _role(d) != "master" for d in topology.devices)
 
 
+# 2.5.0: Eine Powerline-Strecke leitet Verkehr weiter wie ein Kabel.
+_WIRED_TYPES = frozenset({"LAN", "PLC"})
+
+
 def _lan_neighbors(topology: FritzMeshTopology) -> dict[str, set[str]]:
     """Je Knoten die Nachbarn ueber aktive Kabelverbindungen (in beiden Richtungen gezaehlt)."""
     result: dict[str, set[str]] = {}
     for device in topology.devices:
         for connection in _connected(device):
-            if str(getattr(connection, "type", "") or "").upper() != "LAN":
+            if str(getattr(connection, "type", "") or "").upper() not in _WIRED_TYPES:
                 continue
             target = connection.target
             result.setdefault(device.uid, set()).add(target.uid)

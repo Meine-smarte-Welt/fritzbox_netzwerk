@@ -14,7 +14,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.4.2-blue)
+![Version](https://img.shields.io/badge/Version-2.5.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -323,6 +323,14 @@ The card sends **nothing on its own**. ✕, *Give feedback* and *Request a featu
 
 ---
 
+## DNS filter and Wi-Fi environment (since 2.5.0, experimental)
+
+**DNS filter.** Shows and controls the FRITZ!Box DNS filter: on/off, filter lists (add, enable, remove, update) and domain exceptions (block or allow). Needs the option to change the box DNS settings and a FRITZ!OS with DNS filter. You get the switch "DNS filter", the sensor "Blocked DNS queries" and a card section under Settings. Actions `get_dns_filter` and `change_dns_filter` (administrators only). Device filters and DNS rebind exceptions are not included.
+
+**Wi-Fi environment and interference (#49).** `get_wlan_environment` returns nearby networks, other radio signals (no name or MAC, probably interference) and channels the box flags, from the last scan. `scan_wlan_environment` (`confirm: true`, needs the control option) starts a new scan. **All Wi-Fi connections drop briefly.** The card shows both in the Wi-Fi tab (administrators only).
+
+Both use the undocumented web interface (observed on a 5690 Pro, FRITZ!OS 8.54 beta).
+
 ## MAC filter and pairing
 
 With *FRITZ!Box control* enabled you get `switch.<name>_mac_filter` (permanently on/off) and `button.<name>_pairing_starten` (switch the filter off for the set time, then **automatically back on**). Service `set_mac_filter` and `start_pairing` do the same from automations.
@@ -483,6 +491,8 @@ sort_dir: asc
 
 ## Services
 
+> **Since 2.5.0:** `gast_wlan_info` and all actions that change something require an administrator account. Exceptions (read only): `list_access_profiles`, `get_access_profile`, `get_dns_settings`. Automations without a user keep working. The integration's switches and buttons behave like any Home Assistant entity.
+
 If several boxes are set up, all services accept an optional field `config_entry` that selects the box.
 
 | Service | Purpose |
@@ -492,7 +502,8 @@ If several boxes are set up, all services accept an optional field `config_entry
 | `set_internet_access` | Block/allow internet access of a device |
 | `set_mac_filter`, `start_pairing` | Wi-Fi MAC filter and temporary pairing |
 | `reboot_mesh` | Restart repeaters and box |
-| `gast_wlan_info` | Guest Wi-Fi data (for the QR code); since 1.9.0 the guest service is detected and an optional `service` (1-4) can force it; since 1.9.1 the card passes the known number and the setting “Guest Wi-Fi service” can fix it |
+| `gast_wlan_info` | Guest Wi-Fi data (for the QR code), administrators only, guest network only |
+| `set_wlan_channel` | Set the radio channel of a band (experimental) |
 | `set_device_note` | Label, note and “reserved” marker (stored in Home Assistant only) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (since 2.2.0) | Manual mesh assignment (stored in Home Assistant only, administrators) |
 | `remove_unused_connections` (since 2.0.2) | Run “Remove all unused connections” in the box; `dry_run` previews. The option *Allow removing unused connections* is required to write. `set_device_note` also takes `lost_ignore` |
@@ -564,6 +575,17 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.5.0 – security: admin required for actions, guest Wi-Fi protected, new repeater sensors, radio channel
+
+- **Security:** `gast_wlan_info` and every action that changes something now require an administrator account. Only `list_access_profiles`, `get_access_profile` and `get_dns_settings` (read only, no passwords) stay open. Automations keep working; scripts and dashboards started by a non-admin are rejected.
+- **Security:** `gast_wlan_info` no longer has a `service` parameter and never returns a network named like the main network. The setting “Guest Wi-Fi service” only offers 2–4.
+- **Fixed (#51):** signal values the box delivers directly in dBm are used (experimental).
+- **Fixed:** both powerline adapters show up in the mesh map (experimental).
+- **New:** “connected devices” and “uplink” sensors per repeater, mesh lines coloured by speed (card option `color_lines_by_speed`), both inspired by [homeassistant-fritzmesh](https://github.com/werthdavid/homeassistant-fritzmesh) (experimental).
+- **New (#49):** action `set_wlan_channel` (`band`, `channel`, `dry_run`) sets the radio channel; needs the FRITZ!Box control option (experimental).
+- **New (experimental):** DNS filter; Wi-Fi environment and interference scan (#49).
+- **Improved (experimental):** `max_visible_rows` now limits the height of every tab.
 
 ### 2.4.2 – deprecated device info, pull requests #53 and #55, feedback reviewed
 

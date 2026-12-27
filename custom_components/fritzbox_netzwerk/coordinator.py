@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 39a1ab29a84cb9f35a0aa446d483b4cbd3668ef75834d652f410e46e5df9d9a1
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9847a7612576bc6681a3484e14b3355e961025b31c58e6e0e20a64a48c602e87
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -172,6 +172,7 @@ from .hosts import (
 from .blueprints_install import install_blueprints
 from .mesh_topology import fetch_mesh
 from .mobile_rates import CounterRate, needs_counter_rate
+from .wlan_environment import read_wlan_environment, scan_wlan_environment
 from .wifi_quality import apply_quality, signal_values
 from .online_monitor import (
     SERIES_POINTS,
@@ -208,6 +209,7 @@ from .nc_catalog import (
 )
 from .notification_bridge import NotificationBridge
 from .repeater import repeater_hosts, repeaters_enabled, selected_host_devices
+from .dns_filter import change_dns_filter, read_dns_filter
 from .dns_settings import change_dns_settings, read_dns_settings
 from .cleanup import CleanupError, remove_unused_connections
 from .static_ip import NEEDS_RESTART, StaticIpError, plan_static_ip, set_static_ip
@@ -389,6 +391,10 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Idee 21: CPU/RAM aus der Weboberflaeche, eigener
         # langsamer Takt, Fehler fuehren nur zu fehlenden Werten.
         self._system_stats: dict[str, float | None] | None = None
+        self._dns_filter: dict[str, Any] | None = None
+        self._dns_filter_read: datetime | None = None
+        self._dns_filter_error: str | None = None
+        self._scan_lock = asyncio.Lock()
         self._system_stats_scan: datetime | None = None
         self._system_stats_error: str | None = None
 
@@ -903,6 +909,11 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             mesh_links = self._mesh_links_cache
         else:
             mesh_links = {}
+        if self.dns_write_enabled and (
+            self._dns_filter_read is None
+            or dt_util.utcnow() - self._dns_filter_read >= timedelta(minutes=5)
+        ):
+            self._fetch_dns_filter()
         if self.system_stats_enabled and self._system_stats_due():
             self._system_stats = self._fetch_system_stats()
             self._system_stats_scan = dt_util.utcnow()
@@ -1657,7 +1668,8 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             value = int(self.entry.options.get(CONF_GUEST_SERVICE, DEFAULT_GUEST_SERVICE))
         except (TypeError, ValueError):
             return 0
-        return value if 1 <= value <= 4 else 0
+        # Dienst 1 ist auf jeder Box das Hauptnetz und nie das Gast-WLAN (2.5.0).
+        return value if 2 <= value <= 4 else 0
 
     @property
     def guest_service(self) -> int | None:
@@ -1693,6 +1705,93 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._guest_service = guest_service_index(bands)
         _LOGGER.debug("WLAN-Dienste %s - Gast-WLAN: Dienst %s", bands, self._guest_service)
         return self._guest_service
+
+    def guest_network_service(self) -> int:
+        """Gast-WLAN-Dienst fuer die Herausgabe der Zugangsdaten; blockierend.
+
+        Anders als bei den Schaltern gibt es hier keinen Rueckfall: Laesst sich das Gastnetz
+        nicht sicher von einem Hauptnetz unterscheiden, wird nichts herausgegeben.
+        """
+        configured = self.configured_guest_service
+        if configured:
+            return configured
+        service = self.ensure_guest_service()
+        if self._guest_service is None:
+            raise HomeAssistantError(
+                "Das Gast-WLAN liess sich nicht sicher erkennen. Bitte spaeter erneut versuchen "
+                "oder in den Optionen den 'Gast-WLAN-Dienst' waehlen."
+            )
+        own = str(self.call_action(f"WLANConfiguration{service}", "GetInfo").get("NewSSID") or "")
+        for index in (1, 2):
+            if index == service or index not in self._guest_bands:
+                continue
+            main = self.call_action(f"WLANConfiguration{index}", "GetInfo")
+            if str(main.get("NewSSID") or "") == own:
+                raise HomeAssistantError(
+                    "Der erkannte Dienst traegt denselben Namen wie das Hauptnetz. Bitte in den "
+                    "Optionen den 'Gast-WLAN-Dienst' waehlen."
+                )
+        return service
+
+    async def async_set_wlan_channel(
+        self, band: str, channel: int, radio: int = 1, dry_run: bool = False
+    ) -> dict[str, Any]:
+        """Setzt den Funkkanal ueber TR-064 ``SetChannel`` (Issue #49, experimentell)."""
+        if not self.controls_enabled:
+            raise HomeAssistantError(
+                "Bitte zuerst in den Optionen 'FRITZ!Box-Steuerung' einschalten."
+            )
+
+        def _apply() -> dict[str, Any]:
+            guest = self.ensure_guest_service()
+            found: list[int] = []
+            for index in range(1, WLAN_BAND_MAX_SERVICE + 1):
+                if index == guest:
+                    continue
+                try:
+                    info = self.call_action(f"WLANConfiguration{index}", "GetInfo")
+                except FritzServiceError:
+                    continue
+                if frequency_band(info.get("NewX_AVM-DE_FrequencyBand")) == band:
+                    found.append(index)
+            if len(found) < radio:
+                raise HomeAssistantError(f"Kein Funkmodul {radio} fuer {band} GHz gefunden.")
+            service = f"WLANConfiguration{found[radio - 1]}"
+            current = self.call_action(service, "GetChannelInfo")
+            possible = [
+                as_int(value, 0)
+                for value in str(current.get("NewPossibleChannels") or "").split(",")
+                if value.strip()
+            ]
+            if channel not in possible:
+                raise HomeAssistantError(
+                    f"Kanal {channel} bietet die Box hier nicht an. Moeglich: "
+                    + (", ".join(str(value) for value in possible) or "keine Angabe")
+                )
+            before = as_int(current.get("NewChannel"), 0)
+            changed = not dry_run and before != channel
+            if changed:
+                self.call_action(service, "SetChannel", NewChannel=channel)
+            return {
+                "band": band,
+                "dienst": found[radio - 1],
+                "vorher": before,
+                "kanal": channel,
+                "geaendert": changed,
+                "moeglich": possible,
+            }
+
+        try:
+            result = await self.hass.async_add_executor_job(_apply)
+        except FritzAuthorizationError as err:
+            raise HomeAssistantError(
+                "Kanalwechsel abgelehnt: dem FRITZ!Box-Benutzer fehlt das Recht dafuer."
+            ) from err
+        except (FritzConnectionException, RequestException) as err:
+            raise HomeAssistantError(f"Kanalwechsel fehlgeschlagen: {err}") from err
+        if result["geaendert"]:
+            await self.async_request_refresh()
+        return result
 
     def ensure_six_service(self) -> int:
         """Ermittelt den 6-GHz-Dienst (``0`` = keiner); blockierend."""
@@ -2206,6 +2305,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "track_address_source": self.track_address_source,
             "system": self._system_stats,
             "version": self.version_info,
+            "dns_filter": self.dns_filter_summary(),
             "online_monitor": self.online_monitor,
             "box": self.box_summary,
         }
@@ -2575,6 +2675,64 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
         except (ValueError, RequestException) as err:
             raise HomeAssistantError(f"DNS-Einstellungen: {err}") from err
+
+    # -- DNS-Filter und WLAN-Umgebung (experimentell, 2.5.0) -----------------
+
+    def _fetch_dns_filter(self) -> None:
+        """Alle 5 Minuten lesen; Fehler lassen die Geraeteliste unberuehrt."""
+        self._dns_filter_read = dt_util.utcnow()
+        try:
+            self._dns_filter = self._run_web(read_dns_filter)
+        except (ValueError, RequestException) as err:
+            if self._dns_filter_error != str(err):
+                _LOGGER.warning("DNS-Filter der Box nicht lesbar: %s", err)
+            self._dns_filter_error = str(err)
+            self._dns_filter = None
+            return
+        self._dns_filter_error = None
+
+    @property
+    def dns_filter(self) -> dict[str, Any] | None:
+        return self._dns_filter if self.dns_write_enabled else None
+
+    def dns_filter_summary(self) -> dict[str, Any] | None:
+        """Nur Zahlen: Listen und Domains sehen Administratoren ueber get_dns_filter."""
+        state = self.dns_filter
+        if state is None:
+            return None
+        keys = ("enabled", "auto_update", "interval", "last_update", "queries_total", "queries_blocked")
+        return {
+            **{key: state[key] for key in keys},
+            "lists": len(state["lists"]),
+            "domains": len(state["domains"]),
+        }
+
+    async def async_get_dns_filter(self) -> dict[str, Any]:
+        return await self._async_web(read_dns_filter)
+
+    async def async_change_dns_filter(self, operation: str, data: dict[str, Any]) -> dict[str, Any]:
+        if not self.dns_write_enabled:
+            raise HomeAssistantError(
+                "Bitte zuerst in den Optionen 'DNS-Einstellungen der Box ändern' einschalten."
+            )
+        result = await self._async_web(change_dns_filter, operation, data)
+        self._dns_filter = result
+        self._dns_filter_read = dt_util.utcnow()
+        await self.async_request_refresh()
+        return result
+
+    async def async_wlan_environment(self) -> dict[str, Any]:
+        return await self._async_web(read_wlan_environment)
+
+    async def async_scan_wlan_environment(self) -> dict[str, Any]:
+        if not self.controls_enabled:
+            raise HomeAssistantError(
+                "Bitte zuerst in den Optionen 'FRITZ!Box-Steuerung' einschalten."
+            )
+        if self._scan_lock.locked():
+            raise HomeAssistantError("Es läuft schon eine Suche.")
+        async with self._scan_lock:
+            return await self._async_web(scan_wlan_environment)
 
     # -- Feste IPv4-Adresse je Geraet (experimentell, 1.8.0) ----------------
 

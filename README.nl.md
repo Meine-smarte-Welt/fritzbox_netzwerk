@@ -14,7 +14,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.4.2-blue)
+![Version](https://img.shields.io/badge/Version-2.5.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -248,6 +248,12 @@ De kaart verstuurt **niets uit zichzelf**. ✕, *Feedback geven* en *Wens voorst
 
 ---
 
+## DNS-filter en WLAN-omgeving (sinds 2.5.0, experimenteel)
+
+**DNS-filter.** Toont en bedient het DNS-filter van de FRITZ!Box: aan/uit, filterlijsten en domeinuitzonderingen. Vereist de optie om de DNS-instellingen te wijzigen. Services `get_dns_filter` en `change_dns_filter` (alleen beheerders).
+
+**WLAN-omgeving en storingsbronnen (#49).** `get_wlan_environment` geeft de netwerken in de buurt en storingsbronnen van de laatste zoekactie; `scan_wlan_environment` (`confirm: true`) start een nieuwe. **Alle WLAN-verbindingen vallen kort weg.**
+
 ## MAC-filter en pairing
 
 Met *FRITZ!Box-besturing* ingeschakeld krijg je `switch.<name>_mac_filter` (permanent aan/uit) en `button.<name>_pairing_starten` (filter voor de ingestelde tijd uit, daarna **automatisch weer aan**). De services `set_mac_filter` en `start_pairing` doen hetzelfde vanuit automatiseringen.
@@ -410,6 +416,8 @@ sort_dir: asc
 
 ## Services
 
+> **Sinds 2.5.0:** `gast_wlan_info` en alle services die iets wijzigen vereisen een beheerdersaccount. Uitzonderingen (alleen lezen): `list_access_profiles`, `get_access_profile`, `get_dns_settings`. Automatiseringen zonder gebruiker blijven werken.
+
 Zijn er meerdere boxen ingesteld, dan accepteren alle services een optioneel veld `config_entry` dat de box kiest.
 
 | Service | Doel |
@@ -419,7 +427,8 @@ Zijn er meerdere boxen ingesteld, dan accepteren alle services een optioneel vel
 | `set_internet_access` | Internettoegang van een apparaat blokkeren/toestaan |
 | `set_mac_filter`, `start_pairing` | Wifi-MAC-filter en tijdelijke pairing |
 | `reboot_mesh` | Repeaters en box herstarten |
-| `gast_wlan_info` | Gast-wifigegevens (voor de QR-code); sinds 1.9.0 wordt de gastservice herkend en kan een optionele `service` (1-4) die afdwingen; sinds 1.9.1 geeft de kaart het bekende nummer door en kan de instelling „Gast-wifi-service” het vastleggen |
+| `gast_wlan_info` | Gast-wifigegevens (voor de QR-code), alleen beheerders, alleen het gastnetwerk |
+| `set_wlan_channel` | Radiokanaal van een band instellen (experimenteel) |
 | `set_device_note` | Label, notitie en „gereserveerd”-markering (alleen in Home Assistant opgeslagen) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (sinds 2.2.0) | Handmatige meshtoewijzing (alleen in Home Assistant opgeslagen, beheerders) |
 | `remove_unused_connections` (sinds 2.0.2) | „Alle ongebruikte verbindingen verwijderen” in de box uitvoeren; `dry_run` toont een voorbeeld. Voor schrijven is de optie *Ongebruikte verbindingen verwijderen toestaan* nodig. `set_device_note` kent ook `lost_ignore` |
@@ -491,6 +500,17 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.5.0 – beveiliging: beheerder vereist, gastwifi beschermd, nieuwe repeatersensoren, radiokanaal
+
+- **Beveiliging:** `gast_wlan_info` en alle services die iets wijzigen vereisen nu een beheerdersaccount. Alleen `list_access_profiles`, `get_access_profile` en `get_dns_settings` (alleen lezen, geen wachtwoorden) blijven open. Automatiseringen blijven werken.
+- **Beveiliging:** `gast_wlan_info` heeft geen parameter `service` meer en geeft nooit een netwerk met de naam van het hoofdnetwerk terug.
+- **Opgelost (#51):** signaalwaarden die de box direct in dBm levert, worden overgenomen (experimenteel).
+- **Opgelost:** beide powerline-adapters verschijnen in de meshkaart (experimenteel).
+- **Nieuw:** sensoren „verbonden apparaten” en „uplink” per repeater, meshlijnen gekleurd op snelheid (kaartoptie `color_lines_by_speed`), geïnspireerd op [homeassistant-fritzmesh](https://github.com/werthdavid/homeassistant-fritzmesh) (experimenteel).
+- **Nieuw (#49):** service `set_wlan_channel` (`band`, `channel`, `dry_run`) stelt het radiokanaal in; optie FRITZ!Box-besturing nodig (experimenteel).
+- **Nieuw (experimenteel):** DNS-filter; WLAN-omgeving en storingsbronnen (#49).
+- **Verbeterd (experimenteel):** `max_visible_rows` beperkt nu de hoogte van elke tab.
 
 ### 2.4.2 – verouderde apparaatgegevens, pull requests #53 en #55, feedback beoordeeld
 

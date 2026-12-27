@@ -20,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.4.2-blue)
+![Version](https://img.shields.io/badge/Version-2.5.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -239,7 +239,7 @@ Nicht alle lokalen Funktionen sind dadurch aus der Ferne erreichbar: Insbesonder
 | Geräte-Tracker anlegen | aus | Ein `device_tracker` je Netzwerkgerät (zuhause/abwesend) |
 | Repeater als eigene Geräte anlegen | an | Ein Home-Assistant-Gerät je AVM-Repeater sowie Mesh-Sensor und „Alle neu starten“-Button, siehe [Mesh](#mesh-fritzbox-und-repeater-als-gruppe) und [Repeater als eigene Geräte](#repeater-als-eigene-geräte) |
 | FRITZ!Box-Steuerung | aus | WLAN-Schalter, MAC-Filter-Schalter, Pairing-Button, Buttons Neuverbinden und Neustart sowie „Alle FRITZ!-Geräte neu starten“ |
-| Gast-WLAN-Dienst (seit 1.9.1) | Automatisch | Nummer (1–4) des WLAN-Dienstes der Box, der das Gast-WLAN ist. „Automatisch“ erkennt ihn selbst; nur ändern, wenn Gast-Schalter oder QR-Code das falsche Netz zeigen, siehe [`gast_wlan_info`](#fritzbox_netzwerkgast_wlan_info) |
+| Gast-WLAN-Dienst (seit 1.9.1) | Automatisch | Nummer (2–4) des WLAN-Dienstes der Box, der das Gast-WLAN ist. „Automatisch“ erkennt ihn selbst; nur ändern, wenn Gast-Schalter oder QR-Code das falsche Netz zeigen, siehe [`gast_wlan_info`](#fritzbox_netzwerkgast_wlan_info) |
 | Täglich auf neue Version prüfen | an | Fragt einmal am Tag bei GitHub nach der neuesten Version und zeigt in der Karte einen Hinweis; es werden keine Daten über dich oder die Box übertragen |
 | Zugangsprofile der Kindersicherung steuern | aus | Schaltet die Dienste und die Profilauswahl im Popup frei, siehe [Kindersicherung](#kindersicherung-zugangsprofile) |
 | DNS-Einstellungen der Box ändern | aus | Erlaubt dem Dienst `set_dns_settings` das Schreiben; Lesen und die Vorschau gehen immer, siehe [DNS-Einstellungen](#dns-einstellungen) |
@@ -472,7 +472,7 @@ WLAN-Qualität und eigene Switches sind seit 2.3.2 geprüft, die Funkkanäle sei
 
 **WLAN-Qualität (Reiter „WLAN“).** Jedes aktive WLAN-Gerät bekommt einen Wert von 0 bis 100 (sehr gut ab 80, gut ab 60, mäßig ab 40, darunter schwach) aus Signalstärke (65 %) und Datenrate (35 %). Meldet die Box keine Signalstärke, etwa bei Geräten an Repeatern, zählt nur die Datenrate. Dazu: Werte je Funkband, Hinweise (schwache Geräte, volle Station, langsamer Repeater-Uplink, Geräte auf 2,4 GHz) und je Station ein Schema (keine Raumkarte). Abschalten: Integrationsoption „WLAN-Qualität und Funkkanäle“ oder Kartenoption `show_wlan: false`.
 
-**Funkkanäle (Issue #49).** Je Band ein Diagnose-Sensor mit dem aktuellen Kanal, höchstens alle 5 Minuten gelesen. Eine Anzeige von Störquellen und ein Knopf „Kanalbelegung aktualisieren“ sind nicht enthalten, weil dafür kein belegter Weg bekannt ist.
+**Funkkanäle (Issue #49).** Je Band ein Diagnose-Sensor mit dem aktuellen Kanal, höchstens alle 5 Minuten gelesen. Störquellen und eine neue Suche siehe „DNS-Filter und WLAN-Umgebung“.
 
 **Eigene Switches und Ports (Issue #46).** Switches ohne IP-Adresse legst du in der Karte unter *Einstellungen → Eigene Switches* an. Geräte hängst du im Reiter *Mesh* per „Zuordnung bearbeiten“ darunter. Im Popup eines Geräts (oder beim Switch) lässt sich der Port notieren. Alles wird nur in Home Assistant gespeichert, nur Administratoren dürfen es ändern. Virtuelle Maschinen: den Rechner (z. B. Proxmox) im Popup „Als Zwischenstation behandeln“ und die VMs darunter ziehen.
 
@@ -497,6 +497,22 @@ Die Karte sendet **nichts von selbst**. ✕, „Rückmeldung geben“ und „Wun
 **Meine smarte Welt** – Folgen unterstützt meine Arbeit: [YouTube](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1) · [Facebook](https://www.facebook.com/meinesmartewelt) · [Instagram](https://www.instagram.com/meinesmartewelt) · [TikTok](https://www.tiktok.com/@meinesmartewelt) · [GitHub](https://github.com/meine-smarte-welt) · [Blog](https://meinesmartewelt.de) · [Unterstützen](https://meinesmartewelt.de/linktree)
 
 ---
+
+## DNS-Filter und WLAN-Umgebung (seit 2.5.0, experimentell)
+
+**DNS-Filter.** Die Integration zeigt den DNS-Filter der FRITZ!Box und steuert ihn: Filter ein/aus, Filterlisten (hinzufügen, ein/aus, entfernen, aktualisieren) und Domain-Ausnahmen (sperren oder erlauben). Voraussetzung ist die Option „DNS-Einstellungen der Box ändern“ und ein FRITZ!OS mit DNS-Filter. Dann gibt es den Schalter „DNS-Filter“, den Sensor „DNS-Anfragen blockiert“ und in der Karte unter „Einstellungen“ den Abschnitt „DNS-Filter“ (Listen und Domains nur für Administratoren). Dienste: `get_dns_filter` und `change_dns_filter`, beide nur für Administratoren. Gerätefilter und DNS-Rebind-Ausnahmen sind nicht enthalten.
+
+```yaml
+action: fritzbox_netzwerk.change_dns_filter
+data:
+  operation: add_domain
+  domain: example.org
+  action: deny
+```
+
+**WLAN-Umgebung und Störquellen (#49).** `get_wlan_environment` liefert die Netze in der Umgebung, weitere Funksignale (ohne Name und MAC, vermutlich Störquellen) und die von der Box als gestört markierten Kanäle vom letzten Suchlauf. `scan_wlan_environment` (mit `confirm: true`, Option „FRITZ!Box-Steuerung“) startet eine neue Suche. **Dabei trennt die Box kurz alle WLAN-Verbindungen.** In der Karte steht beides im Reiter „WLAN“ (nur Administratoren, Option „WLAN-Qualität“ für den Reiter nötig).
+
+Beides nutzt die undokumentierte Schnittstelle der Weboberfläche (beobachtet an einer 5690 Pro, FRITZ!OS 8.54 Labor).
 
 ## MAC-Filter und Pairing
 
@@ -1288,6 +1304,7 @@ show_band: false        # Funkband (2,4 / 5 / 6 GHz)
 
 # Darstellung
 show_summary: true
+color_lines_by_speed: true   # Mesh-Linien: rot < 50, gelb < 100, sonst grün
 show_search: true
 show_filter: true
 # einzelne Filter-Buttons
@@ -1327,6 +1344,8 @@ color_blocked: "#db4437"
 ---
 
 ## Dienste
+
+> **Seit 2.5.0:** `gast_wlan_info` und alle Dienste, die etwas ändern, verlangen ein Administratorkonto. Ausnahmen (nur lesend): `list_access_profiles`, `get_access_profile`, `get_dns_settings`. Automationen ohne Benutzer laufen weiter. Die Schalter und Knöpfe der Integration verhalten sich wie alle Home-Assistant-Entitäten.
 
 Sind mehrere FRITZ!Boxen eingerichtet, nehmen alle Dienste dieser Integration zusätzlich ein
 optionales Feld `config_entry` entgegen (im UI als Feld „FRITZ!Box“ mit Auswahlliste, Idee 14
@@ -1453,25 +1472,24 @@ die Integration automatisch, es ist keine zusätzliche Einrichtung nötig. Setzt
 Gast-WLAN voraus (`WLANConfiguration3`, dieselbe Annahme wie beim bereits vorhandenen
 Gast-WLAN-Schalter); ohne das meldet der Dienst einen Fehler.
 
-**Seit 1.9.1:** Die Integration-Option **„Gast-WLAN-Dienst“** (Einstellungen → Konfigurieren) legt die
-Nummer fest (1–4); „Automatisch“ lässt die Erkennung aus 1.9.0 wirken. Die Karte reicht die bekannte
-Nummer an diesen Dienst weiter (Attribut `controls.guest_service` des Übersichts-Sensors); der
-Gast-WLAN-Schalter folgt derselben Nummer. Der Diagnose-Download nennt unter `wlan_service_bands`, welches
-Band jeder WLAN-Dienst der Box meldet. Ein fest vorgegebener Dienst 4 wurde bewusst nicht zum Standard,
-weil das Gast-WLAN auf anderen Boxen auf Dienst 3 liegt.
+**Nur das Gastnetz, nur für Administratoren (seit 2.5.0):** Welcher WLAN-Dienst das Gastnetz ist, legt allein die
+Integration fest – automatisch oder über die Option **„Gast-WLAN-Dienst“** (2–4). Der Parameter `service` entfällt.
+Trägt der gewählte Dienst denselben Netzwerknamen wie das Hauptnetz (Dienst 1 oder 2), verweigert der Dienst die
+Ausgabe. Die Antwort nennt unter `dienst` die benutzte Nummer; der Diagnose-Download zeigt unter
+`wlan_service_bands`, welches Band jeder Dienst meldet.
 
-**Seit 1.9.0:** Auf Boxen mit mehr als drei WLAN-Diensten (z. B. getrennte Netze je Band) ist Dienst 3
-nicht immer das Gast-WLAN – dort zeigte der QR-Code ein Hauptnetz (Issue #20). Die Integration wählt
-jetzt den höchsten Dienst ab 3, der **kein** Frequenzband meldet (Annahme: das Gast-WLAN meldet keins),
-sonst weiter Dienst 3; der Gast-WLAN-Schalter folgt derselben Wahl. Die Antwort enthält zusätzlich
-`dienst` (die benutzte Nummer). Liegt die Erkennung daneben, erzwingt der optionale Parameter
-`service` (1–4) die Nummer:
+---
+
+### `fritzbox_netzwerk.set_wlan_channel`
+
+Setzt den Funkkanal eines Bands (experimentell, Option „FRITZ!Box-Steuerung“ nötig). Das WLAN unterbricht dabei kurz.
 
 ```yaml
-action: fritzbox_netzwerk.gast_wlan_info
+action: fritzbox_netzwerk.set_wlan_channel
 data:
-  service: 4
-response_variable: gast_wlan
+  band: "5"      # "2.4", "5" oder "6"
+  channel: 36
+  dry_run: true  # nur prüfen
 ```
 
 ---
@@ -2064,11 +2082,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `e560d6b63fac5da7fdd04b2f36d1ab9a9c0cbc00d095de41dedad26e7cee9a8f` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `fa9f55d2d459dc7f6e213b5f72dcfb04b9da4e99faf34caa311e13cf933ff373` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `930812bf08927e5534cd9cb812cd9d4e420aab18abb5de41e9539e69e9d9da32` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `4084e8f5eacef345a4cc3ac7516fb42597d4ea5e1a38ae9e21fceb8b1b33052a` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `7d556e951da0a76f13152044928aaff2d29b36c6b9622bf80f4b56ce767dfd4c` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `ab0a1afd9b8fe8d23b201854ebf2a4e4ba052d557f3a2fb503a30275a9937432` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `65f0ecba983013036cb09c37da6db201c49cd1b5d3aeada46d2580cee87a924a` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `caa8963a002b8a430bec3533c9fd58b358ea4b7c9f21387ac0e2d464fc30b18d` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `334934edc0cb6bd02a6aae1c906dfc783936940d8a2323af27dd214c0ba5e6bc` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `322f61f31337cf5b79dddb947378a327894c50cbff114ac0ea1e664d450c6800` |
 
 ## Entwicklung und Tests
 
@@ -2106,6 +2124,17 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.5.0 – Sicherheit: Adminrecht für Dienste, Gast-WLAN geschützt, neue Repeater-Sensoren, Funkkanal
+
+- **Sicherheit:** `gast_wlan_info` und alle schreibenden Dienste verlangen jetzt ein Administratorkonto. Nur `list_access_profiles`, `get_access_profile` und `get_dns_settings` (lesend, ohne Passwörter) bleiben für alle. Automationen laufen weiter; Skripte und Dashboards, die ein Nicht-Admin auslöst, werden abgewiesen.
+- **Sicherheit:** `gast_wlan_info` kennt den Parameter `service` nicht mehr und gibt nie ein Netz mit dem Namen des Hauptnetzes heraus. Die Option „Gast-WLAN-Dienst“ bietet nur noch 2–4.
+- **Behoben (#51):** Signalwerte, die die Box direkt in dBm liefert, werden übernommen (experimentell).
+- **Behoben:** Powerline-Adapter erscheinen beide in der Mesh-Karte (experimentell).
+- **Neu:** Sensoren „Verbundene Geräte“ und „Uplink“ je Repeater, Mesh-Linien nach Tempo farbig (Kartenoption `color_lines_by_speed`), beides angeregt von [homeassistant-fritzmesh](https://github.com/werthdavid/homeassistant-fritzmesh) (experimentell).
+- **Neu (#49):** Dienst `set_wlan_channel` setzt den Funkkanal, mit `dry_run` zum Prüfen (experimentell).
+- **Neu (experimentell):** DNS-Filter anzeigen und steuern; WLAN-Umgebung und Störquellen, neue Suche (#49).
+- **Verbessert (experimentell):** `max_visible_rows` begrenzt jetzt die Höhe aller Reiter.
 
 ### 2.4.2 – Veraltete Geräteangaben, Pull Requests #53 und #55, Rückmeldungen ausgewertet
 

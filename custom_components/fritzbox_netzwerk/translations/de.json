@@ -106,7 +106,7 @@
           "traffic_unit": "In welcher Einheit die Box die Datenraten liefert. „Byte pro Sekunde“ ist eine Annahme aus Fremdprojekten. Stimmen die Werte der Karte um den Faktor 8 nicht mit dem Online-Monitor der Box überein, hier „Bit pro Sekunde“ wählen. Der Diagnose-Download zeigt unter traffic.shape.sample_values ein paar Rohwerte zum Vergleich.",
           "enable_parental_control": "Erlaubt Dienste, die Zugangsprofile lesen und Geräten zuweisen (z. B. „Gesperrt“ für eine Stunde). Nutzt die Weboberfläche der Box, nicht TR-064 – von AVM nicht dokumentiert, FRITZ!OS-abhängig. Standardmäßig aus.",
           "check_updates": "Fragt einmal am Tag bei GitHub nach der neuesten veröffentlichten Version und zeigt in der Karte (Steuerung) einen Hinweis, wenn eine neuere verfügbar ist. Es werden keine Daten über dich oder deine Box übertragen.",
-          "enable_dns_settings": "Erlaubt dem Dienst „DNS-Einstellungen ändern“, DNS-Server der FRITZ!Box zu schreiben (Internet IPv4/IPv6, lokaler DNS im Heimnetz). Nutzt die REST-Schnittstelle der Weboberfläche, nicht TR-064 – von AVM nicht dokumentiert, FRITZ!OS-abhängig, ohne Test an echter Hardware beim Schreiben. Lesen und die Vorschau (dry_run) gehen immer. Standardmäßig aus.",
+          "enable_dns_settings": "Erlaubt dem Dienst „DNS-Einstellungen ändern“, DNS-Server der FRITZ!Box zu schreiben (Internet IPv4/IPv6, lokaler DNS im Heimnetz). Nutzt die REST-Schnittstelle der Weboberfläche, nicht TR-064 – von AVM nicht dokumentiert, FRITZ!OS-abhängig, ohne Test an echter Hardware beim Schreiben. Lesen und die Vorschau (dry_run) gehen immer. Standardmäßig aus. Schaltet außerdem den DNS-Filter (Schalter, Sensor, Karte; experimentell) frei.",
           "enable_static_ip": "Erlaubt dem Dienst „Statische IP setzen“, einem Gerät eine feste IPv4-Adresse zuzuweisen (Heimnetz → Netzwerk → Gerät bearbeiten). Nutzt die REST-Schnittstelle der Weboberfläche (FRITZ!OS 8), nicht TR-064 – laut einem Fremdprojekt so vorgesehen, von Nutzern bestätigt (seit 2.3.6 geprüft). Die Vorschau (dry_run) geht immer. Standardmäßig aus.",
           "nc_enabled": "Optional: Ist das Notification Center installiert, meldet diese Integration Verbindungsverlust, ausgefallene überwachte Geräte und neue Geräte dorthin. Ohne Notification Center passiert nichts.",
           "nc_types": "Nur die angehakten Meldungsarten werden gesendet. Überwacht sind Repeater (Option „Repeater als eigene Geräte anlegen“) und die per IP-Muster ausgewählten Netzwerkgeräte.",
@@ -253,6 +253,21 @@
       },
       "wlan_channel_6": {
         "name": "Funkkanal 6 GHz"
+      },
+      "repeater_clients": {
+        "name": "Verbundene Geräte"
+      },
+      "repeater_uplink": {
+        "name": "Uplink",
+        "state": {
+          "lan": "LAN",
+          "wlan": "WLAN",
+          "plc": "Powerline"
+        }
+      },
+      "dns_blocked": {
+        "name": "DNS-Anfragen blockiert",
+        "unit_of_measurement": "Anfragen"
       }
     },
     "binary_sensor": {
@@ -287,6 +302,9 @@
       },
       "wlan_6": {
         "name": "WLAN 6 GHz"
+      },
+      "dns_filter": {
+        "name": "DNS-Filter"
       }
     },
     "button": {
@@ -321,7 +339,7 @@
   "services": {
     "set_device_name": {
       "name": "Gerät umbenennen",
-      "description": "Ändert die Bezeichnung (den Anzeigenamen) eines Netzwerkgeräts in der FRITZ!Box. Bis zu 64 Zeichen, keine bekannte Zeichenbeschränkung (auch Leerzeichen und Sonderzeichen sind möglich).",
+      "description": "Ändert die Bezeichnung (den Anzeigenamen) eines Netzwerkgeräts in der FRITZ!Box. Bis zu 64 Zeichen, keine bekannte Zeichenbeschränkung (auch Leerzeichen und Sonderzeichen sind möglich). Nur für Administratoren.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -339,7 +357,7 @@
     },
     "wake_on_lan": {
       "name": "Gerät aufwecken",
-      "description": "Sendet ein Wake-on-LAN-Signal an ein Netzwerkgerät.",
+      "description": "Sendet ein Wake-on-LAN-Signal an ein Netzwerkgerät. Nur für Administratoren.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -353,7 +371,7 @@
     },
     "set_internet_access": {
       "name": "Internetzugang schalten",
-      "description": "Sperrt oder erlaubt den Internetzugang eines Geräts (von Nutzern bestätigt, seit 2.3.6 geprüft; nur bei FRITZ!Boxen mit TR-064-HostFilter).",
+      "description": "Sperrt oder erlaubt den Internetzugang eines Geräts (von Nutzern bestätigt, seit 2.3.6 geprüft; nur bei FRITZ!Boxen mit TR-064-HostFilter). Nur für Administratoren.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -375,7 +393,7 @@
     },
     "set_mac_filter": {
       "name": "MAC-Filter schalten",
-      "description": "Schaltet den WLAN-MAC-Filter (Zugang auf bekannte WLAN-Geräte beschränken) dauerhaft ein oder aus. Beendet ein laufendes Pairing.",
+      "description": "Schaltet den WLAN-MAC-Filter (Zugang auf bekannte WLAN-Geräte beschränken) dauerhaft ein oder aus. Beendet ein laufendes Pairing. Nur für Administratoren.",
       "fields": {
         "enabled": {
           "name": "Filter aktiv",
@@ -389,7 +407,7 @@
     },
     "start_pairing": {
       "name": "Pairing starten",
-      "description": "Schaltet den MAC-Filter für einige Minuten aus, damit sich ein neues Gerät am WLAN anmelden kann, und danach automatisch wieder ein. Nur bei eingeschaltetem Filter.",
+      "description": "Schaltet den MAC-Filter für einige Minuten aus, damit sich ein neues Gerät am WLAN anmelden kann, und danach automatisch wieder ein. Nur bei eingeschaltetem Filter. Nur für Administratoren.",
       "fields": {
         "minutes": {
           "name": "Dauer (Minuten)",
@@ -403,7 +421,7 @@
     },
     "reboot_mesh": {
       "name": "Mesh neu starten",
-      "description": "Startet alle FRITZ!-Geräte neu: zuerst die Repeater, dann die FRITZ!Box. Nicht erreichbare Repeater werden übersprungen. Das Heimnetz ist danach für einige Minuten offline.",
+      "description": "Startet alle FRITZ!-Geräte neu: zuerst die Repeater, dann die FRITZ!Box. Nicht erreichbare Repeater werden übersprungen. Das Heimnetz ist danach für einige Minuten offline. Nur für Administratoren.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
@@ -413,12 +431,8 @@
     },
     "gast_wlan_info": {
       "name": "Gast-WLAN-Zugangsdaten abrufen",
-      "description": "Liefert SSID, Ein/Aus-Status und einen QR-Code zum Verbinden mit dem Gast-WLAN - nur als Rückgabewert, nicht als Sensor (der Schlüssel erscheint dadurch nie in einem Attribut oder im Verlauf). Setzt ein separates Gast-WLAN voraus; der Dienst wird automatisch erkannt (meist WLANConfiguration3).",
+      "description": "Liefert SSID, Ein/Aus-Status, Passwort und QR-Code des Gast-WLANs – nur als Rückgabewert, nicht als Sensor. Nur für Administratoren.",
       "fields": {
-        "service": {
-          "name": "Dienstnummer",
-          "description": "Nur nötig, wenn die automatisch erkannte Dienstnummer nicht das Gast-WLAN ist (1–4, Standard: automatisch)."
-        },
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
           "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind: legt fest, auf welche sich dieser Dienst bezieht. Ohne Angabe wirkt der Dienst auf die zuerst geladene Box."
@@ -427,7 +441,7 @@
     },
     "set_device_note": {
       "name": "Notiz zu einem Gerät speichern",
-      "description": "Speichert Etikett, Notiz und die Markierung „reserviert“ zu einem Netzwerkgerät – nur in Home Assistant, die FRITZ!Box wird nicht verändert. Nicht angegebene Felder bleiben unverändert; ein leerer Text löscht das Feld.",
+      "description": "Speichert Etikett, Notiz und die Markierung „reserviert“ zu einem Netzwerkgerät – nur in Home Assistant, die FRITZ!Box wird nicht verändert. Nicht angegebene Felder bleiben unverändert; ein leerer Text löscht das Feld. Nur für Administratoren.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -461,7 +475,7 @@
     },
     "update_oui": {
       "name": "Herstellerliste aktualisieren",
-      "description": "Lädt die IEEE-Register (MA-L, MA-M, MA-S) und legt sie im Ordner „fritzbox_netzwerk“ der Home-Assistant-Konfiguration ab. Eigene Zuordnungen aus „oui_custom.txt“ behalten Vorrang. Die bisherige Liste bleibt, wenn der Abruf fehlschlägt.",
+      "description": "Lädt die IEEE-Register (MA-L, MA-M, MA-S) und legt sie im Ordner „fritzbox_netzwerk“ der Home-Assistant-Konfiguration ab. Eigene Zuordnungen aus „oui_custom.txt“ behalten Vorrang. Die bisherige Liste bleibt, wenn der Abruf fehlschlägt. Nur für Administratoren.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
@@ -495,7 +509,7 @@
     },
     "set_access_profile": {
       "name": "Zugangsprofil setzen",
-      "description": "Weist einem Gerät ein Zugangsprofil zu, optional nur für eine bestimmte Zeit. Option nötig.",
+      "description": "Weist einem Gerät ein Zugangsprofil zu, optional nur für eine bestimmte Zeit. Option nötig. Nur für Administratoren.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -517,7 +531,7 @@
     },
     "install_blueprints": {
       "name": "Blueprints installieren",
-      "description": "Kopiert die mitgelieferten Blueprints (Automationen und Skript) in den Blueprint-Ordner von Home Assistant. Bereits vorhandene, geänderte Dateien bleiben unberührt, außer „Überschreiben“ ist gesetzt.",
+      "description": "Kopiert die mitgelieferten Blueprints (Automationen und Skript) in den Blueprint-Ordner von Home Assistant. Bereits vorhandene, geänderte Dateien bleiben unberührt, außer „Überschreiben“ ist gesetzt. Nur für Administratoren.",
       "fields": {
         "overwrite": {
           "name": "Überschreiben",
@@ -541,7 +555,7 @@
     },
     "set_dns_settings": {
       "name": "DNS-Einstellungen ändern",
-      "description": "Ändert DNS-Server der Box. Nur angegebene Felder werden geändert; vorher wird gelesen, danach geprüft und bei Abweichung zurückgeschrieben. Option nötig (Vorschau mit dry_run geht immer). Die Box kann eine Bestätigung verlangen.",
+      "description": "Ändert DNS-Server der Box. Nur angegebene Felder werden geändert; vorher wird gelesen, danach geprüft und bei Abweichung zurückgeschrieben. Option nötig (Vorschau mit dry_run geht immer). Die Box kann eine Bestätigung verlangen. Nur für Administratoren.",
       "fields": {
         "internet_ipv4_custom": {
           "name": "Internet IPv4: eigene DNS-Server",
@@ -591,7 +605,7 @@
     },
     "set_static_ip": {
       "name": "Statische IP setzen",
-      "description": "Weist einem Gerät eine feste IPv4-Adresse zu und prüft vorher, dass sie nicht doppelt vergeben ist. Die Adresse gilt erst nach Neustart bzw. erneutem Verbinden des Geräts. Option nötig (Vorschau mit dry_run geht immer).",
+      "description": "Weist einem Gerät eine feste IPv4-Adresse zu und prüft vorher, dass sie nicht doppelt vergeben ist. Die Adresse gilt erst nach Neustart bzw. erneutem Verbinden des Geräts. Option nötig (Vorschau mit dry_run geht immer). Nur für Administratoren.",
       "fields": {
         "mac": {
           "name": "MAC-Adresse",
@@ -613,7 +627,7 @@
     },
     "mark_devices_reserved": {
       "name": "Mehrere Geräte als „reserviert“ markieren",
-      "description": "Markiert alle Geräte, deren IP-Adresse zum Muster passt, auf einmal als „reserviert“ – nur in Home Assistant, die FRITZ!Box wird nicht verändert. Hilfreich, weil die Box Reservierungen innerhalb des DHCP-Bereichs nicht meldet und solche Geräte sonst als „dynamisch“ erscheinen. Mit „Nur Vorschau“ siehst du vorher, was sich ändern würde.",
+      "description": "Markiert alle Geräte, deren IP-Adresse zum Muster passt, auf einmal als „reserviert“ – nur in Home Assistant, die FRITZ!Box wird nicht verändert. Hilfreich, weil die Box Reservierungen innerhalb des DHCP-Bereichs nicht meldet und solche Geräte sonst als „dynamisch“ erscheinen. Mit „Nur Vorschau“ siehst du vorher, was sich ändern würde. Nur für Administratoren.",
       "fields": {
         "ip_filter": {
           "name": "IP-Muster",
@@ -770,6 +784,116 @@
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
           "description": "Nur nötig, wenn mehrere FRITZ!Boxen eingerichtet sind."
+        }
+      }
+    },
+    "set_wlan_channel": {
+      "name": "Funkkanal setzen",
+      "description": "Setzt den Funkkanal eines Bandes (experimentell, nur Administratoren, Option „FRITZ!Box-Steuerung“ nötig). Das WLAN kann dabei kurz unterbrochen werden.",
+      "fields": {
+        "band": {
+          "name": "Band",
+          "description": "Funkband in GHz."
+        },
+        "channel": {
+          "name": "Kanal",
+          "description": "Ein Kanal, den die Box für dieses Band anbietet."
+        },
+        "radio": {
+          "name": "Funkmodul",
+          "description": "Bei Tri-Band-Boxen 2 für das zweite Modul desselben Bandes."
+        },
+        "dry_run": {
+          "name": "Nur prüfen",
+          "description": "Ändert nichts, meldet nur aktuellen und mögliche Kanäle."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur bei mehreren FRITZ!Boxen nötig."
+        }
+      }
+    },
+    "get_dns_filter": {
+      "name": "DNS-Filter lesen",
+      "description": "Status, Filterlisten und Domain-Ausnahmen des DNS-Filters (experimentell, nur Administratoren).",
+      "fields": {
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur bei mehreren FRITZ!Boxen nötig."
+        }
+      }
+    },
+    "change_dns_filter": {
+      "name": "DNS-Filter ändern",
+      "description": "Schaltet den DNS-Filter, pflegt Filterlisten und Domain-Ausnahmen (experimentell, nur Administratoren, Option „DNS-Einstellungen der Box ändern“ nötig).",
+      "fields": {
+        "operation": {
+          "name": "Aktion",
+          "description": "Was geändert wird."
+        },
+        "enabled": {
+          "name": "Aktiv",
+          "description": "Filter bzw. Liste ein oder aus."
+        },
+        "auto_update": {
+          "name": "Listen automatisch aktualisieren",
+          "description": "Nur bei „settings“."
+        },
+        "interval": {
+          "name": "Abstand in Sekunden",
+          "description": "0, 28800, 86400, 604800 oder 2592000."
+        },
+        "url": {
+          "name": "Adresse der Liste",
+          "description": "Nur bei „add_list“."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name der neuen Liste."
+        },
+        "list": {
+          "name": "Liste",
+          "description": "Adresse oder Kennung einer vorhandenen Liste."
+        },
+        "domain": {
+          "name": "Domain",
+          "description": "Für „add_domain“ und „remove_domain“."
+        },
+        "action": {
+          "name": "Verhalten",
+          "description": "deny sperrt, allow erlaubt."
+        },
+        "comment": {
+          "name": "Kommentar",
+          "description": "Freier Text."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur bei mehreren FRITZ!Boxen nötig."
+        }
+      }
+    },
+    "get_wlan_environment": {
+      "name": "WLAN-Umgebung lesen",
+      "description": "Netze in der Umgebung und Störquellen der letzten Suche (experimentell, nur Administratoren).",
+      "fields": {
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur bei mehreren FRITZ!Boxen nötig."
+        }
+      }
+    },
+    "scan_wlan_environment": {
+      "name": "WLAN-Umgebung neu suchen",
+      "description": "Startet eine neue Suche. Dabei werden alle WLAN-Verbindungen kurz unterbrochen (experimentell, nur Administratoren, Option „FRITZ!Box-Steuerung“ nötig).",
+      "fields": {
+        "confirm": {
+          "name": "Unterbrechung bestätigen",
+          "description": "Muss eingeschaltet sein."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (Config Entry)",
+          "description": "Nur bei mehreren FRITZ!Boxen nötig."
         }
       }
     }

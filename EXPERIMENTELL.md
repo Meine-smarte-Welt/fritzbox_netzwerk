@@ -1,8 +1,8 @@
 # Experimentelle Funktionen – FRITZ!Box Netzwerk
 
-Stand: 2026-12-19 · Version: 2.4.2
+Stand: 2026-12-27 · Version: 2.5.0
 
-Community-Rückmeldungen: Stand 2026-12-19 (Abruf zu 2.4.1); „–“ heißt: keine eingegangen, die Funktion ist neu.
+Community-Rückmeldungen: Stand 2026-12-27 (Abruf zu 2.4.2); „–“ heißt: keine eingegangen, die Funktion ist neu.
 
 Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen nachgebaute Daten getestet, nicht an einer echten FRITZ!Box. Bestätigt Thorsten eine Funktion, wandert sie in die Historie unten.
 
@@ -12,8 +12,15 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 
 | Funktion | Schlüssel | Seit | Warum experimentell | Was zu prüfen ist | Community-Rückmeldungen | Status |
 |---|---|---|---|---|---|---|
-| Signalstärke (dBm) bei manueller Mesh-Zuordnung (Pull Request #55) | `mesh_meta_signal` | 2.4.2 | Erweiterung von `mesh_meta` um `signal_dbm`; bisher nur mit simulierten Mesh-Daten und 13 automatisierten Tests geprüft, nicht im laufenden Home Assistant | 1. `set_mesh_parent` mit `signal_dbm: -50` aufrufen. 2. Prüfen, ob der Client die Signalstärke anzeigt. 3. Wert auf `-65` ändern und Aktualisierung prüfen. 4. Zuordnung auf „Automatisch“ zurücksetzen und ursprünglichen Signalwert kontrollieren. 5. Home Assistant neu starten und gespeicherte Werte prüfen | – | offen |
-
+| Signalstärke (dBm) und Raten hinter Repeatern (Issue #51), neue Auswertung | `link_signal` | 2.5.0 | Die Box kann den Wert direkt in dBm liefern (negativ); das wurde bisher verworfen. Nur mit nachgebauten Daten geprüft | Gerät hinter einem Repeater öffnen: Signalstärke und Senderate vorhanden und plausibel? | Zur alten Auswertung 3× funktioniert (2.4.0) | offen |
+| Gast-WLAN-QR-Code nur für das Gastnetz und Administratoren | `gast_wlan_guard` | 2.5.0 | Schutz gegen die Herausgabe des Hauptnetz-Passworts; die Erkennung des Gastdienstes ist je Modell verschieden | Als Admin den QR-Code öffnen: Gastnetz wird gezeigt. Als Nicht-Admin: kein Knopf | – | offen |
+| Powerline: beide Adapter in der Mesh-Karte | `powerline_mesh` | 2.5.0 | Annahme, dass die Box die Verbindung als „PLC“ meldet; nur mit nachgebauten Daten geprüft | Mesh-Reiter: Erscheinen beide Powerline-Adapter mit den richtigen Geräten darunter? | – | offen |
+| Sensoren „Verbundene Geräte“ und „Uplink“ je Repeater | `repeater_sensors` | 2.5.0 | Neu; nicht an echter Hardware geprüft | Anzahl mit der FRITZ!Box-Oberfläche vergleichen; Uplink LAN/WLAN/Powerline richtig? | – | offen |
+| Funkkanal setzen (Dienst `set_wlan_channel`, Issue #49) | `wlan_set_channel` | 2.5.0 | Schreibt an der Box; nur gegen eine nachgebaute Box geprüft. Das WLAN unterbricht kurz | Erst mit `dry_run: true`, dann einen erlaubten Kanal setzen und in der Box kontrollieren | – | offen |
+| Mesh-Linien nach Tempo färben | `mesh_line_speed` | 2.5.0 | Neu; Schwellen 50 und 100 Mbit/s | Mesh-Reiter: rot unter 50, gelb unter 100, sonst grün; im Karten-Editor abschaltbar | – | offen |
+| Maximale Höhe in Zeilen für alle Reiter (Karten-Editor) | `scroll_rows` | 2.5.0 | Neu; nur im Browser mit Testdaten geprüft | Im Karten-Editor z. B. 10 eintragen und alle Reiter am Handy und am PC durchsehen | – | offen |
+| DNS-Filter anzeigen und steuern (Schalter, Sensor, Dienste) | `dns_filter` | 2.5.0 | Lesen an einer 5690 Pro (FRITZ!OS 8.54 Labor) beobachtet; Schreiben nur gegen eine nachgebaute Box geprüft | Filter ein/aus, Liste und Domain hinzufügen und entfernen, in der Box kontrollieren | – | offen |
+| WLAN-Umgebung und Störquellen (Issue #49) | `wlan_environment` | 2.5.0 | Suchlauf nie an echter Hardware ausgelöst; Deutung der Signale ohne Name als Störquellen ist eine Annahme | Neue Suche starten (WLAN trennt kurz) und mit der Funkkanal-Seite der Box vergleichen | – | offen |
 
 ## Geprüft (Historie)
 
@@ -54,5 +61,6 @@ Diese Funktionen sind **noch nicht bestätigt**. Die meisten wurden nur gegen na
 | Geräte in der Liste ausblenden (Rückmeldung „Geräte löschen“), `hide_devices` | 2026-12-19 | 2.4.2 | Thorsten (Regel 0.12); Community: 3× funktioniert zu 2.4.0/2.4.1 |
 | Band, Linkrate und Quelle bei der Mesh-Zuordnung (Pull Request #52, Issue #47), `mesh_meta` | 2026-12-19 | 2.4.2 | Thorsten (Regel 0.12); Community: 9× funktioniert zu 2.4.1 · die Fehlermeldung zur Mesh-Gruppierung nennt keine Funktion und bleibt offen |
 | Download-/Upload-Rate bei Mobilfunk-Boxen (Wunsch aus den Rückmeldungen), `mobile_rates` | 2026-12-19 | 2.4.2 | Thorsten (Regel 0.12); Community: 3× funktioniert zu 2.4.1 |
+| Signalstärke (dBm) bei manueller Mesh-Zuordnung (Pull Request #55), `mesh_meta_signal` | 2026-12-27 | 2.5.0 | Thorsten (Regel 0.12); Community: 22× funktioniert zu 2.4.2 |
 
-Hinweis: `wlan_6ghz` und `online_monitor` waren nach Fehlermeldungen in 2.3.3 und 2.3.4 wieder offen. `switch_detection` war seit 2.3.4 geprüft, seit 2.3.6 nach Fehlermeldungen und der neuen Abwahl „kein Switch“ wieder offen und ist seit 2.3.7 wieder geprüft. Zu 2.4.1: Eine Fehlermeldung (2.3.6) nennt eine FRITZ!Box 7560 als Switch/Access Point hinter einer 7590, die nicht richtig erkannt wird. Ohne Diagnosedaten ist sie nicht nachvollziehbar und bleibt offen; `switch_detection` bleibt geprüft. Abhilfe: Option „Kaskadierte FRITZ!Boxen als Zwischenstation“ (`cascade`) oder im Popup „Als Zwischenstation behandeln“.
+Hinweis: `wlan_6ghz` und `online_monitor` waren nach Fehlermeldungen in 2.3.3 und 2.3.4 wieder offen. `switch_detection` war seit 2.3.4 geprüft, seit 2.3.6 nach Fehlermeldungen und der neuen Abwahl „kein Switch“ wieder offen und ist seit 2.3.7 wieder geprüft. `link_signal` war seit 2.4.1 geprüft und ist seit 2.5.0 wieder offen, weil die Auswertung geändert wurde. Zu 2.4.1: Eine Fehlermeldung (2.3.6) nennt eine FRITZ!Box 7560 als Switch/Access Point hinter einer 7590, die nicht richtig erkannt wird. Ohne Diagnosedaten ist sie nicht nachvollziehbar und bleibt offen; `switch_detection` bleibt geprüft. Abhilfe: Option „Kaskadierte FRITZ!Boxen als Zwischenstation“ (`cascade`) oder im Popup „Als Zwischenstation behandeln“.

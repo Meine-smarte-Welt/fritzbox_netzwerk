@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): dbb8352a9825567a63f0ad1427f16a9b297d3a3cdfdde15344d8759a7d263f85
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 57f602a9ae7033bab6eee0ee2021c9403249848b5f825c7aa45a5f9449ed313e
 """WLAN-Schalter der Integration fritzbox_netzwerk.
 
 Erzeugt - wenn in den Optionen aktiviert - je vorhandenem WLAN-Band einen
@@ -52,6 +52,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Legt die WLAN-Schalter an - nur wenn die Steuerung eingeschaltet ist."""
+    # 2.5.0 (experimentell): DNS-Filter, haengt an der DNS-Option.
+    if entry.runtime_data.dns_write_enabled:
+        async_add_entities([FritzboxNetzwerkDnsFilterSwitch(entry.runtime_data, entry)])
     if not entry.options.get(CONF_ENABLE_CONTROLS, DEFAULT_ENABLE_CONTROLS):
         return
 
@@ -336,3 +339,41 @@ class FritzboxNetzwerkAutoWolSwitch(SwitchEntity):
             "manufacturer": MANUFACTURER,
             "name": self._entry.title,
         }
+
+
+class FritzboxNetzwerkDnsFilterSwitch(
+    CoordinatorEntity[FritzboxNetzwerkCoordinator], SwitchEntity
+):
+    """DNS-Filter der FRITZ!Box ein/aus (experimentell)."""
+
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_translation_key = "dns_filter"
+    _attr_icon = "mdi:dns"
+
+    def __init__(
+        self,
+        coordinator: FritzboxNetzwerkCoordinator,
+        entry: FritzboxNetzwerkConfigEntry,
+    ) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.entry_id}_dns_filter"
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, entry.entry_id)},
+            "manufacturer": MANUFACTURER,
+            "name": entry.title,
+        }
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.dns_filter is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        return (self.coordinator.dns_filter or {}).get("enabled")
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.async_change_dns_filter("settings", {"enabled": True})
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.async_change_dns_filter("settings", {"enabled": False})

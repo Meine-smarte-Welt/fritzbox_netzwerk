@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 855282613747a9a44463a5e0dae5382c071359c95ddc4e2309bc6685d3506608
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2fc6905f22028a38a594b7c5cef2ebbae28e80cf6e566c4706dce26790c35798
 """Sensoren der Integration fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -126,6 +126,10 @@ async def async_setup_entry(
     # (Option "verloren nach N Tagen" > 0; eine Aenderung laedt die Integration neu).
     if coordinator.lost_after_days > 0:
         async_add_entities([FritzboxNetzwerkKennzahlSensor(coordinator, entry, "lost", "verloren")])
+
+    # 2.5.0 (experimentell): blockierte DNS-Anfragen, nur mit der DNS-Option.
+    if coordinator.dns_write_enabled:
+        async_add_entities([FritzboxNetzwerkDnsBlockedSensor(coordinator, entry)])
 
     # Idee 21: CPU/RAM/Temperatur aus der Weboberflaeche - nur
     # auf ausdruecklichen Wunsch (Option), siehe webui.py.
@@ -281,6 +285,8 @@ async def async_setup_entry(
                 continue
             rate_known.add(key)
             new.append(FritzboxNetzwerkRepeaterLinkRate(hass, coordinator, entry, host))
+            new.append(FritzboxNetzwerkRepeaterClients(hass, coordinator, entry, host))
+            new.append(FritzboxNetzwerkRepeaterUplink(hass, coordinator, entry, host))
         if new:
             async_add_entities(new)
 
@@ -361,6 +367,80 @@ class FritzboxNetzwerkRepeaterLinkRate(CoordinatorEntity[FritzboxNetzwerkCoordin
         return attrs
 
 
+class _RepeaterSensor(CoordinatorEntity[FritzboxNetzwerkCoordinator], SensorEntity):
+    """Grundlage der Sensoren je Repeater (2.5.0)."""
+
+    _attr_has_entity_name = True
+    _suffix = ""
+
+    def __init__(self, hass, coordinator, entry, host: dict[str, Any]) -> None:
+        super().__init__(coordinator)
+        self._key = mac_key(host["mac"])
+        self._attr_unique_id = f"{repeater_identifier(entry, self._key)}_{self._suffix}"
+        self._attr_device_info = repeater_device_info(hass, entry, host)
+
+    def _host(self) -> dict[str, Any] | None:
+        return find_repeater(self.coordinator.data, self._key)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._host() is not None
+
+
+class FritzboxNetzwerkRepeaterClients(_RepeaterSensor):
+    """Anzahl der aktiven Geraete, die ueber diesen Repeater verbunden sind."""
+
+    _attr_translation_key = "repeater_clients"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:devices"
+    _suffix = "clients"
+
+    def _clients(self) -> list[dict[str, Any]] | None:
+        mesh_id = (self._host() or {}).get("mesh_id")
+        if not mesh_id:
+            return None
+        return [
+            host
+            for host in (self.coordinator.data or {}).get("hosts", [])
+            if host.get("active") and host.get("via_id") == mesh_id
+        ]
+
+    @property
+    def native_value(self) -> int | None:
+        clients = self._clients()
+        return None if clients is None else len(clients)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        clients = self._clients()
+        if clients is None:
+            return {}
+        return {
+            "wlan": sum(1 for host in clients if host.get("connection") == "wlan"),
+            "kabel": sum(1 for host in clients if host.get("connection") in ("lan", "powerline")),
+        }
+
+
+class FritzboxNetzwerkRepeaterUplink(_RepeaterSensor):
+    """Wie der Repeater an seiner Gegenstelle haengt: LAN, WLAN oder Powerline."""
+
+    _attr_translation_key = "repeater_uplink"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["lan", "wlan", "plc"]
+    _attr_icon = "mdi:lan-connect"
+    _suffix = "uplink"
+
+    @property
+    def native_value(self) -> str | None:
+        value = str((self._host() or {}).get("link_type") or "").lower()
+        return value if value in self._attr_options else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        via = (self._host() or {}).get("connected_via")
+        return {"verbunden_ueber": via} if via else {}
+
+
 class FritzboxNetzwerkBase(CoordinatorEntity[FritzboxNetzwerkCoordinator], SensorEntity):
     """Gemeinsame Basis aller Sensoren dieser Integration."""
 
@@ -384,6 +464,30 @@ class FritzboxNetzwerkBase(CoordinatorEntity[FritzboxNetzwerkCoordinator], Senso
         return (self.coordinator.data or {}).get("summary", {})
 
 
+class FritzboxNetzwerkDnsBlockedSensor(FritzboxNetzwerkBase):
+    """Vom DNS-Filter der Box blockierte Anfragen (Zaehler der Box, experimentell)."""
+
+    _attr_translation_key = "dns_blocked"
+    _attr_icon = "mdi:dns"
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    def __init__(self, coordinator, entry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_dns_blocked"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.dns_filter is not None
+
+    @property
+    def native_value(self) -> int | None:
+        return (self.coordinator.dns_filter or {}).get("queries_blocked")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"queries_total": (self.coordinator.dns_filter or {}).get("queries_total")}
+
+
 class FritzboxNetzwerkGeraeteSensor(FritzboxNetzwerkBase):
     """Sammelsensor: Zustand ist die Anzahl aktiver Geraete.
 
@@ -401,7 +505,7 @@ class FritzboxNetzwerkGeraeteSensor(FritzboxNetzwerkBase):
     # Ohne die naechste Zeile schriebe der Recorder die komplette Geraeteliste bei
     # jeder Zustandsaenderung in die Datenbank - bei 60 Geraeten sind das
     # schnell 15-20 kB pro Eintrag.
-    _unrecorded_attributes = frozenset({ATTR_HOSTS, "box"})
+    _unrecorded_attributes = frozenset({ATTR_HOSTS, "box", "dns_filter"})
 
     def __init__(self, coordinator, entry) -> None:
         """Initialisiert den Sammelsensor."""
@@ -453,6 +557,7 @@ class FritzboxNetzwerkGeraeteSensor(FritzboxNetzwerkBase):
             "version": data.get("version"),
             # Online-Monitor-Reiter (Raten, Verbindungsdetails, Zaehler); None ohne Erfassung.
             "online_monitor": data.get("online_monitor"),
+            "dns_filter": data.get("dns_filter"),
             # FRITZ!Box-Angaben (Modell, FRITZ!OS, Laufzeit, Temperatur) fuer den Reiter "Einstellungen".
             "box": data.get("box"),
             # Ob die Zugangsprofil-Funktionen freigeschaltet sind (Popup der Karte).

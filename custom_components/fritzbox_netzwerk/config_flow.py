@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): ce6f57ce9fe066906c0f34c56e2b0469bd9ebab37b3d9ce329477b534af9b112
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f53fc905c79a5c76b93cd76690eb748c93ef9d1ca088997a8b286ebdff14a68d
 """Einrichtungsdialog fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -438,10 +438,12 @@ class FritzboxNetzwerkOptionsFlow(OptionsFlowWithReload):
                 # Gast-WLAN nicht auf Dienst 3. "0" = automatisch erkennen.
                 vol.Optional(
                     CONF_GUEST_SERVICE,
-                    default=str(options.get(CONF_GUEST_SERVICE, DEFAULT_GUEST_SERVICE)),
+                    default="0"
+                    if str(options.get(CONF_GUEST_SERVICE, DEFAULT_GUEST_SERVICE)) == "1"
+                    else str(options.get(CONF_GUEST_SERVICE, DEFAULT_GUEST_SERVICE)),
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=["0", "1", "2", "3", "4"],
+                        options=["0", "2", "3", "4"],
                         mode=selector.SelectSelectorMode.DROPDOWN,
                         translation_key="guest_service",
                     )

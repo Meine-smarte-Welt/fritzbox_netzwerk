@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0b0ca5b9e2a9a2a1a75bade20db5dd6393b02def84aee5f96f6973804330232a
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): c2999347b57c757eab96855d770237f837610a97679c2e50ce83a83ac79054f2
 set_device_name:
   fields:
     mac:
@@ -96,14 +96,6 @@ reboot_mesh:
 
 gast_wlan_info:
   fields:
-    service:
-      required: false
-      example: 4
-      selector:
-        number:
-          min: 1
-          max: 4
-          mode: box
     config_entry:
       required: false
       selector:
@@ -472,6 +464,137 @@ set_mesh_port:
       example: "3"
       selector:
         text:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+set_wlan_channel:
+  fields:
+    band:
+      required: true
+      example: "5"
+      selector:
+        select:
+          options:
+            - "2.4"
+            - "5"
+            - "6"
+    channel:
+      required: true
+      example: 36
+      selector:
+        number:
+          min: 1
+          max: 233
+          mode: box
+    radio:
+      required: false
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 2
+          mode: box
+    dry_run:
+      required: false
+      example: false
+      selector:
+        boolean:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+get_dns_filter:
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+change_dns_filter:
+  fields:
+    operation:
+      required: true
+      selector:
+        select:
+          options:
+            - "settings"
+            - "update_lists"
+            - "add_list"
+            - "set_list"
+            - "remove_list"
+            - "add_domain"
+            - "remove_domain"
+    enabled:
+      required: false
+      selector:
+        boolean:
+    auto_update:
+      required: false
+      selector:
+        boolean:
+    interval:
+      required: false
+      example: 86400
+      selector:
+        number:
+          min: 0
+          max: 2592000
+          mode: box
+    url:
+      required: false
+      example: "https://example.org/liste.txt"
+      selector:
+        text:
+    name:
+      required: false
+      selector:
+        text:
+    list:
+      required: false
+      selector:
+        text:
+    domain:
+      required: false
+      example: "example.org"
+      selector:
+        text:
+    action:
+      required: false
+      selector:
+        select:
+          options:
+            - "deny"
+            - "allow"
+    comment:
+      required: false
+      selector:
+        text:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+get_wlan_environment:
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: fritzbox_netzwerk
+
+scan_wlan_environment:
+  fields:
+    confirm:
+      required: true
+      selector:
+        boolean:
     config_entry:
       required: false
       selector:

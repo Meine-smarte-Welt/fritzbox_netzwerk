@@ -14,7 +14,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.4.2-blue)
+![Version](https://img.shields.io/badge/Version-2.5.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -249,6 +249,12 @@ La tarjeta **no envía nada por sí sola**. ✕ y los botones de comentarios abr
 
 ---
 
+## Filtro DNS y entorno wifi (desde 2.5.0, experimental)
+
+**Filtro DNS.** Muestra y controla el filtro DNS de la FRITZ!Box: activarlo, listas de filtros y excepciones de dominios. Necesita la opción para cambiar los ajustes DNS. Acciones `get_dns_filter` y `change_dns_filter` (solo administradores).
+
+**Entorno wifi e interferencias (#49).** `get_wlan_environment` devuelve las redes cercanas y las fuentes de interferencia de la última búsqueda; `scan_wlan_environment` (`confirm: true`) inicia una nueva. **Todas las conexiones wifi se cortan brevemente.**
+
 ## Filtro MAC y emparejamiento
 
 Con *Control de la FRITZ!Box* activado obtienes `switch.<name>_mac_filter` (activado/desactivado de forma permanente) y `button.<name>_pairing_starten` (desactiva el filtro durante el tiempo configurado y lo **vuelve a activar automáticamente**). Los servicios `set_mac_filter` y `start_pairing` hacen lo mismo desde automatizaciones.
@@ -392,6 +398,8 @@ sort_dir: asc
 
 ## Servicios
 
+> **Desde 2.5.0:** `gast_wlan_info` y todos los servicios que cambian algo exigen una cuenta de administrador. Excepciones (solo lectura): `list_access_profiles`, `get_access_profile`, `get_dns_settings`. Las automatizaciones sin usuario siguen funcionando.
+
 Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional `config_entry` que selecciona la caja.
 
 | Servicio | Utilidad |
@@ -401,7 +409,8 @@ Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional 
 | `set_internet_access` | Bloquear/permitir el acceso a Internet de un dispositivo |
 | `set_mac_filter`, `start_pairing` | Filtro MAC Wi-Fi y emparejamiento temporal |
 | `reboot_mesh` | Reiniciar repetidores y caja |
-| `gast_wlan_info` | Datos del Wi-Fi de invitados (para el código QR); desde 1.9.0 se detecta el servicio de invitados y un `service` opcional (1-4) puede forzarlo; desde 1.9.1 la tarjeta transmite el número conocido y el ajuste «Servicio Wi-Fi de invitados» puede fijarlo |
+| `gast_wlan_info` | Datos del Wi-Fi de invitados (para el código QR), solo administradores, solo la red de invitados |
+| `set_wlan_channel` | Fijar el canal de radio de una banda (experimental) |
 | `set_device_note` | Etiqueta, nota y marca «reservado» (solo se guarda en Home Assistant) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (desde 2.2.0) | Asignación mesh manual (solo en Home Assistant, administradores) |
 | `remove_unused_connections` (desde 2.0.2) | Ejecuta «Eliminar todas las conexiones no utilizadas» en la caja; `dry_run` muestra una vista previa. Para escribir hace falta la opción *Permitir eliminar conexiones no utilizadas*. `set_device_note` también admite `lost_ignore` |
@@ -473,6 +482,17 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.5.0 – seguridad: se requiere administrador, Wi-Fi de invitados protegido, nuevos sensores de repetidor, canal de radio
+
+- **Seguridad:** `gast_wlan_info` y todos los servicios que cambian algo exigen ahora una cuenta de administrador. Solo `list_access_profiles`, `get_access_profile` y `get_dns_settings` (solo lectura, sin contraseñas) siguen abiertos. Las automatizaciones siguen funcionando.
+- **Seguridad:** `gast_wlan_info` ya no tiene el parámetro `service` y nunca devuelve una red con el nombre de la red principal.
+- **Corregido (#51):** se usan los valores de señal que la caja entrega directamente en dBm (experimental).
+- **Corregido:** ambos adaptadores powerline aparecen en el mapa mesh (experimental).
+- **Nuevo:** sensores «dispositivos conectados» y «enlace ascendente» por repetidor, líneas mesh coloreadas por velocidad (opción de la tarjeta `color_lines_by_speed`), inspirados en [homeassistant-fritzmesh](https://github.com/werthdavid/homeassistant-fritzmesh) (experimental).
+- **Nuevo (#49):** el servicio `set_wlan_channel` (`band`, `channel`, `dry_run`) fija el canal de radio; requiere la opción de control de FRITZ!Box (experimental).
+- **Nuevo (experimental):** filtro DNS; entorno wifi e interferencias (#49).
+- **Mejorado (experimental):** `max_visible_rows` limita ahora la altura de todas las pestañas.
 
 ### 2.4.2 – datos de dispositivo obsoletos, pull requests #53 y #55, comentarios evaluados
 

@@ -14,7 +14,7 @@
 
 Une intégration Home Assistant qui affiche tous les appareils du réseau domestique FRITZ!Box sur votre tableau de bord sous forme de tableau triable – avec adresse IP, adresse MAC, type de connexion et nom de l'appareil Home Assistant correspondant.
 
-![Version](https://img.shields.io/badge/Version-2.4.2-blue)
+![Version](https://img.shields.io/badge/Version-2.5.0-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vidéo et guide de la carte réseau (en allemand) :** [meinesmartewelt.de – FRITZ!Box Netzwerk pour Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -249,6 +249,12 @@ La carte n'envoie **rien d'elle-même**. ✕ et les boutons de retour ouvrent ce
 
 ---
 
+## Filtre DNS et environnement Wi-Fi (depuis 2.5.0, expérimental)
+
+**Filtre DNS.** Affiche et pilote le filtre DNS de la FRITZ!Box : activation, listes de filtres et exceptions de domaines. Nécessite l'option de modification des réglages DNS. Actions `get_dns_filter` et `change_dns_filter` (administrateurs uniquement).
+
+**Environnement Wi-Fi et interférences (#49).** `get_wlan_environment` renvoie les réseaux voisins et les sources d'interférences de la dernière recherche ; `scan_wlan_environment` (`confirm: true`) en lance une nouvelle. **Toutes les connexions Wi-Fi sont brièvement coupées.**
+
 ## Filtre MAC et appairage
 
 Avec *Commande de la FRITZ!Box* activée, vous obtenez `switch.<name>_mac_filter` (activé/désactivé en permanence) et `button.<name>_pairing_starten` (désactive le filtre pour la durée définie, puis le **réactive automatiquement**). Les services `set_mac_filter` et `start_pairing` font de même depuis des automatisations.
@@ -392,6 +398,8 @@ sort_dir: asc
 
 ## Services
 
+> **Depuis 2.5.0 :** `gast_wlan_info` et tous les services qui modifient quelque chose exigent un compte administrateur. Exceptions (lecture seule) : `list_access_profiles`, `get_access_profile`, `get_dns_settings`. Les automatisations sans utilisateur continuent de fonctionner.
+
 Si plusieurs box sont configurées, tous les services acceptent un champ facultatif `config_entry` qui sélectionne la box.
 
 | Service | Utilité |
@@ -401,7 +409,8 @@ Si plusieurs box sont configurées, tous les services acceptent un champ faculta
 | `set_internet_access` | Bloquer/autoriser l'accès Internet d'un appareil |
 | `set_mac_filter`, `start_pairing` | Filtre MAC Wi-Fi et appairage temporaire |
 | `reboot_mesh` | Redémarrer les répéteurs et la box |
-| `gast_wlan_info` | Données du Wi-Fi invité (pour le code QR) ; depuis 1.9.0 le service invité est détecté et un `service` facultatif (1-4) peut l'imposer ; depuis 1.9.1 la carte transmet le numéro connu et le paramètre « Service Wi-Fi invité » peut le fixer |
+| `gast_wlan_info` | Données du Wi-Fi invité (pour le code QR), administrateurs uniquement, réseau invité uniquement |
+| `set_wlan_channel` | Régler le canal radio d'une bande (expérimental) |
 | `set_device_note` | Étiquette, note et marqueur « réservé » (enregistrés uniquement dans Home Assistant) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (depuis 2.2.0) | Affectation mesh manuelle (enregistrée uniquement dans Home Assistant, administrateurs) |
 | `remove_unused_connections` (depuis 2.0.2) | Exécute « Supprimer toutes les connexions inutilisées » dans la box ; `dry_run` donne un aperçu. L'option *Autoriser la suppression des connexions inutilisées* est requise pour écrire. `set_device_note` accepte aussi `lost_ignore` |
@@ -474,6 +483,15 @@ Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/c
 
 ## Historique des versions
 
+### 2.5.0 – sécurité : administrateur requis, Wi-Fi invité protégé, nouveaux capteurs de répéteur, canal radio
+
+- **Sécurité :** `gast_wlan_info` et tous les services qui modifient quelque chose exigent désormais un compte administrateur. Seuls `list_access_profiles`, `get_access_profile` et `get_dns_settings` (lecture seule, sans mots de passe) restent ouverts. Les automatisations continuent de fonctionner.
+- **Sécurité :** `gast_wlan_info` n'a plus de paramètre `service` et ne renvoie jamais un réseau portant le nom du réseau principal.
+- **Corrigé (#51) :** les valeurs de signal fournies directement en dBm sont reprises (expérimental).
+- **Corrigé :** les deux adaptateurs CPL apparaissent dans la carte mesh (expérimental).
+- **Nouveau :** capteurs « appareils connectés » et « liaison montante » par répéteur, lignes mesh colorées selon le débit (option de carte `color_lines_by_speed`), inspirés de [homeassistant-fritzmesh](https://github.com/werthdavid/homeassistant-fritzmesh) (expérimental).
+- **Nouveau (#49) :** le service `set_wlan_channel` (`band`, `channel`, `dry_run`) règle le canal radio ; l'option de commande FRITZ!Box est requise (expérimental).
+
 ### 2.4.2 – informations d'appareil obsolètes, pull requests #53 et #55, retours évalués
 
 - **Corrigé (#54) :** Home Assistant signalait que `DeviceInfo` est modifié par affectation (`info["configuration_url"]`) et `update()`, ce qui est obsolète et ne fonctionnera plus à partir de Home Assistant 2027.12.0. Les appareils répéteur, appareil et consommation de données transmettent désormais tous les champs au constructeur. Vérifié uniquement avec des données simulées, pas dans un Home Assistant en marche.
@@ -543,6 +561,7 @@ Le dépôt contient les tests pour 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/c
 - **Corrigé :** FRITZ!Box 5690 Pro : tous les appareils Wi-Fi apparaissaient en 6 GHz (#48).
 - **Corrigé :** un appareil connecté en Wi-Fi pouvait apparaître comme switch.
 - **Amélioré :** sur les box tri-bande, les deux canaux 5 GHz sont indiqués (#49).
+- **Amélioré (expérimental) :** `max_visible_rows` limite désormais la hauteur de tous les onglets.
 - **Confirmé :** commutateur 6 GHz, commandes, moniteur en ligne, qualité Wi-Fi, switches et ports, motif de trackers, débit des répéteurs, changement d'IP fixe, connexions inutilisées, profils d'accès, CPU/RAM/température, redémarrage mesh.
 
 ### 2.3.1 – commutation 6 GHz, repérage des fonctions expérimentales

@@ -106,7 +106,7 @@
           "traffic_unit": "In welke eenheid de box de datasnelheden levert. „Byte per seconde” is een aanname uit externe projecten. Wijken de waarden in de kaart met factor 8 af van de online-monitor van de box, kies dan „Bit per seconde”. De diagnose-download toont onder traffic.shape.sample_values enkele ruwe waarden ter vergelijking.",
           "enable_parental_control": "Schakelt services in die toegangsprofielen lezen en aan apparaten toewijzen (bijv. \"Geblokkeerd\" voor een uur). Gebruikt de webinterface van de box, niet TR-064 – niet gedocumenteerd door AVM, afhankelijk van FRITZ!OS. Standaard uit.",
           "check_updates": "Vraagt eenmaal per dag bij GitHub naar de nieuwste gepubliceerde versie en toont in de kaart (Bediening) een melding als er een nieuwere is. Er worden geen gegevens over jou of je box verzonden.",
-          "enable_dns_settings": "Staat de service „DNS-instellingen wijzigen” toe om DNS-servers van de FRITZ!Box te schrijven (internet IPv4/IPv6, lokale DNS in het thuisnetwerk). Gebruikt de REST-interface van de webinterface, niet TR-064 – niet gedocumenteerd door AVM, afhankelijk van FRITZ!OS, schrijven niet getest op echte hardware. Lezen en de voorvertoning (dry_run) werken altijd. Standaard uit.",
+          "enable_dns_settings": "Staat de service „DNS-instellingen wijzigen” toe om DNS-servers van de FRITZ!Box te schrijven (internet IPv4/IPv6, lokale DNS in het thuisnetwerk). Gebruikt de REST-interface van de webinterface, niet TR-064 – niet gedocumenteerd door AVM, afhankelijk van FRITZ!OS, schrijven niet getest op echte hardware. Lezen en de voorvertoning (dry_run) werken altijd. Standaard uit. Schakelt ook het DNS-filter in (schakelaar, sensor, kaart; experimenteel).",
           "enable_static_ip": "Staat de service „Statisch IP instellen” toe om een apparaat een vast IPv4-adres te geven (Thuisnetwerk → Netwerk → apparaat bewerken). Gebruikt de REST-interface van de webinterface (FRITZ!OS 8), niet TR-064 – beschreven door een extern project, door gebruikers bevestigd (sinds 2.3.6 gecontroleerd). De voorvertoning (dry_run) werkt altijd. Standaard uit.",
           "nc_enabled": "Optioneel: is het Notification Center geïnstalleerd, dan meldt deze integratie verbroken verbindingen, uitgevallen bewaakte apparaten en nieuwe apparaten daarheen. Zonder Notification Center gebeurt er niets.",
           "nc_types": "Alleen de aangevinkte soorten meldingen worden verzonden. Bewaakt worden repeaters (optie \"Repeaters als eigen apparaten aanmaken\") en de via het IP-patroon gekozen netwerkapparaten.",
@@ -253,6 +253,21 @@
       },
       "wlan_channel_6": {
         "name": "Kanaal 6 GHz"
+      },
+      "repeater_clients": {
+        "name": "Verbonden apparaten"
+      },
+      "repeater_uplink": {
+        "name": "Uplink",
+        "state": {
+          "lan": "LAN",
+          "wlan": "Wifi",
+          "plc": "Powerline"
+        }
+      },
+      "dns_blocked": {
+        "name": "Geblokkeerde DNS-aanvragen",
+        "unit_of_measurement": "aanvragen"
       }
     },
     "binary_sensor": {
@@ -287,6 +302,9 @@
       },
       "wlan_6": {
         "name": "Wifi 6 GHz"
+      },
+      "dns_filter": {
+        "name": "DNS-filter"
       }
     },
     "button": {
@@ -321,7 +339,7 @@
   "services": {
     "set_device_name": {
       "name": "Apparaat hernoemen",
-      "description": "Wijzigt de weergavenaam van een netwerkapparaat op de FRITZ!Box. Tot 64 tekens, geen bekende tekenbeperking (spaties en speciale tekens zijn geen probleem).",
+      "description": "Wijzigt de weergavenaam van een netwerkapparaat op de FRITZ!Box. Tot 64 tekens, geen bekende tekenbeperking (spaties en speciale tekens zijn geen probleem). Alleen voor beheerders.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -339,7 +357,7 @@
     },
     "wake_on_lan": {
       "name": "Apparaat wekken",
-      "description": "Stuurt een Wake-on-LAN-signaal naar een netwerkapparaat.",
+      "description": "Stuurt een Wake-on-LAN-signaal naar een netwerkapparaat. Alleen voor beheerders.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -353,7 +371,7 @@
     },
     "set_internet_access": {
       "name": "Internettoegang schakelen",
-      "description": "Blokkeert of staat de internettoegang van een apparaat toe (door gebruikers bevestigd, sinds 2.3.6 geverifieerd; alleen op FRITZ!Boxen met de TR-064 HostFilter-dienst).",
+      "description": "Blokkeert of staat de internettoegang van een apparaat toe (door gebruikers bevestigd, sinds 2.3.6 geverifieerd; alleen op FRITZ!Boxen met de TR-064 HostFilter-dienst). Alleen voor beheerders.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -375,7 +393,7 @@
     },
     "set_mac_filter": {
       "name": "MAC-filter schakelen",
-      "description": "Schakelt het wifi-MAC-filter (toegang beperken tot bekende wifi-apparaten) blijvend in of uit. Beëindigt een lopend koppelmoment.",
+      "description": "Schakelt het wifi-MAC-filter (toegang beperken tot bekende wifi-apparaten) blijvend in of uit. Beëindigt een lopend koppelmoment. Alleen voor beheerders.",
       "fields": {
         "enabled": {
           "name": "Filter actief",
@@ -389,7 +407,7 @@
     },
     "start_pairing": {
       "name": "Koppelen starten",
-      "description": "Schakelt het MAC-filter enkele minuten uit zodat een nieuw apparaat zich op de wifi kan aanmelden, en daarna automatisch weer in. Alleen bij ingeschakeld filter.",
+      "description": "Schakelt het MAC-filter enkele minuten uit zodat een nieuw apparaat zich op de wifi kan aanmelden, en daarna automatisch weer in. Alleen bij ingeschakeld filter. Alleen voor beheerders.",
       "fields": {
         "minutes": {
           "name": "Duur (minuten)",
@@ -403,7 +421,7 @@
     },
     "reboot_mesh": {
       "name": "Mesh herstarten",
-      "description": "Herstart alle FRITZ!-apparaten: eerst de repeaters, daarna de FRITZ!Box. Repeaters die niet bereikbaar zijn, worden overgeslagen. Het thuisnetwerk is daarna enkele minuten offline.",
+      "description": "Herstart alle FRITZ!-apparaten: eerst de repeaters, daarna de FRITZ!Box. Repeaters die niet bereikbaar zijn, worden overgeslagen. Het thuisnetwerk is daarna enkele minuten offline. Alleen voor beheerders.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
@@ -413,12 +431,8 @@
     },
     "gast_wlan_info": {
       "name": "Gegevens gastennetwerk ophalen",
-      "description": "Geeft de SSID, aan/uit-status en een QR-code voor het gastennetwerk terug - alleen als retourwaarde, nooit als sensor (het wachtwoord komt zo nooit in een attribuut of de geschiedenis terecht). Vereist een apart gastennetwerk (WLANConfiguration, automatisch herkend - meestal 3).",
+      "description": "Geeft SSID, aan/uit-status, wachtwoord en QR-code van het gastnetwerk – alleen als antwoord, niet als sensor. Alleen voor beheerders.",
       "fields": {
-        "service": {
-          "name": "Servicenummer",
-          "description": "Alleen nodig als de automatisch gevonden servicenummer niet het gast-wifi is (1-4, standaard: automatisch)."
-        },
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
           "description": "Alleen nodig bij meerdere ingerichte FRITZ!Boxen: bepaalt op welke deze dienst van toepassing is. Zonder opgave geldt de dienst voor de eerst geladen box."
@@ -427,7 +441,7 @@
     },
     "set_device_note": {
       "name": "Notitie bij een apparaat opslaan",
-      "description": "Slaat label, notitie en de markering \"gereserveerd\" voor een netwerkapparaat op – alleen in Home Assistant, de FRITZ!Box wordt niet gewijzigd. Niet opgegeven velden blijven ongewijzigd; een lege tekst wist het veld.",
+      "description": "Slaat label, notitie en de markering \"gereserveerd\" voor een netwerkapparaat op – alleen in Home Assistant, de FRITZ!Box wordt niet gewijzigd. Niet opgegeven velden blijven ongewijzigd; een lege tekst wist het veld. Alleen voor beheerders.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -461,7 +475,7 @@
     },
     "update_oui": {
       "name": "Fabrikantenlijst bijwerken",
-      "description": "Downloadt de IEEE-registers (MA-L, MA-M, MA-S) en slaat ze op in de map \"fritzbox_netzwerk\" van de Home Assistant-configuratie. Eigen toewijzingen uit \"oui_custom.txt\" hebben voorrang. De bestaande lijst blijft staan als het downloaden mislukt.",
+      "description": "Downloadt de IEEE-registers (MA-L, MA-M, MA-S) en slaat ze op in de map \"fritzbox_netzwerk\" van de Home Assistant-configuratie. Eigen toewijzingen uit \"oui_custom.txt\" hebben voorrang. De bestaande lijst blijft staan als het downloaden mislukt. Alleen voor beheerders.",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
@@ -495,7 +509,7 @@
     },
     "set_access_profile": {
       "name": "Toegangsprofiel instellen",
-      "description": "Wijst een toegangsprofiel toe aan een apparaat, eventueel slechts voor een bepaalde tijd. Optie vereist.",
+      "description": "Wijst een toegangsprofiel toe aan een apparaat, eventueel slechts voor een bepaalde tijd. Optie vereist. Alleen voor beheerders.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -517,7 +531,7 @@
     },
     "install_blueprints": {
       "name": "Blueprints installeren",
-      "description": "Kopieert de meegeleverde blueprints (automatiseringen en script) naar de blueprint-map van Home Assistant. Bestaande aangepaste bestanden blijven ongemoeid, tenzij \"Overschrijven\" is ingesteld.",
+      "description": "Kopieert de meegeleverde blueprints (automatiseringen en script) naar de blueprint-map van Home Assistant. Bestaande aangepaste bestanden blijven ongemoeid, tenzij \"Overschrijven\" is ingesteld. Alleen voor beheerders.",
       "fields": {
         "overwrite": {
           "name": "Overschrijven",
@@ -541,7 +555,7 @@
     },
     "set_dns_settings": {
       "name": "DNS-instellingen wijzigen",
-      "description": "Wijzigt DNS-servers van de box. Alleen opgegeven velden veranderen; eerst wordt gelezen, daarna gecontroleerd en bij afwijking teruggezet. Optie vereist (voorvertoning met dry_run werkt altijd). De box kan om bevestiging vragen.",
+      "description": "Wijzigt DNS-servers van de box. Alleen opgegeven velden veranderen; eerst wordt gelezen, daarna gecontroleerd en bij afwijking teruggezet. Optie vereist (voorvertoning met dry_run werkt altijd). De box kan om bevestiging vragen. Alleen voor beheerders.",
       "fields": {
         "internet_ipv4_custom": {
           "name": "Internet IPv4: eigen DNS-servers",
@@ -591,7 +605,7 @@
     },
     "set_static_ip": {
       "name": "Statisch IP instellen",
-      "description": "Wijst een apparaat een vast IPv4-adres toe en controleert eerst dat het niet dubbel is vergeven. Het adres geldt pas na herstart of opnieuw verbinden van het apparaat. Optie nodig (voorvertoning met dry_run werkt altijd).",
+      "description": "Wijst een apparaat een vast IPv4-adres toe en controleert eerst dat het niet dubbel is vergeven. Het adres geldt pas na herstart of opnieuw verbinden van het apparaat. Optie nodig (voorvertoning met dry_run werkt altijd). Alleen voor beheerders.",
       "fields": {
         "mac": {
           "name": "MAC-adres",
@@ -613,7 +627,7 @@
     },
     "mark_devices_reserved": {
       "name": "Meerdere apparaten als \"gereserveerd\" markeren",
-      "description": "Markeert alle apparaten waarvan het IP-adres bij het patroon past in één keer als \"gereserveerd\" - alleen in Home Assistant opgeslagen, de FRITZ!Box wordt niet gewijzigd. Handig, omdat de box reserveringen binnen het DHCP-bereik niet meldt en zulke apparaten anders als \"dynamisch\" verschijnen. Met \"Alleen voorbeeld\" zie je eerst wat er zou veranderen.",
+      "description": "Markeert alle apparaten waarvan het IP-adres bij het patroon past in één keer als \"gereserveerd\" - alleen in Home Assistant opgeslagen, de FRITZ!Box wordt niet gewijzigd. Handig, omdat de box reserveringen binnen het DHCP-bereik niet meldt en zulke apparaten anders als \"dynamisch\" verschijnen. Met \"Alleen voorbeeld\" zie je eerst wat er zou veranderen. Alleen voor beheerders.",
       "fields": {
         "ip_filter": {
           "name": "IP-patroon",
@@ -770,6 +784,116 @@
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
           "description": "Alleen nodig als er meerdere FRITZ!Boxen zijn ingesteld."
+        }
+      }
+    },
+    "set_wlan_channel": {
+      "name": "Wifi-kanaal instellen",
+      "description": "Stelt het kanaal van een band in (experimenteel, alleen beheerders, optie „FRITZ!Box-bediening“ nodig). Wifi kan kort wegvallen.",
+      "fields": {
+        "band": {
+          "name": "Band",
+          "description": "Band in GHz."
+        },
+        "channel": {
+          "name": "Kanaal",
+          "description": "Een kanaal dat de box voor deze band aanbiedt."
+        },
+        "radio": {
+          "name": "Radio",
+          "description": "Bij tri-band-boxen kiest 2 de tweede radio van dezelfde band."
+        },
+        "dry_run": {
+          "name": "Alleen controleren",
+          "description": "Wijzigt niets, meldt alleen huidige en mogelijke kanalen."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Alleen nodig bij meerdere FRITZ!Boxen."
+        }
+      }
+    },
+    "get_dns_filter": {
+      "name": "DNS-filter lezen",
+      "description": "Status, filterlijsten en domeinuitzonderingen van het DNS-filter (experimenteel, alleen beheerders).",
+      "fields": {
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Alleen nodig bij meerdere FRITZ!Boxen."
+        }
+      }
+    },
+    "change_dns_filter": {
+      "name": "DNS-filter wijzigen",
+      "description": "Schakelt het DNS-filter en beheert filterlijsten en domeinuitzonderingen (experimenteel, alleen beheerders, optie om de DNS-instellingen te wijzigen nodig).",
+      "fields": {
+        "operation": {
+          "name": "Actie",
+          "description": "Wat er gewijzigd wordt."
+        },
+        "enabled": {
+          "name": "Actief",
+          "description": "Filter of lijst aan of uit."
+        },
+        "auto_update": {
+          "name": "Lijsten automatisch bijwerken",
+          "description": "Alleen bij settings."
+        },
+        "interval": {
+          "name": "Interval in seconden",
+          "description": "0, 28800, 86400, 604800 of 2592000."
+        },
+        "url": {
+          "name": "Adres van de lijst",
+          "description": "Alleen bij add_list."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de nieuwe lijst."
+        },
+        "list": {
+          "name": "Lijst",
+          "description": "Adres of ID van een bestaande lijst."
+        },
+        "domain": {
+          "name": "Domein",
+          "description": "Voor add_domain en remove_domain."
+        },
+        "action": {
+          "name": "Gedrag",
+          "description": "deny blokkeert, allow staat toe."
+        },
+        "comment": {
+          "name": "Opmerking",
+          "description": "Vrije tekst."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Alleen nodig bij meerdere FRITZ!Boxen."
+        }
+      }
+    },
+    "get_wlan_environment": {
+      "name": "WLAN-omgeving lezen",
+      "description": "Netwerken in de buurt en storingsbronnen van de laatste zoekactie (experimenteel, alleen beheerders).",
+      "fields": {
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Alleen nodig bij meerdere FRITZ!Boxen."
+        }
+      }
+    },
+    "scan_wlan_environment": {
+      "name": "WLAN-omgeving opnieuw zoeken",
+      "description": "Start een nieuwe zoekactie. Alle WLAN-verbindingen vallen kort weg (experimenteel, alleen beheerders, optie FRITZ!Box-besturing nodig).",
+      "fields": {
+        "confirm": {
+          "name": "Onderbreking bevestigen",
+          "description": "Moet aan staan."
+        },
+        "config_entry": {
+          "name": "FRITZ!Box (config entry)",
+          "description": "Alleen nodig bij meerdere FRITZ!Boxen."
         }
       }
     }

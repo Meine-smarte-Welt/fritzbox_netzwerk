@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 64f558a118f834471fc430cf9320783d18c5950f86e14d814410e36df7ddeb24
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 03654341109414a30a5b3941de57bb5a2bc52b54686e0acd6711ced7d7faf890
 """Konstanten der Integration fritzbox_netzwerk."""
 
 from typing import Final
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "fritzbox_netzwerk"
 MANUFACTURER: Final = "FRITZ!"
-VERSION: Final = "2.4.2"
+VERSION: Final = "2.5.0"
 
 PLATFORMS: Final = [
     Platform.SENSOR,
@@ -158,6 +158,11 @@ SERVICE_SET_MAC_FILTER: Final = "set_mac_filter"
 SERVICE_START_PAIRING: Final = "start_pairing"
 SERVICE_REBOOT_MESH: Final = "reboot_mesh"
 SERVICE_GAST_WLAN_INFO: Final = "gast_wlan_info"
+SERVICE_SET_WLAN_CHANNEL: Final = "set_wlan_channel"
+SERVICE_GET_DNS_FILTER: Final = "get_dns_filter"
+SERVICE_CHANGE_DNS_FILTER: Final = "change_dns_filter"
+SERVICE_GET_WLAN_ENVIRONMENT: Final = "get_wlan_environment"
+SERVICE_SCAN_WLAN_ENVIRONMENT: Final = "scan_wlan_environment"
 SERVICE_SET_DEVICE_NOTE: Final = "set_device_note"
 SERVICE_UPDATE_OUI: Final = "update_oui"
 SERVICE_GET_DNS_SETTINGS: Final = "get_dns_settings"
@@ -268,5 +273,13 @@ ATTR_SWITCH_ID: Final = "switch_id"
 # Registry der experimentellen Funktionen: Schluessel -> seit welcher Version.
 # Die Karte fuehrt dieselben Schluessel in ``EXPERIMENTAL``.
 EXPERIMENTAL_FEATURES: Final = {
-    "mesh_meta_signal": "2.4.2",  # Signalstaerke (dBm) bei set_mesh_parent (Pull Request #55)
+    "link_signal": "2.5.0",  # Signalstaerke (dBm): auch direkte dBm-Werte der Box (Issue #51)
+    "gast_wlan_guard": "2.5.0",  # Gast-WLAN-Zugangsdaten nur fuer das erkannte Gastnetz
+    "powerline_mesh": "2.5.0",  # Powerline-Strecke zaehlt wie ein Kabel
+    "repeater_sensors": "2.5.0",  # Sensoren "Verbundene Geraete" und "Uplink" je Repeater
+    "wlan_set_channel": "2.5.0",  # Dienst set_wlan_channel (Issue #49)
+    "mesh_line_speed": "2.5.0",  # Linien der Mesh-Karte nach Tempo faerben
+    "scroll_rows": "2.5.0",  # max_visible_rows gilt fuer alle Reiter
+    "dns_filter": "2.5.0",  # DNS-Filter der Box lesen und steuern
+    "wlan_environment": "2.5.0",  # WLAN-Umgebung und Stoerquellen (Issue #49)
 }
