@@ -20,7 +20,7 @@ passenden Home-Assistant-Gerätenamen
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Meine-smarte-Welt&amp;repository=fritzbox_netzwerk&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Repository in Home Assistant öffnen" height="32"></a>
 </p>
 
-![Version](https://img.shields.io/badge/Version-2.5.0-blue)
+![Version](https://img.shields.io/badge/Version-2.5.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video und Anleitung zur Netzwerkkarte:** [meinesmartewelt.de – FRITZ!Box Netzwerk für Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -281,7 +281,7 @@ spart die Aufrufe vollständig.
 | `sensor.<name>_externe_ipv6` | IPv6-Adresse | Öffentliche IPv6-Adresse der Box; Attribute `prefix`, `prefix_length` (seit 2.1.0) |
 | `sensor.<name>_online_seit` | Zeitstempel | Seit wann die aktuelle Internetverbindung steht |
 | `sensor.<name>_download_diesen_monat` | Datenmenge (GB) | Download der Internetverbindung im laufenden Monat, aus den TR-064-Zählern der Box; Attribute `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (geprüft seit 2.3.7) |
-| `sensor.<name>_upload_diesen_monat` | Datenmenge (GB) | Upload im laufenden Monat, wie oben (experimentell, seit 2.3.6) |
+| `sensor.<name>_upload_diesen_monat` | Datenmenge (GB) | Upload im laufenden Monat, wie oben (seit 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Verbunden/Nicht verbunden | Hat die FRITZ!Box aktuell eine Internetverbindung aufgebaut? |
 
 Die vier Down/Up-Sensoren sowie *Externe IP*, *Online seit* und *Internet verbunden* nutzen
@@ -498,7 +498,7 @@ Die Karte sendet **nichts von selbst**. ✕, „Rückmeldung geben“ und „Wun
 
 ---
 
-## DNS-Filter und WLAN-Umgebung (seit 2.5.0, experimentell)
+## DNS-Filter und WLAN-Umgebung (seit 2.5.0)
 
 **DNS-Filter.** Die Integration zeigt den DNS-Filter der FRITZ!Box und steuert ihn: Filter ein/aus, Filterlisten (hinzufügen, ein/aus, entfernen, aktualisieren) und Domain-Ausnahmen (sperren oder erlauben). Voraussetzung ist die Option „DNS-Einstellungen der Box ändern“ und ein FRITZ!OS mit DNS-Filter. Dann gibt es den Schalter „DNS-Filter“, den Sensor „DNS-Anfragen blockiert“ und in der Karte unter „Einstellungen“ den Abschnitt „DNS-Filter“ (Listen und Domains nur für Administratoren). Dienste: `get_dns_filter` und `change_dns_filter`, beide nur für Administratoren. Gerätefilter und DNS-Rebind-Ausnahmen sind nicht enthalten.
 
@@ -881,7 +881,7 @@ unter *Filter-Buttons* den *Standardfilter beim Laden* um bzw. setzt im YAML
 `default_filter: alle`. Ist der Button des Standardfilters ausgeblendet, fällt die Karte auf
 *Alle* zurück.
 
-Seit 2.4.0 (experimentell) gibt es den Filter **Ausgeblendet**. Er erscheint nur, wenn du Geräte
+Seit 2.4.0 gibt es den Filter **Ausgeblendet**. Er erscheint nur, wenn du Geräte
 ausgeblendet hast (Detail-Popup → Stift → „Gerät in der Liste ausblenden“). Ausgeblendete Geräte
 fehlen in allen anderen Ansichten der Karte. Gespeichert wird nur in Home Assistant, die FRITZ!Box
 bleibt unverändert; sie wirklich zu löschen kann TR-064 nicht (dafür gibt es weiter „Alle ungenutzten
@@ -1189,7 +1189,7 @@ Im Detail-Popup lassen sich je Gerät ein **Etikett**, eine **Notiz** und die Ma
 wird nicht verändert. Etikett und Notiz gibt es auch als Spalten (`show_label`, `show_note`,
 Standard aus) und in der Suche. „Reserviert“ lässt das Gerät als „fest“ zählen und schließt damit
 die Lücke bei Reservierungen innerhalb des DHCP-Bereichs (rein manuell). Per Dienst:
-`fritzbox_netzwerk.set_device_note`. Seit 2.4.0 (experimentell) kennt der Dienst auch `hidden: true`
+`fritzbox_netzwerk.set_device_note`. Seit 2.4.0 kennt der Dienst auch `hidden: true`
 (Gerät in der Liste ausblenden).
 
 ### Gruppieren, CSV-Export und gemerkte Ansicht
@@ -1482,7 +1482,7 @@ Ausgabe. Die Antwort nennt unter `dienst` die benutzte Nummer; der Diagnose-Down
 
 ### `fritzbox_netzwerk.set_wlan_channel`
 
-Setzt den Funkkanal eines Bands (experimentell, Option „FRITZ!Box-Steuerung“ nötig). Das WLAN unterbricht dabei kurz.
+Setzt den Funkkanal eines Bands (Option „FRITZ!Box-Steuerung“ nötig). Das WLAN unterbricht dabei kurz.
 
 ```yaml
 action: fritzbox_netzwerk.set_wlan_channel
@@ -1528,7 +1528,7 @@ data:
 Seit 2.3.0 gibt es dazu `add_mesh_switch` (`name`), `remove_mesh_switch` (`switch_id`) und
 `set_mesh_port` (`child`, `port`; leer entfernt die Angabe).
 
-(Geprüft seit 2.4.2, Beitrag von @Grandman1701, PR #52; `signal_dbm` experimentell seit 2.4.2, PR #55.) `set_mesh_parent` nimmt zusätzlich optional `band` (`2.4`, `5`, `6`), `link_mbit`, `signal_dbm` (−120 bis 0, Signalstärke in dBm) und `source` (Kurzname, z. B. `OpenWrt`) an.
+(Geprüft seit 2.4.2, Beitrag von @Grandman1701, PR #52; `signal_dbm`, PR #55.) `set_mesh_parent` nimmt zusätzlich optional `band` (`2.4`, `5`, `6`), `link_mbit`, `signal_dbm` (−120 bis 0, Signalstärke in dBm) und `source` (Kurzname, z. B. `OpenWrt`) an.
 Damit lassen sich Angaben eintragen, die die FRITZ!Box nicht kennt, etwa von einem Access Point gemeldet. Sie ersetzen
 Band und Linkrate des Geräts, die Karte zeigt die Quelle statt „manuell“. Ohne diese Angaben (auch beim Ziehen in der
 Karte) gelten wieder die Werte der Box; „Automatisch“ löscht sie.
@@ -1549,7 +1549,7 @@ Seit 2.3.6 wirkt `enabled: false` auch bei einem automatisch erkannten Switch: E
 `reset_mesh_topology` löscht alle manuellen Zuordnungen. Ein Gerät kann nicht unter sich selbst
 oder eines seiner Kinder gehängt werden.
 
-`set_mesh_ap` (`child`, `enabled`, seit 2.4.0, experimentell) erklärt eine Station zum
+`set_mesh_ap` (`child`, `enabled`, seit 2.4.0) erklärt eine Station zum
 **WLAN-Access-Point** (z. B. OpenWrt). Die FRITZ!Box sieht einen Access Point nur als Kabelgerät;
 die Geräte dahinter zeigt die Karte dann als „WLAN (Access Point)“ statt „LAN“. Im Detail-Popup
 gibt es dafür unter „Mesh-Zuordnung“ den Haken „Ist ein WLAN-Access-Point“.
@@ -2010,7 +2010,7 @@ language: nl   # "" = automatisch, sonst de | en | nl
 Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENTELL.md).
 
 - **Signalstärke und Raten hinter Repeatern (seit 2.4.0, geprüft seit 2.4.1).** Die Werte kommen aus der Mesh-Liste der Box (`rx_rcpi`/`tx_rcpi`, umgerechnet nach `RCPI / 2 − 110` dBm; Sende- und Empfangsrate je Verbindung). Dass die Box diese Felder wirklich liefert und welche Richtung der „Signalstärke“ der FRITZ!Box-Oberfläche entspricht, ist an keiner echten Box geprüft; fehlen die Felder, bleibt die Anzeige leer. Fehlt der Prozentwert der Box, zählt die Signalstärke in dBm (umgerechnet) für die WLAN-Bewertung.
-- **Ausblenden statt Löschen (seit 2.4.0, experimentell).** TR-064 hat keine Aktion, einzelne Geräte aus der Liste der FRITZ!Box zu löschen; ausgeblendet wird nur in Home Assistant.
+- **Ausblenden statt Löschen (seit 2.4.0).** TR-064 hat keine Aktion, einzelne Geräte aus der Liste der FRITZ!Box zu löschen; ausgeblendet wird nur in Home Assistant.
 - **WLAN-Access-Point (seit 2.4.0, geprüft seit 2.4.1)** ist eine reine Anzeige in Home Assistant; die FRITZ!Box und die Zuordnung der Geräte bleiben unverändert.
 - **Mobilfunk-Raten (seit 2.4.1, geprüft seit 2.4.2).** Liefert die Box über TR-064 keine aktuelle Rate oder nur 0, rechnet die Integration sie aus den Gesamtzählern (`rate_source: counters` im Attribut der Verbindung); sie ist dann ein Mittelwert über den Abruftakt. Rückmeldungen „funktioniert“ liegen vor.
 - **Datenmenge pro Monat (seit 2.3.6, geprüft seit 2.3.7)** zählt aus den TR-064-Gesamtzählern der Box. Startet die Box neu, fehlt der Verkehr seit dem letzten Abruf; die Werte sind Mindestwerte und können vom Online-Zähler der Box abweichen. Der erste erfasste Monat ist unvollständig.
@@ -2082,11 +2082,11 @@ Jede `.py`, `.js` und `.yaml` beginnt mit einer Kopfzeile `SHA256 (Inhalt ab Zei
 
 | Datei | SHA-256 |
 | --- | --- |
-| `custom_components/fritzbox_netzwerk/manifest.json` | `ab0a1afd9b8fe8d23b201854ebf2a4e4ba052d557f3a2fb503a30275a9937432` |
-| `custom_components/fritzbox_netzwerk/strings.json` | `65f0ecba983013036cb09c37da6db201c49cd1b5d3aeada46d2580cee87a924a` |
-| `custom_components/fritzbox_netzwerk/translations/de.json` | `caa8963a002b8a430bec3533c9fd58b358ea4b7c9f21387ac0e2d464fc30b18d` |
-| `custom_components/fritzbox_netzwerk/translations/en.json` | `334934edc0cb6bd02a6aae1c906dfc783936940d8a2323af27dd214c0ba5e6bc` |
-| `custom_components/fritzbox_netzwerk/translations/nl.json` | `322f61f31337cf5b79dddb947378a327894c50cbff114ac0ea1e664d450c6800` |
+| `custom_components/fritzbox_netzwerk/manifest.json` | `30e1bed66946e700c8c36443f957750efbec733d1080ee3ca47846724af3cb0e` |
+| `custom_components/fritzbox_netzwerk/strings.json` | `b5c37d4db48065c746615d4b13ca67c229fc0428dbc079853cd319e124565e94` |
+| `custom_components/fritzbox_netzwerk/translations/de.json` | `8b37706def996944c00cce0326785227d88713d0176d2eb3c25c7a99384e1f04` |
+| `custom_components/fritzbox_netzwerk/translations/en.json` | `8b6c1978bae3675abf8b1ed09b2b780ba711b7cad493f5b2d9b8e7c8a4e3973f` |
+| `custom_components/fritzbox_netzwerk/translations/nl.json` | `97a778404aa3de494db956120f43928cb36960b360d9809fa757e20a92017d62` |
 
 ## Entwicklung und Tests
 
@@ -2124,6 +2124,13 @@ erfüllt.
 ---
 
 ## Versionshistorie
+
+### 2.5.1 – Rückmeldungen ausgewertet, Farblegende in der Mesh-Karte
+
+- **Geprüft (nicht mehr experimentell):** DNS-Filter, WLAN-Umgebung und Störquellen, Signalstärke und Raten hinter Repeatern (#51), Gast-WLAN-Schutz, Powerline, Repeater-Sensoren, `set_wlan_channel`. Grundlage: „funktioniert“ zu 2.5.0.
+- **Neu:** Unter der Mesh-Karte erklärt eine Legende die Linienfarben.
+- **Behoben:** Bei mehreren Repeatern übermalte eine Linienfarbe den gemeinsamen Stamm der anderen.
+- **Weiter experimentell:** Linien nach Tempo färben (nach der Korrektur neu zu bestätigen) und die Zeilenbegrenzung für alle Reiter (noch keine Rückmeldung).
 
 ### 2.5.0 – Sicherheit: Adminrecht für Dienste, Gast-WLAN geschützt, neue Repeater-Sensoren, Funkkanal
 

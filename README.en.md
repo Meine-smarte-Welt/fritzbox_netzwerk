@@ -14,7 +14,7 @@
 
 A Home Assistant integration that puts every device in the FRITZ!Box home network on your dashboard as a sortable table – with IP address, MAC address, connection type and the matching Home Assistant device name.
 
-![Version](https://img.shields.io/badge/Version-2.5.0-blue)
+![Version](https://img.shields.io/badge/Version-2.5.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video and guide for the network card (German):** [meinesmartewelt.de – FRITZ!Box Netzwerk for Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -194,7 +194,7 @@ Via *Configure* on the integration:
 | `sensor.<name>_externe_ipv6` | IPv6 address | Public IPv6 address of the box; attributes `prefix`, `prefix_length` (since 2.1.0) |
 | `sensor.<name>_online_seit` | Timestamp | Since when the connection is up |
 | `sensor.<name>_download_diesen_monat` | Data size (GB) | Internet download in the current month, from the box's TR-064 counters; attributes `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (verified since 2.3.7) |
-| `sensor.<name>_upload_diesen_monat` | Data size (GB) | Upload in the current month, as above (experimental, since 2.3.6) |
+| `sensor.<name>_upload_diesen_monat` | Data size (GB) | Upload in the current month, as above (since 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Connected/Not connected | Is the box online? |
 
 If the WAN service is missing (e.g. the box runs as access point only) these sensors stay “unknown” without affecting the device list. The attribute `hosts` is excluded from the recorder.
@@ -219,7 +219,7 @@ The FRITZ!Box and its AVM repeaters form the mesh. The integration treats them a
 - **Loop protection:** a station cannot be attached below itself or one of its own children.
 - **Reset:** “Automatic” resets one device, **“Reset all”** all manual assignments. Manual ones are marked “manual”.
 - **Services:** `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (administrators only).
-- **Optional details (verified since 2.4.2, contributed by @Grandman1701, PR #52; `signal_dbm` experimental since 2.4.2, PR #55):** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit`, `signal_dbm` (−120 to 0, signal strength in dBm) and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
+- **Optional details (verified since 2.4.2, contributed by @Grandman1701, PR #52; `signal_dbm`, PR #55):** `set_mesh_parent` also accepts `band` (`2.4`, `5`, `6`), `link_mbit`, `signal_dbm` (−120 to 0, signal strength in dBm) and `source` (short name, e.g. `OpenWrt`) for connection details the FRITZ!Box does not know, such as values reported by an access point. They replace the device's band and link rate, and the card shows the source instead of “manual”. Without them (also when dragging in the card) the box's values apply again; “Automatic” clears them.
 
 #### WLAN metadata from external access points (e.g. OpenWrt)
 
@@ -323,7 +323,7 @@ The card sends **nothing on its own**. ✕, *Give feedback* and *Request a featu
 
 ---
 
-## DNS filter and Wi-Fi environment (since 2.5.0, experimental)
+## DNS filter and Wi-Fi environment (since 2.5.0)
 
 **DNS filter.** Shows and controls the FRITZ!Box DNS filter: on/off, filter lists (add, enable, remove, update) and domain exceptions (block or allow). Needs the option to change the box DNS settings and a FRITZ!OS with DNS filter. You get the switch "DNS filter", the sensor "Blocked DNS queries" and a card section under Settings. Actions `get_dns_filter` and `change_dns_filter` (administrators only). Device filters and DNS rebind exceptions are not included.
 
@@ -386,7 +386,7 @@ Since 2.3.3 the DNS settings count as confirmed (community feedback).
 
 ## Static IP address
 
-Since 1.8.0 the integration can assign a fixed IPv4 address to a device – this corresponds to *Home Network → Network → edit device → “Always assign this network device the same IPv4 address”*. Enable the option “Set static IP address (experimental)”.
+Since 1.8.0 the integration can assign a fixed IPv4 address to a device – this corresponds to *Home Network → Network → edit device → “Always assign this network device the same IPv4 address”*. Enable the option “Set static IP address”.
 
 - **Service:** `fritzbox_netzwerk.set_static_ip` with `mac`, `ip` and optional `dry_run: true` (preview, works without the option).
 - **Button in the card:** in the device popup the row “Static IP” → *Set* → enter the address → *Check* (check only) or *Apply*. Can be hidden with `show_static_ip: false`.
@@ -503,7 +503,7 @@ If several boxes are set up, all services accept an optional field `config_entry
 | `set_mac_filter`, `start_pairing` | Wi-Fi MAC filter and temporary pairing |
 | `reboot_mesh` | Restart repeaters and box |
 | `gast_wlan_info` | Guest Wi-Fi data (for the QR code), administrators only, guest network only |
-| `set_wlan_channel` | Set the radio channel of a band (experimental) |
+| `set_wlan_channel` | Set the radio channel of a band |
 | `set_device_note` | Label, note and “reserved” marker (stored in Home Assistant only) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (since 2.2.0) | Manual mesh assignment (stored in Home Assistant only, administrators) |
 | `remove_unused_connections` (since 2.0.2) | Run “Remove all unused connections” in the box; `dry_run` previews. The option *Allow removing unused connections* is required to write. `set_device_note` also takes `lost_ignore` |
@@ -575,6 +575,13 @@ The tests for the Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 The repository contains the tests for 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); they run against synthetic data, not real hardware. The 1.8.0 tests for `dns_settings.py` and `static_ip.py` are not checked in.
 
 ## Version history
+
+### 2.5.1 – feedback evaluated, colour legend in the mesh map
+
+- **Verified (no longer experimental):** DNS filter, Wi-Fi environment and interference sources, signal and rates behind repeaters (#51), guest Wi-Fi protection, powerline, repeater sensors, `set_wlan_channel`. Basis: “works” feedback for 2.5.0.
+- **New:** a legend below the mesh map explains the line colours.
+- **Fixed:** with several repeaters one line colour painted over the shared trunk of the others.
+- **Still experimental:** colouring lines by speed (to be confirmed again after the fix) and the row limit for all tabs (no feedback yet).
 
 ### 2.5.0 – security: admin required for actions, guest Wi-Fi protected, new repeater sensors, radio channel
 

@@ -789,7 +789,7 @@
     },
     "set_wlan_channel": {
       "name": "Funkkanal setzen",
-      "description": "Setzt den Funkkanal eines Bandes (experimentell, nur Administratoren, Option „FRITZ!Box-Steuerung“ nötig). Das WLAN kann dabei kurz unterbrochen werden.",
+      "description": "Setzt den Funkkanal eines Bandes (nur Administratoren, Option „FRITZ!Box-Steuerung“ nötig). Das WLAN kann dabei kurz unterbrochen werden.",
       "fields": {
         "band": {
           "name": "Band",
@@ -815,7 +815,7 @@
     },
     "get_dns_filter": {
       "name": "DNS-Filter lesen",
-      "description": "Status, Filterlisten und Domain-Ausnahmen des DNS-Filters (experimentell, nur Administratoren).",
+      "description": "Status, Filterlisten und Domain-Ausnahmen des DNS-Filters (nur Administratoren).",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
@@ -825,7 +825,7 @@
     },
     "change_dns_filter": {
       "name": "DNS-Filter ändern",
-      "description": "Schaltet den DNS-Filter, pflegt Filterlisten und Domain-Ausnahmen (experimentell, nur Administratoren, Option „DNS-Einstellungen der Box ändern“ nötig).",
+      "description": "Schaltet den DNS-Filter, pflegt Filterlisten und Domain-Ausnahmen (nur Administratoren, Option „DNS-Einstellungen der Box ändern“ nötig).",
       "fields": {
         "operation": {
           "name": "Aktion",
@@ -875,7 +875,7 @@
     },
     "get_wlan_environment": {
       "name": "WLAN-Umgebung lesen",
-      "description": "Netze in der Umgebung und Störquellen der letzten Suche (experimentell, nur Administratoren).",
+      "description": "Netze in der Umgebung und Störquellen der letzten Suche (nur Administratoren).",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (Config Entry)",
@@ -885,7 +885,7 @@
     },
     "scan_wlan_environment": {
       "name": "WLAN-Umgebung neu suchen",
-      "description": "Startet eine neue Suche. Dabei werden alle WLAN-Verbindungen kurz unterbrochen (experimentell, nur Administratoren, Option „FRITZ!Box-Steuerung“ nötig).",
+      "description": "Startet eine neue Suche. Dabei werden alle WLAN-Verbindungen kurz unterbrochen (nur Administratoren, Option „FRITZ!Box-Steuerung“ nötig).",
       "fields": {
         "confirm": {
           "name": "Unterbrechung bestätigen",

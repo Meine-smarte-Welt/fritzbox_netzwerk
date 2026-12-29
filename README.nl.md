@@ -14,7 +14,7 @@
 
 Een Home Assistant-integratie die alle apparaten in het FRITZ!Box-thuisnetwerk als sorteerbare tabel op het dashboard zet – met IP-adres, MAC-adres, verbindingstype en de bijbehorende Home Assistant-apparaatnaam.
 
-![Version](https://img.shields.io/badge/Version-2.5.0-blue)
+![Version](https://img.shields.io/badge/Version-2.5.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Video en handleiding voor de netwerkkaart (Duits):** [meinesmartewelt.de – FRITZ!Box Netzwerk voor Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -194,7 +194,7 @@ Via *Configureren* bij de integratie:
 | `sensor.<name>_externe_ipv6` | IPv6-adres | Openbaar IPv6-adres van de box; attributen `prefix`, `prefix_length` (sinds 2.1.0) |
 | `sensor.<name>_online_seit` | Tijdstempel | Sinds wanneer de verbinding actief is |
 | `sensor.<name>_download_diesen_monat` | Datahoeveelheid (GB) | Internetdownload in de lopende maand, uit de TR-064-tellers van de box; attributen `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (gecontroleerd sinds 2.3.7) |
-| `sensor.<name>_upload_diesen_monat` | Datahoeveelheid (GB) | Upload in de lopende maand, zoals hierboven (experimenteel, sinds 2.3.6) |
+| `sensor.<name>_upload_diesen_monat` | Datahoeveelheid (GB) | Upload in de lopende maand, zoals hierboven (sinds 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Verbonden/Niet verbonden | Is de box online? |
 
 Ontbreekt de WAN-service (bijv. als de box alleen als access point draait), dan blijven deze sensoren „onbekend” zonder de apparatenlijst te beïnvloeden. Het attribuut `hosts` is van de recorder uitgesloten.
@@ -248,7 +248,7 @@ De kaart verstuurt **niets uit zichzelf**. ✕, *Feedback geven* en *Wens voorst
 
 ---
 
-## DNS-filter en WLAN-omgeving (sinds 2.5.0, experimenteel)
+## DNS-filter en WLAN-omgeving (sinds 2.5.0)
 
 **DNS-filter.** Toont en bedient het DNS-filter van de FRITZ!Box: aan/uit, filterlijsten en domeinuitzonderingen. Vereist de optie om de DNS-instellingen te wijzigen. Services `get_dns_filter` en `change_dns_filter` (alleen beheerders).
 
@@ -309,7 +309,7 @@ Sinds 2.3.3 gelden de DNS-instellingen als getest (feedback uit de community).
 
 ## Statisch IP-adres
 
-Sinds 1.8.0 kan de integratie een apparaat een vast IPv4-adres toewijzen – dit komt overeen met *Thuisnetwerk → Netwerk → apparaat bewerken → „Dit netwerkapparaat altijd hetzelfde IPv4-adres geven”*. Schakel de optie „Statisch IP-adres instellen (experimenteel)” in.
+Sinds 1.8.0 kan de integratie een apparaat een vast IPv4-adres toewijzen – dit komt overeen met *Thuisnetwerk → Netwerk → apparaat bewerken → „Dit netwerkapparaat altijd hetzelfde IPv4-adres geven”*. Schakel de optie „Statisch IP-adres instellen” in.
 
 - **Service:** `fritzbox_netzwerk.set_static_ip` met `mac`, `ip` en optioneel `dry_run: true` (voorvertoning, werkt ook zonder de optie).
 - **Knop in de kaart:** in het detailvenster de rij „Statisch IP” → *Instellen* → adres invullen → *Controleren* (alleen controle) of *Toepassen*. Te verbergen met `show_static_ip: false`.
@@ -428,7 +428,7 @@ Zijn er meerdere boxen ingesteld, dan accepteren alle services een optioneel vel
 | `set_mac_filter`, `start_pairing` | Wifi-MAC-filter en tijdelijke pairing |
 | `reboot_mesh` | Repeaters en box herstarten |
 | `gast_wlan_info` | Gast-wifigegevens (voor de QR-code), alleen beheerders, alleen het gastnetwerk |
-| `set_wlan_channel` | Radiokanaal van een band instellen (experimenteel) |
+| `set_wlan_channel` | Radiokanaal van een band instellen |
 | `set_device_note` | Label, notitie en „gereserveerd”-markering (alleen in Home Assistant opgeslagen) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (sinds 2.2.0) | Handmatige meshtoewijzing (alleen in Home Assistant opgeslagen, beheerders) |
 | `remove_unused_connections` (sinds 2.0.2) | „Alle ongebruikte verbindingen verwijderen” in de box uitvoeren; `dry_run` toont een voorbeeld. Voor schrijven is de optie *Ongebruikte verbindingen verwijderen toestaan* nodig. `set_device_note` kent ook `lost_ignore` |
@@ -500,6 +500,13 @@ De tests voor het Notification Center in 2.0.0 (`test_notification_bridge.py`, `
 De repository bevat de tests voor 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); ze draaien tegen synthetische gegevens, niet tegen echte hardware. De tests van 1.8.0 voor `dns_settings.py` en `static_ip.py` zijn niet ingecheckt.
 
 ## Versiegeschiedenis
+
+### 2.5.1 – feedback verwerkt, kleurenlegenda in de mesh-kaart
+
+- **Getest (niet meer experimenteel):** DNS-filter, WLAN-omgeving en storingsbronnen, signaal en snelheden achter repeaters (#51), bescherming van gastwifi, powerline, repeatersensoren, `set_wlan_channel`. Basis: „werkt”-meldingen voor 2.5.0.
+- **Nieuw:** een legenda onder de mesh-kaart legt de lijnkleuren uit.
+- **Opgelost:** bij meerdere repeaters overschilderde één lijnkleur de gedeelde stam van de andere.
+- **Nog experimenteel:** lijnen kleuren op snelheid (na de correctie opnieuw te bevestigen) en de rijlimiet voor alle tabbladen (nog geen feedback).
 
 ### 2.5.0 – beveiliging: beheerder vereist, gastwifi beschermd, nieuwe repeatersensoren, radiokanaal
 

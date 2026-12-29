@@ -789,7 +789,7 @@
     },
     "set_wlan_channel": {
       "name": "Wifi-kanaal instellen",
-      "description": "Stelt het kanaal van een band in (experimenteel, alleen beheerders, optie „FRITZ!Box-bediening“ nodig). Wifi kan kort wegvallen.",
+      "description": "Stelt het kanaal van een band in (alleen beheerders, optie „FRITZ!Box-bediening“ nodig). Wifi kan kort wegvallen.",
       "fields": {
         "band": {
           "name": "Band",
@@ -815,7 +815,7 @@
     },
     "get_dns_filter": {
       "name": "DNS-filter lezen",
-      "description": "Status, filterlijsten en domeinuitzonderingen van het DNS-filter (experimenteel, alleen beheerders).",
+      "description": "Status, filterlijsten en domeinuitzonderingen van het DNS-filter (alleen beheerders).",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
@@ -825,7 +825,7 @@
     },
     "change_dns_filter": {
       "name": "DNS-filter wijzigen",
-      "description": "Schakelt het DNS-filter en beheert filterlijsten en domeinuitzonderingen (experimenteel, alleen beheerders, optie om de DNS-instellingen te wijzigen nodig).",
+      "description": "Schakelt het DNS-filter en beheert filterlijsten en domeinuitzonderingen (alleen beheerders, optie om de DNS-instellingen te wijzigen nodig).",
       "fields": {
         "operation": {
           "name": "Actie",
@@ -875,7 +875,7 @@
     },
     "get_wlan_environment": {
       "name": "WLAN-omgeving lezen",
-      "description": "Netwerken in de buurt en storingsbronnen van de laatste zoekactie (experimenteel, alleen beheerders).",
+      "description": "Netwerken in de buurt en storingsbronnen van de laatste zoekactie (alleen beheerders).",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
@@ -885,7 +885,7 @@
     },
     "scan_wlan_environment": {
       "name": "WLAN-omgeving opnieuw zoeken",
-      "description": "Start een nieuwe zoekactie. Alle WLAN-verbindingen vallen kort weg (experimenteel, alleen beheerders, optie FRITZ!Box-besturing nodig).",
+      "description": "Start een nieuwe zoekactie. Alle WLAN-verbindingen vallen kort weg (alleen beheerders, optie FRITZ!Box-besturing nodig).",
       "fields": {
         "confirm": {
           "name": "Onderbreking bevestigen",

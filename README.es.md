@@ -14,7 +14,7 @@
 
 Una integración de Home Assistant que muestra todos los dispositivos de la red doméstica de la FRITZ!Box en tu panel como una tabla ordenable – con dirección IP, dirección MAC, tipo de conexión y el nombre del dispositivo de Home Assistant correspondiente.
 
-![Version](https://img.shields.io/badge/Version-2.5.0-blue)
+![Version](https://img.shields.io/badge/Version-2.5.1-blue)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange)
 
 📺 **Vídeo y guía de la tarjeta de red (en alemán):** [meinesmartewelt.de – FRITZ!Box Netzwerk para Home Assistant](https://meinesmartewelt.de/fritzbox-netzwerk-home-assistant/)
@@ -193,7 +193,7 @@ Mediante *Configurar* en la integración:
 | `sensor.<name>_externe_ipv6` | Dirección IPv6 | Dirección IPv6 pública de la caja; atributos `prefix`, `prefix_length` (desde 2.1.0) |
 | `sensor.<name>_online_seit` | Marca de tiempo | Desde cuándo está activa la conexión |
 | `sensor.<name>_download_diesen_monat` | Volumen (GB) | Descarga de Internet en el mes en curso, a partir de los contadores TR-064 de la caja; atributos `monat`, `vollstaendig`, `vormonat`, `vormonat_bytes` (verificado desde 2.3.7) |
-| `sensor.<name>_upload_diesen_monat` | Volumen (GB) | Subida en el mes en curso, como arriba (experimental, desde 2.3.6) |
+| `sensor.<name>_upload_diesen_monat` | Volumen (GB) | Subida en el mes en curso, como arriba (desde 2.3.6) |
 | `binary_sensor.<name>_internet_verbunden` | Conectado/No conectado | ¿Está la caja en línea? |
 
 Si falta el servicio WAN (p. ej. la caja funciona solo como punto de acceso), estos sensores quedan «desconocido» sin afectar a la lista de dispositivos. El atributo `hosts` está excluido del recorder.
@@ -249,7 +249,7 @@ La tarjeta **no envía nada por sí sola**. ✕ y los botones de comentarios abr
 
 ---
 
-## Filtro DNS y entorno wifi (desde 2.5.0, experimental)
+## Filtro DNS y entorno wifi (desde 2.5.0)
 
 **Filtro DNS.** Muestra y controla el filtro DNS de la FRITZ!Box: activarlo, listas de filtros y excepciones de dominios. Necesita la opción para cambiar los ajustes DNS. Acciones `get_dns_filter` y `change_dns_filter` (solo administradores).
 
@@ -310,7 +310,7 @@ Desde 2.3.3 los ajustes DNS se consideran verificados (comentarios de la comunid
 
 ## Dirección IP estática
 
-Desde 1.8.0 la integración puede asignar una dirección IPv4 fija a un dispositivo – equivale en la FRITZ!Box a *Red doméstica → Red → editar dispositivo → «Asignar siempre la misma dirección IPv4 a este dispositivo de red»*. Activa la opción «Establecer dirección IP estática (experimental)».
+Desde 1.8.0 la integración puede asignar una dirección IPv4 fija a un dispositivo – equivale en la FRITZ!Box a *Red doméstica → Red → editar dispositivo → «Asignar siempre la misma dirección IPv4 a este dispositivo de red»*. Activa la opción «Establecer dirección IP estática».
 
 - **Servicio:** `fritzbox_netzwerk.set_static_ip` con `mac`, `ip` y `dry_run: true` opcional (vista previa, funciona sin la opción).
 - **Botón en la tarjeta:** en la ventana de detalles, la fila «IP estática» → *Establecer* → introducir la dirección → *Comprobar* (solo comprobación) o *Aplicar*. Se puede ocultar con `show_static_ip: false`.
@@ -410,7 +410,7 @@ Si hay varias cajas configuradas, todos los servicios aceptan un campo opcional 
 | `set_mac_filter`, `start_pairing` | Filtro MAC Wi-Fi y emparejamiento temporal |
 | `reboot_mesh` | Reiniciar repetidores y caja |
 | `gast_wlan_info` | Datos del Wi-Fi de invitados (para el código QR), solo administradores, solo la red de invitados |
-| `set_wlan_channel` | Fijar el canal de radio de una banda (experimental) |
+| `set_wlan_channel` | Fijar el canal de radio de una banda |
 | `set_device_note` | Etiqueta, nota y marca «reservado» (solo se guarda en Home Assistant) |
 | `set_mesh_parent`, `set_mesh_hub`, `reset_mesh_topology` (desde 2.2.0) | Asignación mesh manual (solo en Home Assistant, administradores) |
 | `remove_unused_connections` (desde 2.0.2) | Ejecuta «Eliminar todas las conexiones no utilizadas» en la caja; `dry_run` muestra una vista previa. Para escribir hace falta la opción *Permitir eliminar conexiones no utilizadas*. `set_device_note` también admite `lost_ignore` |
@@ -482,6 +482,13 @@ Las pruebas del centro de notificaciones en 2.0.0 (`test_notification_bridge.py`
 El repositorio contiene las pruebas de 1.9.0 (`tests/test_issues_1_9_0.py`, `tests/conftest.py`, `tests/test_card_editor_title.js`); se ejecutan con datos sintéticos, no con hardware real. Las pruebas de 1.8.0 para `dns_settings.py` y `static_ip.py` no están incluidas.
 
 ## Historial de versiones
+
+### 2.5.1 – comentarios evaluados, leyenda de colores en el mapa mesh
+
+- **Verificado (ya no experimental):** filtro DNS, entorno wifi e interferencias, señal y velocidades tras repetidores (#51), protección del wifi de invitados, powerline, sensores de repetidor, `set_wlan_channel`. Base: comentarios «funciona» sobre la 2.5.0.
+- **Nuevo:** una leyenda bajo el mapa mesh explica los colores de las líneas.
+- **Corregido:** con varios repetidores, un color tapaba el tramo común de las demás líneas.
+- **Siguen experimentales:** colorear las líneas según la velocidad (a confirmar de nuevo tras la corrección) y el límite de filas en todas las pestañas (sin comentarios aún).
 
 ### 2.5.0 – seguridad: se requiere administrador, Wi-Fi de invitados protegido, nuevos sensores de repetidor, canal de radio
 

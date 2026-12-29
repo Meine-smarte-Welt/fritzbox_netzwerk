@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): b46b418248a5bd6ebfcf9814dfa656d98e70fbea74b9ab2ed0fa9f46cf3f4f91
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 8464ed771c25e775a65ac5a580be044dc2c0523f3d1c8c7bbbcce4e332caf9e7
 /**
  * FRITZ!Box Netzwerk - Dashboard-Karte
  * Teil der Integration fritzbox_netzwerk (Meine-smarte-Welt).
@@ -18,7 +18,7 @@
  *   eingebundenes Modul beim zweiten define() abbricht.
  */
 
-const FBN_VERSION = "2.5.0";
+const FBN_VERSION = "2.5.1";
 /** Fotos: längste Kante in Pixel (2.2.0), identisch zum Backend (IMAGE_MAX_EDGE). */
 const IMAGE_MAX_EDGE = 320;
 // Merker, dass der Hinweis auf weitere Bereiche (Tabs/Einstellungen) ausgeblendet wurde.
@@ -398,7 +398,7 @@ const I18N = {
     "vendor.random_tip": "Zufällige (private) MAC-Adresse – meist die „Private WLAN-Adresse“ eines Smartphones oder Tablets. Einen Hersteller kann man daraus nicht ablesen.",
     "tip.copy": "Klicken zum Kopieren", "copy.done": "{value} kopiert",
     "copy.failed": "Kopieren nicht möglich – bitte den Wert markieren und mit Strg+C kopieren.",
-    "popup.open_tip": "Gerätedetails öffnen", "mm.hint": "Tippe auf ein Gerät oder einen Repeater, um die Details zu öffnen. „Geräte“ klappt die Liste auf.",
+    "popup.open_tip": "Gerätedetails öffnen", "mm.leg_slow": "unter 50 Mbit/s", "mm.leg_mid": "50 bis unter 100 Mbit/s", "mm.leg_fast": "ab 100 Mbit/s", "mm.leg_cloud": "gestrichelt: langsamstes Gerät der Wolke", "mm.hint": "Tippe auf ein Gerät oder einen Repeater, um die Details zu öffnen. „Geräte“ klappt die Liste auf.",
     "mm.show_devices": "Geräteliste öffnen", "mm.cloud_wlan": "{n} WLAN", "mm.cloud_lan": "{n} LAN", "mm.cloud_other": "{n} Sonstige", "mm.min": "min. {v} Mbit/s", "mm.total": "{n} Geräte gesamt", "mm.direct_total": "{d} direkt · {t} gesamt", "mm.hint2": "Die Wolken zeigen die verbundenen Geräte je Station, getrennt nach WLAN und LAN. Geräte an einem Switch stehen in der LAN-Wolke der Station, an der der Switch hängt – die FRITZ!Box meldet Switches nicht einzeln.", "mm.open_tip": "Details von {name} öffnen",
     "box.accordion": "FRITZ!Box", "box.model": "Modell", "box.os": "FRITZ!OS", "box.ip": "IP-Adresse", "box.uptime": "Laufzeit",
     "box.temperature": "Temperatur", "box.cpu": "CPU-Auslastung", "box.ram": "RAM-Auslastung",
@@ -596,7 +596,7 @@ const I18N = {
     "vendor.random_tip": "Random (private) MAC address \u2013 usually the \u201cPrivate Wi-Fi address\u201d of a smartphone or tablet. No manufacturer can be derived from it.",
     "tip.copy": "Click to copy", "copy.done": "{value} copied",
     "copy.failed": "Copying is not possible \u2013 please select the value and copy it with Ctrl+C.",
-    "popup.open_tip": "Open device details", "mm.hint": "Tap a device or a repeater to open its details. \"Devices\" expands the list.",
+    "popup.open_tip": "Open device details", "mm.leg_slow": "below 50 Mbit/s", "mm.leg_mid": "50 to below 100 Mbit/s", "mm.leg_fast": "100 Mbit/s and more", "mm.leg_cloud": "dashed: slowest device in the cloud", "mm.hint": "Tap a device or a repeater to open its details. \"Devices\" expands the list.",
     "mm.show_devices": "Open device list", "mm.cloud_wlan": "{n} Wi-Fi", "mm.cloud_lan": "{n} LAN", "mm.cloud_other": "{n} other", "mm.min": "min. {v} Mbit/s", "mm.total": "{n} devices total", "mm.direct_total": "{d} direct · {t} total", "mm.hint2": "The clouds show the connected devices per station, split into Wi-Fi and LAN. Devices behind a switch appear in the LAN cloud of the station the switch is plugged into – the FRITZ!Box does not report switches individually.", "mm.open_tip": "Open details of {name}",
     "box.accordion": "FRITZ!Box", "box.model": "Model", "box.os": "FRITZ!OS", "box.ip": "IP address", "box.uptime": "Uptime",
     "box.temperature": "Temperature", "box.cpu": "CPU load", "box.ram": "RAM usage",
@@ -794,7 +794,7 @@ const I18N = {
     "vendor.random_tip": "Willekeurig (privé) MAC-adres \u2013 meestal het \u201cPrivé wifi-adres\u201d van een smartphone of tablet. Er is geen fabrikant uit af te leiden.",
     "tip.copy": "Klik om te kopiëren", "copy.done": "{value} gekopieerd",
     "copy.failed": "Kopiëren niet mogelijk \u2013 selecteer de waarde en kopieer met Ctrl+C.",
-    "popup.open_tip": "Apparaatdetails openen", "mm.hint": "Tik op een apparaat of repeater om de details te openen. „Apparaten” klapt de lijst open.",
+    "popup.open_tip": "Apparaatdetails openen", "mm.leg_slow": "onder 50 Mbit/s", "mm.leg_mid": "50 tot onder 100 Mbit/s", "mm.leg_fast": "vanaf 100 Mbit/s", "mm.leg_cloud": "gestreept: traagste apparaat in de wolk", "mm.hint": "Tik op een apparaat of repeater om de details te openen. „Apparaten” klapt de lijst open.",
     "mm.show_devices": "Apparatenlijst openen", "mm.cloud_wlan": "{n} wifi", "mm.cloud_lan": "{n} LAN", "mm.cloud_other": "{n} overig", "mm.min": "min. {v} Mbit/s", "mm.total": "{n} apparaten totaal", "mm.direct_total": "{d} direct · {t} totaal", "mm.hint2": "De wolken tonen de verbonden apparaten per station, verdeeld in wifi en LAN. Apparaten achter een switch staan in de LAN-wolk van het station waar de switch op is aangesloten – de FRITZ!Box meldt switches niet afzonderlijk.", "mm.open_tip": "Details van {name} openen",
     "box.accordion": "FRITZ!Box", "box.model": "Model", "box.os": "FRITZ!OS", "box.ip": "IP-adres", "box.uptime": "Looptijd",
     "box.temperature": "Temperatuur", "box.cpu": "CPU-belasting", "box.ram": "RAM-gebruik",
@@ -1632,61 +1632,6 @@ const MSW_GEGEBEN_KEY = "fritzbox_netzwerk_feedback";
 /** Registry der experimentellen Funktionen - Schlüssel wie ``EXPERIMENTAL_FEATURES`` in const.py. */
 const EXPERIMENTAL = [
   {
-    key: "link_signal",
-    since: "2.5.0",
-    icon: "mdi:wifi-strength-3",
-    where: "popup actions",
-    label: {
-      de: "Signalstärke (dBm) hinter Repeatern (Issue #51)",
-      en: "Signal strength (dBm) behind repeaters (issue #51)",
-      nl: "Signaalsterkte (dBm) achter repeaters (issue #51)",
-    },
-  },
-  {
-    key: "gast_wlan_guard",
-    since: "2.5.0",
-    icon: "mdi:wifi-lock",
-    where: "settings actions",
-    label: {
-      de: "Gast-WLAN-QR-Code nur für das Gastnetz und Administratoren",
-      en: "Guest Wi-Fi QR code for the guest network and administrators only",
-      nl: "Gast-wifi-QR-code alleen voor het gastnetwerk en beheerders",
-    },
-  },
-  {
-    key: "powerline_mesh",
-    since: "2.5.0",
-    icon: "mdi:power-plug",
-    where: "mesh",
-    label: {
-      de: "Powerline-Strecken in der Mesh-Karte",
-      en: "Powerline links in the mesh map",
-      nl: "Powerline-verbindingen in de mesh-kaart",
-    },
-  },
-  {
-    key: "repeater_sensors",
-    since: "2.5.0",
-    icon: "mdi:access-point-network",
-    where: "mesh entities",
-    label: {
-      de: "Sensoren „Verbundene Geräte“ und „Uplink“ je Repeater",
-      en: "“Connected devices” and “Uplink” sensors per repeater",
-      nl: "Sensoren „Verbonden apparaten“ en „Uplink“ per repeater",
-    },
-  },
-  {
-    key: "wlan_set_channel",
-    since: "2.5.0",
-    icon: "mdi:wifi-cog",
-    where: "actions",
-    label: {
-      de: "Funkkanal setzen (Dienst set_wlan_channel, Issue #49)",
-      en: "Set Wi-Fi channel (service set_wlan_channel, issue #49)",
-      nl: "Wifi-kanaal instellen (dienst set_wlan_channel, issue #49)",
-    },
-  },
-  {
     key: "mesh_line_speed",
     since: "2.5.0",
     icon: "mdi:palette",
@@ -1698,17 +1643,6 @@ const EXPERIMENTAL = [
     },
   },
   {
-    key: "dns_filter",
-    since: "2.5.0",
-    icon: "mdi:dns",
-    where: "settings actions entities",
-    label: {
-      de: "DNS-Filter der FRITZ!Box anzeigen und steuern",
-      en: "Show and control the FRITZ!Box DNS filter",
-      nl: "DNS-filter van de FRITZ!Box tonen en bedienen",
-    },
-  },
-  {
     key: "scroll_rows",
     since: "2.5.0",
     icon: "mdi:arrow-expand-vertical",
@@ -1717,17 +1651,6 @@ const EXPERIMENTAL = [
       de: "Sichtbare Zeilen begrenzen: gilt für alle Reiter",
       en: "Limit visible rows: applies to all tabs",
       nl: "Zichtbare rijen beperken: geldt voor alle tabs",
-    },
-  },
-  {
-    key: "wlan_environment",
-    since: "2.5.0",
-    icon: "mdi:access-point-network",
-    where: "wlan actions",
-    label: {
-      de: "WLAN-Umgebung und Störquellen (Issue #49)",
-      en: "Wi-Fi environment and interference sources (issue #49)",
-      nl: "WLAN-omgeving en storingsbronnen (issue #49)",
     },
   },
 ];
@@ -3938,6 +3861,10 @@ class FritzboxNetzwerkCard extends HTMLElement {
       const { x, top } = pos.get(hub);
       const cy = top + HUB_H / 2;
       const off = hub.online === false;
+      // 2.5.1: Mehrere Abzweige teilen sich den Stamm. Er bleibt neutral, sonst übermalt die
+      // zuletzt gezeichnete Farbe die anderen; gefärbt wird dann nur das Stück je Repeater.
+      const shared = children.get(hub).length > 1;
+      let branches = "";
       for (const kid of children.get(hub)) {
         const k = pos.get(kid);
         const ky = k.top + HUB_H / 2;
@@ -3945,11 +3872,18 @@ class FritzboxNetzwerkCard extends HTMLElement {
         const x2 = k.x - HUB_W / 2;
         const mid = (x1 + x2) / 2;
         // Rechtwinklig statt geschwungen, damit die Linie nicht durch die Wolken der Station läuft.
-        edges += `<path class="fbn-mm-edge${kid.online === false ? " fbn-mm-off" : speedClass(kid.link_mbit)}" d="M${x1} ${cy} H ${mid} V ${ky} H ${x2}"/>`;
+        const cls = kid.online === false ? " fbn-mm-off" : speedClass(kid.link_mbit);
+        if (shared) {
+          edges += `<path class="fbn-mm-edge" d="M${x1} ${cy} H ${mid} V ${ky}"/>`;
+          branches += `<path class="fbn-mm-edge${cls}" d="M${mid} ${ky} H ${x2}"/>`;
+        } else {
+          edges += `<path class="fbn-mm-edge${cls}" d="M${x1} ${cy} H ${mid} V ${ky} H ${x2}"/>`;
+        }
         if (typeof kid.link_mbit === "number" && kid.link_mbit > 0) {
           edges += `<text class="fbn-mm-lbl" x="${x2 - 4}" y="${ky - 5}" text-anchor="end">${escapeHtml(rateText(kid.link_mbit))}</text>`;
         }
       }
+      edges += branches;
       const groups = groupsOf(hub);
       groups.forEach((g, i) => {
         const row = Math.floor(i / 2);
@@ -4054,6 +3988,7 @@ class FritzboxNetzwerkCard extends HTMLElement {
       ${hubs.some((h) => h.cascade === true) ? this._expLine("cascade") : ""}
       ${hubs.some((h) => h !== root && h.role !== "switch") ? this._expLine("repeater_rate") : ""}
       ${hubs.some((h) => h !== root && h.role !== "switch") ? this._expLine("repeater_sensors") : ""}
+      ${colored ? this._speedLegend() : ""}
       ${colored ? this._expLine("mesh_line_speed") : ""}
       <details class="fbn-exp-fold fbn-mm-notes"${this._acc && this._acc["fold:notes"] ? " open" : ""}>
         <summary>${escapeHtml(this._t("mm.notes"))}</summary>
@@ -6587,6 +6522,12 @@ class FritzboxNetzwerkCard extends HTMLElement {
       <span data-msw="${f.key}"></span></div>`;
   }
 
+  /** 2.5.1: Erklärt die Linienfarben der Mesh-Karte direkt unter der Zeichnung. */
+  _speedLegend() {
+    const item = (cls, key) => `<span><i class="fbn-mm-key ${cls}"></i>${escapeHtml(this._t(key))}</span>`;
+    return `<div class="fbn-mm-legend">${item("fbn-mm-slow", "mm.leg_slow")}${item("fbn-mm-mid", "mm.leg_mid")}${item("fbn-mm-fast", "mm.leg_fast")}<span>${escapeHtml(this._t("mm.leg_cloud"))}</span></div>`;
+  }
+
   /** Zeile "Name der Funktion + Experimentell-Zeichen" direkt dort, wo die Funktion auftaucht. */
   _expLine(key) {
     const f = EXPERIMENTAL.find((e) => e.key === key);
@@ -7437,6 +7378,12 @@ class FritzboxNetzwerkCard extends HTMLElement {
       .fbn-mm-edge.fbn-mm-mid { stroke: var(--warning-color, #ffa600); }
       .fbn-mm-edge.fbn-mm-fast { stroke: var(--success-color, #43a047); }
       .fbn-mm-off.fbn-mm-edge { stroke: var(--fbn-blocked, #db4437); opacity: .5; }
+      .fbn-mm-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 16px 0; font-size: 0.8em; color: var(--fbn-header-text); }
+      .fbn-mm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+      .fbn-mm-key { width: 18px; height: 3px; border-radius: 2px; }
+      .fbn-mm-key.fbn-mm-slow { background: var(--error-color, #db4437); }
+      .fbn-mm-key.fbn-mm-mid { background: var(--warning-color, #ffa600); }
+      .fbn-mm-key.fbn-mm-fast { background: var(--success-color, #43a047); }
       .fbn-meshmap .settings-accordion { margin: 8px 16px 0; }
       .fbn-tb-version { font-size: 12px; opacity: .7; }
       .fbn-tb-update { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; background: #ed8c2a; color: #1a231c; }

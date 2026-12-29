@@ -789,7 +789,7 @@
     },
     "set_wlan_channel": {
       "name": "Set Wi-Fi channel",
-      "description": "Sets the channel of a band (experimental, administrators only, needs the “FRITZ!Box controls” option). Wi-Fi may drop briefly.",
+      "description": "Sets the channel of a band (administrators only, needs the “FRITZ!Box controls” option). Wi-Fi may drop briefly.",
       "fields": {
         "band": {
           "name": "Band",
@@ -815,7 +815,7 @@
     },
     "get_dns_filter": {
       "name": "Read DNS filter",
-      "description": "State, filter lists and domain exceptions of the DNS filter (experimental, administrators only).",
+      "description": "State, filter lists and domain exceptions of the DNS filter (administrators only).",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
@@ -825,7 +825,7 @@
     },
     "change_dns_filter": {
       "name": "Change DNS filter",
-      "description": "Switches the DNS filter and maintains filter lists and domain exceptions (experimental, administrators only, needs the option to change the box DNS settings).",
+      "description": "Switches the DNS filter and maintains filter lists and domain exceptions (administrators only, needs the option to change the box DNS settings).",
       "fields": {
         "operation": {
           "name": "Operation",
@@ -875,7 +875,7 @@
     },
     "get_wlan_environment": {
       "name": "Read Wi-Fi environment",
-      "description": "Nearby networks and interference sources from the last scan (experimental, administrators only).",
+      "description": "Nearby networks and interference sources from the last scan (administrators only).",
       "fields": {
         "config_entry": {
           "name": "FRITZ!Box (config entry)",
@@ -885,7 +885,7 @@
     },
     "scan_wlan_environment": {
       "name": "Scan Wi-Fi environment",
-      "description": "Starts a new scan. All Wi-Fi connections drop briefly (experimental, administrators only, needs the FRITZ!Box control option).",
+      "description": "Starts a new scan. All Wi-Fi connections drop briefly (administrators only, needs the FRITZ!Box control option).",
       "fields": {
         "confirm": {
           "name": "Confirm interruption",
