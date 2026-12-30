@@ -2048,9 +2048,6 @@ Ungeprüfte Funktionen mit Testschritten stehen in [EXPERIMENTELL.md](EXPERIMENT
   Die Karte zeigt nur an, in welchem Band ein Gerät gerade hängt.
 - **DHCP-Reservierungen nur teilweise erkennbar.** Siehe [Feste IP](#feste-ip-reservierungen-anzeigen):
   Die Box meldet Reservierungen innerhalb des DHCP-Bereichs nicht.
-- **DNS-Filterlisten (FRITZ!OS ab 8.40) fehlen.** In der TR-064-Beschreibung von AVM habe ich
-  keinen Dienst für den DNS-Filter gefunden, und die Box führt laut Berichten keine
-  Statistik über geblockte Anfragen. Eine Pi-hole-artige Ansicht hat dafür keine Datenbasis.
 - **MAC-Filter/Pairing** ist nur mit laufendem Home Assistant abgesichert:
   Das automatische Wiedereinschalten übernimmt die Integration, nicht die FRITZ!Box.
 - **Repeater-Neustart und „Alle neu starten“** hängen davon ab, dass

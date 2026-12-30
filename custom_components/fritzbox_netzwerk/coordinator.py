@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 9847a7612576bc6681a3484e14b3355e961025b31c58e6e0e20a64a48c602e87
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f4ce48194f30488087b94ecff4fd405b7fcf351cfc6c2c4a8aff2ce2a149c634
 """Datenabruf fuer fritzbox_netzwerk."""
 
 from __future__ import annotations
@@ -680,7 +680,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """FRITZ!OS-Version der Box (fuer Diagnose), ``None`` wenn nicht ermittelbar."""
         try:
             version = getattr(self.fritz_hosts.fc, "system_version", None)
-            return ".".join(str(part) for part in version) if version else None
+            return str(version) if version else None
         except Exception:  # noqa: BLE001 - reine Diagnoseangabe
             return None
 
@@ -2708,21 +2708,21 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         }
 
     async def async_get_dns_filter(self) -> dict[str, Any]:
-        return await self._async_web(read_dns_filter)
+        return await self._async_web(read_dns_filter, label="DNS-Filter")
 
     async def async_change_dns_filter(self, operation: str, data: dict[str, Any]) -> dict[str, Any]:
         if not self.dns_write_enabled:
             raise HomeAssistantError(
                 "Bitte zuerst in den Optionen 'DNS-Einstellungen der Box ändern' einschalten."
             )
-        result = await self._async_web(change_dns_filter, operation, data)
+        result = await self._async_web(change_dns_filter, operation, data, label="DNS-Filter")
         self._dns_filter = result
         self._dns_filter_read = dt_util.utcnow()
         await self.async_request_refresh()
         return result
 
     async def async_wlan_environment(self) -> dict[str, Any]:
-        return await self._async_web(read_wlan_environment)
+        return await self._async_web(read_wlan_environment, label="WLAN-Umgebung")
 
     async def async_scan_wlan_environment(self) -> dict[str, Any]:
         if not self.controls_enabled:
@@ -2732,7 +2732,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self._scan_lock.locked():
             raise HomeAssistantError("Es läuft schon eine Suche.")
         async with self._scan_lock:
-            return await self._async_web(scan_wlan_environment)
+            return await self._async_web(scan_wlan_environment, label="WLAN-Umgebung")
 
     # -- Feste IPv4-Adresse je Geraet (experimentell, 1.8.0) ----------------
 
@@ -2829,25 +2829,29 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Laufende zeitlich begrenzte Profilwechsel (Diagnose)."""
         return {key: dict(value) for key, value in self._profile_revert.items()}
 
-    async def _async_web(self, func: Callable[..., Any], *args: Any) -> Any:
+    async def _async_web(self, func: Callable[..., Any], *args: Any, label: str) -> Any:
         """Wie ``_run_web`` im Executor; Fehler werden zu ``HomeAssistantError``."""
+        try:
+            return await self.hass.async_add_executor_job(self._run_web, func, *args)
+        except (ValueError, RequestException) as err:
+            raise HomeAssistantError(f"{label}: {err}") from err
+
+    async def _async_profile_web(self, func: Callable[..., Any], *args: Any) -> Any:
+        """``_async_web`` fuer Zugangsprofile: nur mit eingeschalteter Option."""
         if not self.parental_enabled:
             raise HomeAssistantError(
                 "Die Zugangsprofil-Funktionen sind aus - in den Optionen "
                 "'Zugangsprofile der Kindersicherung steuern' einschalten."
             )
-        try:
-            return await self.hass.async_add_executor_job(self._run_web, func, *args)
-        except (ValueError, RequestException) as err:
-            raise HomeAssistantError(f"Zugangsprofile: {err}") from err
+        return await self._async_web(func, *args, label="Zugangsprofile")
 
     async def async_list_access_profiles(self) -> list[dict[str, str]]:
         """Alle Zugangsprofile der Box (``id``, ``name``)."""
-        return await self._async_web(list_profiles)
+        return await self._async_profile_web(list_profiles)
 
     async def async_get_access_profile(self, mac: str) -> dict[str, Any]:
         """Aktuelles Zugangsprofil eines Geraets."""
-        result = await self._async_web(get_device_profile, mac)
+        result = await self._async_profile_web(get_device_profile, mac)
         pending = self._profile_revert.get(mac_key(mac))
         return {**result, "zurueck_auf": pending.get("profile") if pending else None,
                 "zurueck_um": pending.get("until") if pending else None}
@@ -2865,7 +2869,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         key = mac_key(mac)
         if len(key) != 12:
             raise HomeAssistantError(f"Ungueltige MAC-Adresse: {mac}")
-        result = await self._async_web(assign_profile, mac, profile)
+        result = await self._async_profile_web(assign_profile, mac, profile)
         if minutes:
             pending = self._profile_revert.get(key)
             original = pending["profile"] if pending else result["previous"]
@@ -2906,7 +2910,7 @@ class FritzboxNetzwerkCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if until is None or dt_util.as_utc(until) > now:
                 continue
             try:
-                await self._async_web(assign_profile, key, value["profile"])
+                await self._async_profile_web(assign_profile, key, value["profile"])
             except HomeAssistantError as err:
                 # Beim naechsten Zyklus erneut versuchen.
                 _LOGGER.warning("Zugangsprofil fuer %s nicht zurueckgesetzt: %s", key, err)
